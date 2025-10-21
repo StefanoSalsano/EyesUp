@@ -2,7 +2,11 @@
   "name": "@eyesup/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "dev": "pnpm nx run-many -t serve -p api,web --parallel --maxParallel=2",
+    "dev:api": "pnpm nx serve api",
+    "dev:web": "pnpm nx serve web"
+  },
   "private": true,
   "devDependencies": {
     "@eslint/js": "^9.8.0",
