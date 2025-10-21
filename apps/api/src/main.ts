@@ -1,21 +1,19 @@
-/**
- * This is not a production server yet!
- * This is only a minimal backend to get started.
- */
-
-import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app/app.module';
+import { ConfigService } from '@nestjs/config';
+import { AppModule } from "./app/app.module";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
-  Logger.log(
-    `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`
-  );
-}
+  const cfg = app.get(ConfigService);
 
+  const corsOrigin = cfg.get<string>('CORS_ORIGIN');
+  if (corsOrigin) {
+    app.enableCors({ origin: corsOrigin });
+  }
+
+  const port = cfg.get<number>('PORT') ?? 3000;
+  await app.listen(port);
+  // facoltativo: logga a console per verifica rapida
+  console.log(`API listening on http://localhost:${port} (NODE_ENV=${cfg.get('NODE_ENV')})`);
+}
 bootstrap();
