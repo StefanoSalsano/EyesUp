@@ -3,6 +3,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from "@nestjs/config";
 import { envValidationSchema } from "@config/validation";
+import { DbModule } from '@eyesup/db';
+
 
 function envFileFor(nodeEnv?: string) {
   switch (nodeEnv) {
@@ -20,6 +22,7 @@ function envFileFor(nodeEnv?: string) {
       envFilePath: envFileFor(process.env.NODE_ENV),
       validationSchema: envValidationSchema,
     }),
+    DbModule
   ],
   controllers: [AppController],
   providers: [AppService],
