@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
-import { AppModule } from "./app/app.module";
+import { AppModule } from './app/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -11,7 +11,6 @@ async function bootstrap() {
   if (corsOrigin) {
     app.enableCors({ origin: corsOrigin });
   }
-
 
   const port = cfg.get<number>('PORT') ?? 3000;
   await app.listen(port);

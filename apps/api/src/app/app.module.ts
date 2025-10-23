@@ -1,17 +1,19 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule } from "@nestjs/config";
-import { envValidationSchema } from "@config/validation";
+import { ConfigModule } from '@nestjs/config';
+import { envValidationSchema } from '@config/validation';
 import { DbModule } from '@eyesup/db';
-
 
 function envFileFor(nodeEnv?: string) {
   switch (nodeEnv) {
-    case 'staging': return '.env.staging';
-    case 'production': return '.env.production';
+    case 'staging':
+      return '.env.staging';
+    case 'production':
+      return '.env.production';
     case 'development':
-    default: return '.env.development';
+    default:
+      return '.env.development';
   }
 }
 
@@ -22,7 +24,7 @@ function envFileFor(nodeEnv?: string) {
       envFilePath: envFileFor(process.env.NODE_ENV),
       validationSchema: envValidationSchema,
     }),
-    DbModule
+    DbModule,
   ],
   controllers: [AppController],
   providers: [AppService],

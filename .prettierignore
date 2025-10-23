@@ -1,5 +1,17 @@
-# Add files here to ignore them from prettier formatting
-/dist
-/coverage
-/.nx/cache
-/.nx/workspace-data
+# build output
+dist
+build
+coverage
+
+# deps
+node_modules
+
+# misc
+.tmp
+.tmp-*
+*.log
+
+# generate/lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock

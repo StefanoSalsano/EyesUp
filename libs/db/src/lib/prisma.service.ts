@@ -11,7 +11,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
     const options: Prisma.PrismaClientOptions = {
       errorFormat: nodeEnv === 'production' ? 'minimal' : 'pretty',
-      datasources: {db: {url}},
+      datasources: { db: { url } },
       // 👉 Prisma logga su stdout senza usare $on
       log: wantQueryLog ? ['query', 'error', 'warn'] : ['error', 'warn'],
     };
