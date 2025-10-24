@@ -46,7 +46,7 @@ importers:
         version: 7.8.1
     devDependencies:
       '@eslint/js':
-        specifier: ^9.8.0
+        specifier: ^9.38.0
         version: 9.38.0
       '@nestjs/schematics':
         specifier: ^11.0.0
@@ -202,7 +202,7 @@ importers:
         specifier: ~5.9.2
         version: 5.9.3
       typescript-eslint:
-        specifier: ^8.40.0
+        specifier: ^8.46.2
         version: 8.46.2(eslint@9.38.0(jiti@2.4.2))(typescript@5.9.3)
       vite:
         specifier: ^7.0.0
