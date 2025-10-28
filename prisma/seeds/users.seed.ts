@@ -14,7 +14,7 @@ export async function seedUsers(prisma: PrismaClient) {
   await prisma.user.create({
     data: {
       email: 'henos@libero.it',
-      passwordHash,                // <-- campo giusto
+      passwordHash,
       role: 'responsabile',
       name: faker.person.firstName(),
       surname: faker.person.lastName(),
