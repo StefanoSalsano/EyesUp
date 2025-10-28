@@ -35,16 +35,46 @@ model User {
   name             String?   @db.VarChar(255)
   surname          String?   @db.VarChar(255)
   email            String    @unique @db.VarChar(255)
-  password         String    @db.VarChar(255)
+  passwordHash     String    @db.VarChar(255) // rinomina da `password`
   title            String?   @db.VarChar(255)
   info             String?   @db.Text
   avatar           String?   @db.VarChar(255)
   emailVerifiedAt  DateTime?
   confirmationCode String?   @db.VarChar(255)
 
+  // nuove relazioni auth
+  refreshTokens  RefreshToken[]
+  passwordResets PasswordReset[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([buildId])
   @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid()) // jti
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @db.VarChar(255)
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @db.VarChar(255)
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_resets")
 }
