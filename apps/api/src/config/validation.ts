@@ -8,5 +8,8 @@ export const envValidationSchema = Joi.object({
   PRISMA_LOG_LEVEL: Joi.string().valid('query', 'error', 'warn', 'info').optional(),
   CORS_ORIGIN: Joi.string().allow('').default('http://localhost:4200'),
 
-  JWT_SECRET: Joi.string().min(16).required(),
+  JWT_ACCESS_SECRET: Joi.string().min(16).required(),
+  JWT_REFRESH_SECRET: Joi.string().min(16).required(),
+  REFRESH_TTL_DAYS: Joi.string().default('30'),
+
 });

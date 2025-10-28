@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { envValidationSchema } from '@config/validation';
 import { DbModule } from '@eyesup/db';
+import { AuthModule } from './modules/auth/auth.module';
 
 function envFileFor(nodeEnv?: string) {
   switch (nodeEnv) {
@@ -25,6 +26,7 @@ function envFileFor(nodeEnv?: string) {
       validationSchema: envValidationSchema,
     }),
     DbModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
