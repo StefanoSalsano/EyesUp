@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { RequestResetDto } from './dto/request-reset.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -21,5 +22,11 @@ export class AuthController {
   @HttpCode(200)
   logout(@Body() dto: { refreshToken: string }) {
     return this.auth.logout(dto.refreshToken);
+  }
+
+  @Post('request-reset')
+  @HttpCode(200)
+  requestReset(@Body() dto: RequestResetDto) {
+    return this.auth.requestReset(dto.email);
   }
 }

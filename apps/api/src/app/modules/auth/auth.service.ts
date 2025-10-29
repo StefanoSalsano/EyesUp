@@ -5,6 +5,7 @@ import * as argon2 from 'argon2';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID, createHash } from 'crypto';
 import { PrismaService } from '@eyesup/db';
+import { randomBytes } from 'node:crypto';
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -126,5 +127,31 @@ export class AuthService {
       data: { revokedAt: new Date() },
     });
     return { ok: true };
+  }
+
+  async requestReset(email: string) {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    // Per privacy: rispondi sempre 200 anche se non esiste
+    if (!user) return { ok: true };
+
+    // token random “one-time”
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = sha256(token);
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 60 min
+
+    // invalida eventuali token precedenti ancora attivi (opzionale)
+    await this.prisma.passwordReset.updateMany({
+      where: { userId: user.id, usedAt: null, expiresAt: { gt: new Date() } },
+      data: { expiresAt: new Date() },
+    });
+
+    await this.prisma.passwordReset.create({
+      data: { userId: user.id, tokenHash, expiresAt },
+    });
+
+    // TODO: invio email. Per ora ritorna l'URL (solo in dev)
+    const appUrl = process.env.APP_URL ?? 'http://localhost:5173';
+    const resetUrl = `${appUrl}/reset?token=${token}`;
+    return { ok: true, resetUrl }; // NON restituire in prod
   }
 }
