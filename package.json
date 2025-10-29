@@ -99,6 +99,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.1.0",
+    "@nestjs-modules/mailer": "^2.0.2",
     "@nestjs/common": "^11.1.8",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.1.8",
@@ -113,6 +114,7 @@
     "class-validator": "^0.14.2",
     "cookie-parser": "^1.4.7",
     "joi": "^18.0.1",
+    "nodemailer": "^7.0.10",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "react": "19.0.0",
