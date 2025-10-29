@@ -7,6 +7,8 @@ import { DbModule } from '@eyesup/db';
 import { AuthModule } from './modules/auth/auth.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { MailModule } from './modules/mail/mail.module';
+import { join } from 'node:path';
+import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 
 function envFileFor(nodeEnv?: string) {
   switch (nodeEnv) {
@@ -39,6 +41,11 @@ function envFileFor(nodeEnv?: string) {
       },
       defaults: {
         from: `"${process.env.MAIL_FROM_NAME}" <${process.env.MAIL_FROM_ADDRESS}>`,
+      },
+      template: {
+        dir: join(process.cwd(), 'apps/api/src/mail/templates'),
+        adapter: new HandlebarsAdapter(),
+        options: { strict: true },
       },
     }),
     DbModule,
