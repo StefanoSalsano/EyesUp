@@ -9,6 +9,9 @@ import { MailerModule } from '@nestjs-modules/mailer';
 import { MailModule } from './modules/mail/mail.module';
 import { join } from 'node:path';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+import { registerHbsPartials } from './modules/mail/hbs.partials';
+
+registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates'));
 
 function envFileFor(nodeEnv?: string) {
   switch (nodeEnv) {
@@ -43,7 +46,7 @@ function envFileFor(nodeEnv?: string) {
         from: `"${process.env.MAIL_FROM_NAME}" <${process.env.MAIL_FROM_ADDRESS}>`,
       },
       template: {
-        dir: join(process.cwd(), 'apps/api/src/mail/templates'),
+        dir: join(process.cwd(), 'apps/api/src/app/modules/mail/templates'),
         adapter: new HandlebarsAdapter(),
         options: { strict: true },
       },

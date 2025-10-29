@@ -5,11 +5,18 @@ import { MailerService } from '@nestjs-modules/mailer';
 export class MailService {
   constructor(private readonly mailer: MailerService) {}
 
-  async sendTestEmail(to: string) {
+  private baseContext = {
+    appName: process.env.APP_NAME ?? 'EyesUP',
+    appUrl: process.env.APP_URL ?? 'http://localhost:4200',
+    year: new Date().getFullYear(),
+  };
+
+  async sendWelcome(to: string, name: string, confirmUrl: string) {
     await this.mailer.sendMail({
       to,
-      subject: 'Test Email',
-      text: 'Questa è una mail di prova da EyesUP',
+      subject: 'Benvenuto su EyesUP',
+      template: 'welcome',
+      context: { ...this.baseContext, name, confirmUrl },
     });
   }
 }
