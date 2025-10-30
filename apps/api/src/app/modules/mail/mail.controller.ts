@@ -10,4 +10,17 @@ export class MailController {
     await this.mail.sendWelcome(to, 'prova', 'url');
     return { ok: true, message: `Email inviata a ${to}` };
   }
+
+  @Get('test-req-reset')
+  async testReqReset(@Query('to') to: string) {
+    await this.mail.sendPasswordReset({
+      to,
+      resetUrl: 'urlr',
+      appName: 'Eyesup',
+      supportEmail: 'support',
+      userFirstName: 'Pad',
+      validityMinutes: 4000,
+    });
+    return { ok: true, message: `Email inviata a ${to}` };
+  }
 }

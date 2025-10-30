@@ -6,6 +6,7 @@ import * as bcrypt from 'bcryptjs';
 import { randomUUID, createHash } from 'crypto';
 import { PrismaService } from '@eyesup/db';
 import { randomBytes } from 'node:crypto';
+import { MailService } from '../mail/mail.service';
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -19,6 +20,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly mailService: MailService,
   ) {
     this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET', 'dev_access_secret_123');
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET', 'dev_refresh_secret_456');
@@ -131,15 +133,12 @@ export class AuthService {
 
   async requestReset(email: string) {
     const user = await this.prisma.user.findUnique({ where: { email } });
-    // Per privacy: rispondi sempre 200 anche se non esiste
-    if (!user) return { ok: true };
+    if (!user) return { ok: true }; // privacy
 
-    // token random “one-time”
     const token = randomBytes(32).toString('hex');
     const tokenHash = sha256(token);
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 60 min
 
-    // invalida eventuali token precedenti ancora attivi (opzionale)
     await this.prisma.passwordReset.updateMany({
       where: { userId: user.id, usedAt: null, expiresAt: { gt: new Date() } },
       data: { expiresAt: new Date() },
@@ -149,9 +148,23 @@ export class AuthService {
       data: { userId: user.id, tokenHash, expiresAt },
     });
 
-    // TODO: invio email. Per ora ritorna l'URL (solo in dev)
     const appUrl = process.env.APP_URL ?? 'http://localhost:5173';
     const resetUrl = `${appUrl}/reset?token=${token}`;
-    return { ok: true, resetUrl }; // NON restituire in prod
+
+    await this.mailService.sendPasswordReset({
+      to: user.email,
+      resetUrl,
+      appName: process.env.APP_NAME ?? 'EyesUp',
+      validityMinutes: Number(process.env.RESET_TOKEN_TTL_MIN ?? 60),
+      userFirstName: user.name,
+      supportEmail: process.env.SUPPORT_EMAIL ?? 'support@eyesup.local',
+    });
+
+    // ✅ risposta finale
+    if (process.env.NODE_ENV === 'production') {
+      return { ok: true };
+    }
+    return { ok: true, resetUrl }; // utile in dev
   }
+
 }
