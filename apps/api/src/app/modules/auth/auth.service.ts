@@ -167,4 +167,41 @@ export class AuthService {
     return { ok: true, resetUrl }; // utile in dev
   }
 
+  async resetPassword(token: string, newPassword: string) {
+    const tokenHash = sha256(token);
+
+    // cerca token valido e non usato
+    const pr = await this.prisma.passwordReset.findFirst({
+      where: {
+        tokenHash,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    if (!pr) {
+      // privacy-friendly: non rivelare dettagli
+      throw new UnauthorizedException('Token non valido o scaduto');
+    }
+
+    // aggiorna password (argon2id)
+    const passwordHash = await argon2.hash(newPassword, { type: argon2.argon2id });
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: pr.userId },
+        data: { passwordHash },
+      }),
+      this.prisma.passwordReset.update({
+        where: { id: pr.id },
+        data: { usedAt: new Date() },
+      }),
+      // logout globale: revoca tutti i refresh attivi
+      this.prisma.refreshToken.updateMany({
+        where: { userId: pr.userId, revokedAt: null, expiresAt: { gt: new Date() } },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+
+    return { ok: true };
+  }
 }
