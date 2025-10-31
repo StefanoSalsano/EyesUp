@@ -8,7 +8,9 @@ import { AppWrapper } from './app/components/common/PageMeta';
 import { ThemeProvider } from './app/context/ThemeContext';
 import { BrowserRouter } from 'react-router-dom';
 
-createRoot(document.getElementById("root")!).render(
+const rootEl = document.getElementById('root');
+if (!rootEl) throw new Error('Root element not found');
+createRoot(rootEl).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
@@ -17,5 +19,5 @@ createRoot(document.getElementById("root")!).render(
         </AppWrapper>
       </ThemeProvider>
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 );
