@@ -21,10 +21,12 @@ import Home from './pages/Dashboard/Home';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './auth/guards/ProtectedRoute';
 import GuestRoute from './auth/guards/GuestRoute';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './api/http/queryClient';
 
 export default function App() {
   return (
-    <>
+    <QueryClientProvider client={queryClient}>
       <ScrollToTop />
       <AuthProvider>
         <Routes>
@@ -70,6 +72,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AuthProvider>
-    </>
+    </QueryClientProvider>
   );
 }

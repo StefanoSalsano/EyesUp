@@ -1,6 +1,18 @@
-export function getToken(): string | null {
-  return localStorage.getItem('access_token');
-}
+// access
+export const getAccessToken = () => localStorage.getItem('access_token');
+export const setAccessToken = (t: string) => localStorage.setItem('access_token', t);
+
+// refresh
+export const getRefreshToken = () => localStorage.getItem('refresh_token');
+export const setRefreshToken = (t: string) => localStorage.setItem('refresh_token', t);
+
+// clear
+export const clearTokens = () => {
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+};
+
+export const getToken = getAccessToken;
 
 export function parseJwt<T = any>(token: string): T | null {
   try {
