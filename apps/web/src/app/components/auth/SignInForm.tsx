@@ -5,10 +5,55 @@ import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
+import { z } from "zod";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+const loginSchema = z.object({
+  email: z.email("Email non valida"),
+  password: z.string().min(8, "Minimo 8 caratteri"),
+  remember: z.boolean().optional(),
+});
+type LoginInput = z.infer<typeof loginSchema>;
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    setError,
+    reset,
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "", remember: false },
+    mode: "onSubmit",
+  });
+
+  const onSubmit = async (data: LoginInput) => {
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) {
+        // Messaggio dal server (se disponibile)
+        const payload = await res.json().catch(() => ({}));
+        const message = payload?.message ?? "Credenziali non valide";
+        setError("root", { type: "server", message });
+        return;
+      }
+
+      reset(); // pulisci il form
+      // redirect o update stato auth (router.push('/dashboard') ecc.)
+    } catch (e) {
+      setError("root", { type: "server", message: "Errore di rete" });
+    }
+  };
 
   return (
     <div className="flex flex-col flex-1">
