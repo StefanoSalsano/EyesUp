@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 
 type AuthContextType = {
   isAuthenticated: boolean;
-  login: (token: string) => void;
+  login(accessToken: string, refreshToken: string): void
   logout: () => void;
 };
 
