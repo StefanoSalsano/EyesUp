@@ -77,20 +77,34 @@ export default function SignInForm() {
             </p>
           </div>
           <div>
-            <form>
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="space-y-6">
                 <div>
                   <Label>
                     Email <span className="text-error-500">*</span>{' '}
                   </Label>
-                  <Input placeholder="info@gmail.com" />
+                  <Input
+                    placeholder="info@gmail.com"
+                    {...register("email")}
+                    aria-invalid={!!errors.email}
+                  />
+                  {errors.email && (
+                    <p className="mt-1 text-sm text-error-500">
+                      {errors.email.message}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <Label>
                     Password <span className="text-error-500">*</span>{' '}
                   </Label>
                   <div className="relative">
-                    <Input type={showPassword ? 'text' : 'password'} placeholder="Inserisci la tua password" />
+                    <Input
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Inserisci la tua password"
+                      {...register("password")}
+                      aria-invalid={!!errors.password}
+                    />
                     <span
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute top-1/2 right-4 z-30 -translate-y-1/2 cursor-pointer"
@@ -102,10 +116,18 @@ export default function SignInForm() {
                       )}
                     </span>
                   </div>
+                  {errors.password && (
+                    <p className="mt-1 text-sm text-error-500">
+                      {errors.password.message}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Checkbox checked={isChecked} onChange={setIsChecked} />
+                    <Checkbox
+                      id={'remember'}
+                      {...register("remember")}
+                    />
                     <span className="text-theme-sm block font-normal text-gray-700 dark:text-gray-400">
                       Resta collegato
                     </span>
@@ -117,9 +139,20 @@ export default function SignInForm() {
                     Password dimenticata?
                   </Link>
                 </div>
+                {errors.root?.message && (
+                  <div className="p-3 text-sm rounded-md bg-error-50 text-error-700 dark:bg-error-900/20 dark:text-error-300">
+                    {errors.root.message}
+                  </div>
+                )}
+
                 <div>
-                  <Button className="w-full" size="sm">
-                    Log in
+                  <Button
+                    className="w-full"
+                    size="sm"
+                    type={'submit'}
+                    disabled={isSubmitting || loginMutation.isPending}
+                  >
+                    {loginMutation.isPending ? "Logging in..." : "Log in"}
                   </Button>
                 </div>
               </div>
