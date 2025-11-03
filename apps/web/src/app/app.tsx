@@ -23,6 +23,7 @@ import ProtectedRoute from './auth/guards/ProtectedRoute';
 import GuestRoute from './auth/guards/GuestRoute';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/http/queryClient';
+import ResetPassword from './pages/AuthPages/ResetPassword';
 
 export default function App() {
   return (
@@ -68,6 +69,7 @@ export default function App() {
             {/* Auth Layout */}
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
           </Route>
 
           {/* Fallback Route */}
