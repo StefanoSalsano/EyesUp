@@ -11,6 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { http } from '../../api/http/axios';
 import { setAccessToken, setRefreshToken } from '../../auth/token';
+import { useAuth } from '../../context/AuthContext';
 
 const loginSchema = z.object({
   email: z.email('Email non valida'),
@@ -39,6 +40,8 @@ export default function SignInForm() {
   });
 
   const remember = watch('remember');
+  const { login } = useAuth();
+
 
   const loginMutation = useMutation({
     mutationFn: async (payload: LoginInput) => {
@@ -47,11 +50,15 @@ export default function SignInForm() {
     },
     onSuccess: async (data) => {
       setAccessToken(data.accessToken);
-      if (data.refreshToken) setRefreshToken(data.refreshToken);
-      // opzionale: prime l’utente loggato, se hai /auth/me
+      if (data.refreshToken && remember) {
+        login(data.accessToken, data.refreshToken);
+      } else {
+        login(data.accessToken);
+      }
+      if (data.refreshToken && remember) setRefreshToken(data.refreshToken);
       await qc.invalidateQueries({ queryKey: ['me'] });
       reset();
-      navigate('/dashboard'); // o quello che preferisci
+      navigate('/dashboard');
     },
     onError: (err: unknown) => {
       const anyErr = err as { response?: { data?: any } };
