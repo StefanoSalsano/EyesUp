@@ -9,10 +9,10 @@ import { useMutation } from '@tanstack/react-query';
 import { notify } from '../../helpers/notify';
 import { http } from '../../api/http/axios';
 
-const resetPasswordSchema = z.object({
+const requestResetPasswordSchema = z.object({
   email: z.email()
 });
-type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+type RequestResetPasswordInput = z.infer<typeof requestResetPasswordSchema>;
 
 export default function RequestResetPasswordForm() {
   const navigate = useNavigate();
@@ -21,14 +21,14 @@ export default function RequestResetPasswordForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<ResetPasswordInput>({
-    resolver: zodResolver(resetPasswordSchema),
+  } = useForm<RequestResetPasswordInput>({
+    resolver: zodResolver(requestResetPasswordSchema),
     defaultValues: { email: '' },
     mode: 'onSubmit',
   });
 
   const loginMutation = useMutation({
-    mutationFn: async (payload: ResetPasswordInput) => {
+    mutationFn: async (payload: RequestResetPasswordInput) => {
       await http.post('/auth/request-reset', payload);
     },
     onSuccess: async () => {
@@ -42,7 +42,7 @@ export default function RequestResetPasswordForm() {
     },
   });
 
-  const onSubmit = async (data: ResetPasswordInput) => {
+  const onSubmit = async (data: RequestResetPasswordInput) => {
     await loginMutation.mutateAsync(data);
   };
 

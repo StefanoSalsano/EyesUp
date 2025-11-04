@@ -22,7 +22,6 @@ type LoginInput = z.infer<typeof loginSchema>;
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [isChecked, setIsChecked] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
 

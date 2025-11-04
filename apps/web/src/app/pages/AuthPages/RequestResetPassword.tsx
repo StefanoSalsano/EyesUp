@@ -7,7 +7,7 @@ export default function RequestResetPassword() {
     <>
       <PageMeta
         title="EyesUP"
-        description="Resetta password"
+        description="Richiedi reset password"
       />
       <AuthLayout>
         <RequestResetPasswordForm />
