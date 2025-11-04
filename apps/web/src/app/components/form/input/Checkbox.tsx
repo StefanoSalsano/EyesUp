@@ -1,41 +1,32 @@
-import type React from "react";
+import * as React from "react";
 
-interface CheckboxProps {
-  label?: string;
-  checked: boolean;
-  className?: string;
-  id?: string;
-  onChange: (checked: boolean) => void;
-  disabled?: boolean;
-}
+type CheckboxProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  label?: React.ReactNode;
+};
 
-const Checkbox: React.FC<CheckboxProps> = ({
-  label,
-  checked,
-  id,
-  onChange,
-  className = "",
-  disabled = false,
-}) => {
-  return (
-    <label
-      className={`flex items-center space-x-3 group cursor-pointer ${
-        disabled ? "cursor-not-allowed opacity-60" : ""
-      }`}
-    >
-      <div className="relative w-5 h-5">
-        <input
-          id={id}
-          type="checkbox"
-          className={`w-5 h-5 appearance-none cursor-pointer dark:border-gray-700 border border-gray-300 checked:border-transparent rounded-md checked:bg-brand-500 disabled:opacity-60 
-          ${className}`}
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          disabled={disabled}
-        />
-        {checked && (
+const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
+  ({ label, id, className = "", disabled = false, ...rest }, ref) => {
+    return (
+      <label
+        htmlFor={id}
+        className={`flex items-center gap-3 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+      >
+        <div className="relative w-5 h-5">
+          <input
+            id={id}
+            ref={ref}
+            type="checkbox"
+            disabled={disabled}
+            className={`peer w-5 h-5 appearance-none rounded-md border border-gray-300
+                        checked:border-transparent checked:bg-brand-500
+                        dark:border-gray-700
+                        ${className}`}
+            {...rest} // <-- name, onChange, onBlur, checked/uncontrolled, ecc.
+          />
+
+          {/* spunta visibile quando :checked */}
           <svg
-            className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none top-1/2 left-1/2"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 peer-checked:opacity-100"
             xmlns="http://www.w3.org/2000/svg"
             width="14"
             height="14"
@@ -50,33 +41,17 @@ const Checkbox: React.FC<CheckboxProps> = ({
               strokeLinejoin="round"
             />
           </svg>
-        )}
-        {disabled && (
-          <svg
-            className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none top-1/2 left-1/2"
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-          >
-            <path
-              d="M11.6666 3.5L5.24992 9.91667L2.33325 7"
-              stroke="#E4E7EC"
-              strokeWidth="2.33333"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
-      </div>
-      {label && (
-        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
-          {label}
-        </span>
-      )}
-    </label>
-  );
-};
+        </div>
 
+        {label && (
+          <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
+            {label}
+          </span>
+        )}
+      </label>
+    );
+  }
+);
+
+Checkbox.displayName = "Checkbox";
 export default Checkbox;

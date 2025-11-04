@@ -7,6 +7,7 @@ import { randomUUID, createHash } from 'crypto';
 import { PrismaService } from '@eyesup/db';
 import { randomBytes } from 'node:crypto';
 import { MailService } from '../mail/mail.service';
+import { LoginResponseDto } from './dto/login.response.dto';
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -46,7 +47,7 @@ export class AuthService {
     return new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
   }
 
-  private async issueTokens(user: { id: number; email: string; role: string }) {
+  private async issueTokens(user: { id: number; email: string; role: string }): Promise<LoginResponseDto> {
     const jti = randomUUID();
 
     const accessToken = await this.jwt.signAsync(
@@ -71,7 +72,7 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string): Promise<LoginResponseDto> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (
       !user ||
