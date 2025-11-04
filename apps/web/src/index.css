@@ -788,3 +788,18 @@ span.flatpickr-weekday,
 .simplebar-scrollbar.simplebar-visible:before {
   @apply opacity-100;
 }
+
+@layer utilities {
+  @keyframes toast-in-right {
+    0%   { transform: translateX(40px); opacity: 0; }
+    60%  { transform: translateX(-6px); opacity: 1; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes toast-out-right {
+    0%   { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(40px); opacity: 0; }
+  }
+
+  .animate-toast-in-right  { animation: toast-in-right 420ms cubic-bezier(0.22,1,0.36,1) both; }
+  .animate-toast-out-right { animation: toast-out-right 240ms ease-in both; }
+}

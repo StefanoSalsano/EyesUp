@@ -6,8 +6,8 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { http } from '../../api/http/axios';
 import { notify } from '../../helpers/notify';
+import { http } from '../../api/http/axios';
 
 const resetPasswordSchema = z.object({
   email: z.email()
@@ -38,7 +38,6 @@ export default function ResetPasswordForm() {
     onError: (err: unknown) => {
       const anyErr = err as { response?: { data?: any } };
       const msg = anyErr?.response?.data?.message;
-      console.log('eee', msg);
       notify.error('Reset password error', msg);
     },
   });
