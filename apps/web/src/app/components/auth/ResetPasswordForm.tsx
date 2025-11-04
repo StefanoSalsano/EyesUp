@@ -5,56 +5,45 @@ import Button from '../ui/button/Button';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { http } from '../../api/http/axios';
-import { setAccessToken } from '../../auth/token';
+import { notify } from '../../helpers/notify';
 
-const loginSchema = z.object({
+const resetPasswordSchema = z.object({
   email: z.email()
 });
-type LoginInput = z.infer<typeof loginSchema>;
+type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export default function ResetPasswordForm() {
   const navigate = useNavigate();
-  const qc = useQueryClient();
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setError,
-    reset,
-  } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
+  } = useForm<ResetPasswordInput>({
+    resolver: zodResolver(resetPasswordSchema),
     defaultValues: { email: '' },
     mode: 'onSubmit',
   });
 
   const loginMutation = useMutation({
-    mutationFn: async (payload: LoginInput) => {
-      const { data } = await http.post('/auth/login', payload);
-      return data as { accessToken: string; refreshToken?: string };
+    mutationFn: async (payload: ResetPasswordInput) => {
+      await http.post('/auth/request-reset', payload);
     },
-    onSuccess: async (data) => {
-      setAccessToken(data.accessToken);
-      // if (data.refreshToken && remember) {
-      //   login(data.accessToken, data.refreshToken);
-      // } else {
-      //   login(data.accessToken);
-      // }
-      // if (data.refreshToken && remember) setRefreshToken(data.refreshToken);
-      await qc.invalidateQueries({ queryKey: ['me'] });
-      reset();
-      navigate('/dashboard');
+    onSuccess: async () => {
+      notify.success('Reset password', 'Link inviato correttamente')
+      navigate('/signin');
     },
     onError: (err: unknown) => {
       const anyErr = err as { response?: { data?: any } };
-      const msg = anyErr?.response?.data?.message ?? 'Credenziali non valide';
-      setError('root', { type: 'server', message: msg });
+      const msg = anyErr?.response?.data?.message;
+      console.log('eee', msg);
+      notify.error('Reset password error', msg);
     },
   });
 
-  const onSubmit = async (data: LoginInput) => {
+  const onSubmit = async (data: ResetPasswordInput) => {
     await loginMutation.mutateAsync(data);
   };
 
