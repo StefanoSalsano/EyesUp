@@ -14,7 +14,7 @@ const resetPasswordSchema = z.object({
 });
 type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
-export default function ResetPasswordForm() {
+export default function RequestResetPasswordForm() {
   const navigate = useNavigate();
 
   const {

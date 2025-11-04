@@ -1,8 +1,8 @@
 import PageMeta from "../../components/common/PageMeta";
 import AuthLayout from "./AuthPageLayout";
-import ResetPasswordForm from '../../components/auth/ResetPasswordForm';
+import RequestResetPasswordForm from '../../components/auth/RequestResetPasswordForm';
 
-export default function ResetPassword() {
+export default function RequestResetPassword() {
   return (
     <>
       <PageMeta
@@ -10,7 +10,7 @@ export default function ResetPassword() {
         description="Resetta password"
       />
       <AuthLayout>
-        <ResetPasswordForm />
+        <RequestResetPasswordForm />
       </AuthLayout>
     </>
   );
