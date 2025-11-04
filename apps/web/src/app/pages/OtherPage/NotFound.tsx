@@ -16,7 +16,7 @@ export default function NotFound() {
             ERRORE
           </h1>
 
-          <img src="/images/error/404.svg" alt="404" className="dark:hidden" />
+          <img src="/images/error/404.webp" alt="404" className="dark:hidden" />
           <img
             src="/images/error/404-dark.svg"
             alt="404"
