@@ -93,6 +93,7 @@ export default function SignInForm() {
                     placeholder="info@gmail.com"
                     {...register("email")}
                     aria-invalid={!!errors.email}
+                    error={!!errors.email}
                   />
                   {errors.email && (
                     <p className="mt-1 text-sm text-error-500">
@@ -110,6 +111,7 @@ export default function SignInForm() {
                       placeholder="Inserisci la tua password"
                       {...register("password")}
                       aria-invalid={!!errors.password}
+                      error={!!errors.password}
                     />
                     <span
                       onClick={() => setShowPassword(!showPassword)}

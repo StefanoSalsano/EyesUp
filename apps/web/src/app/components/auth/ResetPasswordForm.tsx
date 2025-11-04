@@ -8,8 +8,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { notify } from '../../helpers/notify';
 import { http } from '../../api/http/axios';
-import { EyeCloseIcon, EyeIcon } from '../../icons';
 import { useState } from 'react';
+import Switch from '../form/switch/Switch';
 
 const resetPasswordSchema = z
   .object({
@@ -24,7 +24,7 @@ const resetPasswordSchema = z
 type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export default function ResetPasswordForm() {
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswords, setShowPasswords] = useState(false);
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
   const navigate = useNavigate();
@@ -46,7 +46,7 @@ export default function ResetPasswordForm() {
       await http.post('/auth/reset', payload);
     },
     onSuccess: async () => {
-      notify.success('Reset password', 'Link inviato correttamente');
+      notify.success('Reset password', 'Password cambiata correttamente');
       navigate('/signin');
     },
     onError: (err: unknown) => {
@@ -83,21 +83,12 @@ export default function ResetPasswordForm() {
                   </Label>
                   <div className="relative">
                     <Input
-                      type={showPassword ? 'text' : 'password'}
+                      type={showPasswords ? 'text' : 'password'}
                       placeholder="Inserisci la nuova password"
                       {...register("password")}
                       aria-invalid={!!errors.password}
+                      error={!!errors.password}
                     />
-                    <span
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute top-1/2 right-4 z-30 -translate-y-1/2 cursor-pointer"
-                    >
-                      {showPassword ? (
-                        <EyeIcon className="size-5 fill-gray-500 dark:fill-gray-400" />
-                      ) : (
-                        <EyeCloseIcon className="size-5 fill-gray-500 dark:fill-gray-400" />
-                      )}
-                    </span>
                   </div>
                   {errors.password && (
                     <p className="mt-1 text-sm text-error-500">
@@ -107,25 +98,16 @@ export default function ResetPasswordForm() {
                 </div>
                 <div>
                   <Label>
-                    Password <span className="text-error-500">*</span>{' '}
+                    Conferma Password <span className="text-error-500">*</span>{' '}
                   </Label>
                   <div className="relative">
                     <Input
-                      type={showPassword ? 'text' : 'password'}
+                      type={showPasswords ? 'text' : 'password'}
                       placeholder="Conferma la nuova password"
                       {...register("confirmPassword")}
                       aria-invalid={!!errors.confirmPassword}
+                      error={!!errors.confirmPassword}
                     />
-                    <span
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute top-1/2 right-4 z-30 -translate-y-1/2 cursor-pointer"
-                    >
-                      {showPassword ? (
-                        <EyeIcon className="size-5 fill-gray-500 dark:fill-gray-400" />
-                      ) : (
-                        <EyeCloseIcon className="size-5 fill-gray-500 dark:fill-gray-400" />
-                      )}
-                    </span>
                   </div>
                   {errors.confirmPassword && (
                     <p className="mt-1 text-sm text-error-500">
@@ -138,6 +120,11 @@ export default function ResetPasswordForm() {
                     {errors.root.message}
                   </div>
                 )}
+                <Switch
+                  label="Mostra Password"
+                  defaultChecked={showPasswords}
+                  onChange={setShowPasswords}
+                />
                 <Button
                   className="w-full"
                   size="sm"

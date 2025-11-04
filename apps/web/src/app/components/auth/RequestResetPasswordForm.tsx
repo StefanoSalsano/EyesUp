@@ -71,6 +71,7 @@ export default function RequestResetPasswordForm() {
                       placeholder="Inserisci la tua email"
                       {...register('email')}
                       aria-invalid={!!errors.email}
+                      error={!!errors.email}
                     />
                   </div>
                   {errors.email && (
