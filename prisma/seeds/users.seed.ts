@@ -3,13 +3,36 @@ import { faker } from '@faker-js/faker';
 import * as argon2 from 'argon2';
 
 export async function seedUsers(prisma: PrismaClient) {
-  console.log('👤 Creazione utente di test...');
+  console.log('👤 Creo utenti e le loro build dedicate...');
 
-  const passwordHash = await argon2.hash('12345678', {
-    type: argon2.argon2id,
+  // Crea 2 build dedicate agli utenti
+  const userBuild1 = await prisma.build.create({
+    data: {
+      title: 'Sede Utente #1',
+      chief: faker.person.fullName(),
+      structure: faker.company.name(),
+      address: faker.location.streetAddress(),
+      phone: faker.phone.number(),
+      email: faker.internet.email(),
+      code: 'USR-001', // marcatore per escluderle dai pazienti
+      notes: 'Build dedicata all’utente 1',
+    },
   });
 
-  const build = await prisma.build.findFirst();
+  const userBuild2 = await prisma.build.create({
+    data: {
+      title: 'Sede Utente #2',
+      chief: faker.person.fullName(),
+      structure: faker.company.name(),
+      address: faker.location.streetAddress(),
+      phone: faker.phone.number(),
+      email: faker.internet.email(),
+      code: 'USR-002',
+      notes: 'Build dedicata all’utente 2',
+    },
+  });
+
+  const passwordHash = await argon2.hash('12345678', { type: argon2.argon2id });
 
   await prisma.user.create({
     data: {
@@ -21,9 +44,23 @@ export async function seedUsers(prisma: PrismaClient) {
       title: 'dott',
       info: faker.lorem.sentence(),
       avatar: faker.image.avatar(),
-      ...(build ? { build: { connect: { id: build.id } } } : {}),
+      build: { connect: { id: userBuild1.id } },
     },
   });
 
-  console.log('✅ Utente creato');
+  await prisma.user.create({
+    data: {
+      email: 'simone.difrancesco@goonitalia.it',
+      passwordHash,
+      role: 'responsabile',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+      build: { connect: { id: userBuild2.id } },
+    },
+  });
+
+  console.log('✅ 2 utenti creati con le loro build (USR-001/002). Totale build: 50 BLD + 2 USR = 52');
 }
