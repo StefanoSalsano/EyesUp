@@ -1,0 +1,78 @@
+import { Transform } from 'class-transformer';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  IsEmail,
+  IsUrl,
+  IsISO8601,
+  IsIn,
+  MinLength,
+  MaxLength,
+  IsEnum,
+} from 'class-validator';
+import { Gender } from '@eyesup/enums';
+
+export class CreatePatientDto {
+  // FK verso Build
+  @IsOptional()
+  @IsInt()
+  build_id?: number;
+
+  @IsString()
+  @MinLength(1)
+  name!: string;
+
+  @IsString()
+  @MinLength(1)
+  surname!: string;
+
+  // Codice fiscale italiano: 16 caratteri
+  @IsString()
+  @MaxLength(16)
+  @MinLength(16)
+  @Transform(({ value }) => (typeof value === 'string' ? value.toUpperCase() : value))
+  fiscal_code!: string;
+
+  @IsEnum(Gender)
+  gender!: Gender;
+
+  @IsString()
+  ethnicity!: string;
+
+  @IsISO8601()
+  @Transform(({ value }) => (value ? new Date(value) : value), { toClassOnly: true })
+  birth_date!: Date;
+
+  @IsString()
+  birth_place!: string;
+
+  // indirizzo (opzionali)
+  @IsOptional() @IsString() formatted_address?: string;
+  @IsOptional() @IsString() city?: string;
+  @IsOptional() @IsString() postal_code?: string;
+  @IsOptional() @IsString() address?: string;
+  @IsOptional() @IsString() district?: string;
+
+  // contatti
+  @IsOptional() @IsEmail() email?: string;
+  @IsOptional() @IsString() phone_country?: string; // es. +39
+  @IsOptional() @IsString() phone_main?: string;
+
+  // extra
+  @IsOptional() @IsString() info?: string;
+
+  @IsOptional() @IsUrl() avatar?: string;
+  @IsOptional() @IsUrl() avatar_thumb?: string;
+  @IsOptional() @IsUrl() avatar_thumb_circle?: string;
+
+  @IsOptional()
+  @IsInt()
+  @IsIn([0, 1])
+  lock?: number;
+
+  @IsOptional()
+  @IsISO8601()
+  @Transform(({ value }) => (value ? new Date(value) : value), { toClassOnly: true })
+  lock_timestamp?: Date;
+}

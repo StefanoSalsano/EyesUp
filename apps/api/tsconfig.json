@@ -15,7 +15,8 @@
     "baseUrl": "./",
     "paths": {
       "@config/*": ["src/config/*"],
-      "@eyesup/db": ["../../libs/db/src/index.ts"]
+      "@eyesup/db": ["../../libs/db/src/index.ts"],
+      "@eyesup/enums": ["../../libs/enums/index.ts"]
     }
   }
 }

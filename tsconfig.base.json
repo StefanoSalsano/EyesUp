@@ -13,7 +13,8 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "paths": {
-      "@eyesup/db": ["libs/db/src/index.ts"]
+      "@eyesup/db": ["libs/db/src/index.ts"],
+      "@eyesup/enums": ["libs/enums/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

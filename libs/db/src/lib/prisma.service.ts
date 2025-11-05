@@ -1,29 +1,34 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  constructor(private readonly cfg: ConfigService) {
+  // dichiaro il campo, ma NON lo uso prima di super()
+  private readonly cfg: ConfigService;
+
+  constructor(cfg: ConfigService) {
+    // leggo dal parametro locale
     const url = cfg.get<string>('DATABASE_URL', '');
     const nodeEnv = cfg.get<string>('NODE_ENV', 'development');
     const wantQueryLog = cfg.get<string>('PRISMA_LOG_LEVEL') === 'query';
 
-    const options: Prisma.PrismaClientOptions = {
+    // prima super()
+    super({
       errorFormat: nodeEnv === 'production' ? 'minimal' : 'pretty',
-      datasources: { db: { url } },
-      // 👉 Prisma logga su stdout senza usare $on
+      datasourceUrl: url, // Prisma v6
       log: wantQueryLog ? ['query', 'error', 'warn'] : ['error', 'warn'],
-    };
+    });
 
-    super(options);
+    // poi posso usare this
+    this.cfg = cfg;
   }
 
   async onModuleInit() {
-    await this.$connect();
+    await this['$connect']();
+  }
+  async onModuleDestroy() {
+    await this['$disconnect']();
   }
 
-  async onModuleDestroy() {
-    await this.$disconnect();
-  }
 }
