@@ -1,26 +1,29 @@
 import { Injectable } from '@nestjs/common';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
+import { PrismaService } from '@eyesup/db';
 
 @Injectable()
 export class PatientsService {
-  create(createPatientDto: CreatePatientDto) {
-    return 'This action adds a new patient';
+  constructor(private prisma: PrismaService) {}
+
+  create(data: CreatePatientDto) {
+    return this.prisma.patient.create({ data });
   }
 
   findAll() {
-    return `This action returns all patients`;
+    return this.prisma.patient.findMany();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} patient`;
+    return this.prisma.patient.findUnique({ where: { id } });
   }
 
-  update(id: number, updatePatientDto: UpdatePatientDto) {
-    return `This action updates a #${id} patient`;
+  update(id: number, data: UpdatePatientDto) {
+    return this.prisma.patient.update({ where: { id }, data });
   }
 
   remove(id: number) {
-    return `This action removes a #${id} patient`;
+    return this.prisma.patient.delete({ where: { id } });
   }
 }
