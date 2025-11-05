@@ -11,13 +11,13 @@ import {
   MaxLength,
   IsEnum,
 } from 'class-validator';
-import { Gender } from '@eyesup/enums';
+import { PatientGender } from '@eyesup/contracts';
 
 export class CreatePatientDto {
   // FK verso Build
   @IsOptional()
   @IsInt()
-  build_id?: number;
+  buildId?: number;
 
   @IsString()
   @MinLength(1)
@@ -32,20 +32,20 @@ export class CreatePatientDto {
   @MaxLength(16)
   @MinLength(16)
   @Transform(({ value }) => (typeof value === 'string' ? value.toUpperCase() : value))
-  fiscal_code!: string;
+  fiscalCode!: string;
 
-  @IsEnum(Gender)
-  gender!: Gender;
+  @IsEnum(PatientGender)
+  gender!: PatientGender;
 
   @IsString()
   ethnicity!: string;
 
   @IsISO8601()
   @Transform(({ value }) => (value ? new Date(value) : value), { toClassOnly: true })
-  birth_date!: Date;
+  birthDate!: Date;
 
   @IsString()
-  birth_place!: string;
+  birthPlace!: string;
 
   // indirizzo (opzionali)
   @IsOptional() @IsString() formatted_address?: string;
@@ -74,5 +74,5 @@ export class CreatePatientDto {
   @IsOptional()
   @IsISO8601()
   @Transform(({ value }) => (value ? new Date(value) : value), { toClassOnly: true })
-  lock_timestamp?: Date;
+  lockTimestamp?: Date;
 }

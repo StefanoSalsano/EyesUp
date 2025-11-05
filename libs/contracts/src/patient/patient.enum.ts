@@ -1,4 +1,4 @@
-export enum Gender {
+export enum PatientGender {
   Male = 'male',
   Female = 'female',
   Other = 'other',

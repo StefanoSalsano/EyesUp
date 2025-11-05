@@ -81,42 +81,41 @@ model PasswordReset {
 }
 
 model Patient {
-  id       Int  @id @default(autoincrement())
-  build_id Int?
+  id      Int  @id @default(autoincrement())
+  buildId Int? @map("build_id")
 
-  name        String
-  surname     String
-  fiscal_code String
-  gender      String
-  ethnicity   String
+  name       String
+  surname    String
+  fiscalCode String @map("fiscal_code")
+  gender     String
+  ethnicity  String
 
-  birth_date  DateTime @db.Timestamptz(6)
-  birth_place String
+  birthDate  DateTime @db.Timestamptz(6) @map("birth_date")
+  birthPlace String   @map("birth_place")
 
-  formatted_address String?
-  city              String?
-  postal_code       String?
-  address           String?
-  district          String?
+  formattedAddress String? @map("formatted_address")
+  city             String?
+  postalCode       String? @map("postal_code")
+  address          String?
+  district         String?
 
-  email         String?
-  phone_country String?
-  phone_main    String?
+  email        String?
+  phoneCountry String? @map("phone_country")
+  phoneMain    String? @map("phone_main")
 
-  info                String? @db.Text
-  avatar              String?
-  avatar_thumb        String?
-  avatar_thumb_circle String?
+  info              String? @db.Text
+  avatar            String?
+  avatarThumb       String? @map("avatar_thumb")
+  avatarThumbCircle String? @map("avatar_thumb_circle")
 
-  lock           Int       @default(0)
-  lock_timestamp DateTime? @db.Timestamptz(6)
+  lock          Int       @default(0)
+  lockTimestamp DateTime? @db.Timestamptz(6) @map("lock_timestamp")
 
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  // relazione verso builds
-  build Build? @relation(fields: [build_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  build Build? @relation(fields: [buildId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  @@index([build_id])
+  @@index([buildId])
   @@map("patients")
 }

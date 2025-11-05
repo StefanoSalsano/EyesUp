@@ -1,14 +1,17 @@
-import { Injectable } from '@nestjs/common';
-import { CreatePatientDto } from './dto/create-patient.dto';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PrismaService } from '@eyesup/db';
+import { Patient } from '@prisma/client';
+import { CreatePatientDto } from './dto/create-patient.dto';
+import { PatientPublic } from '@eyesup/contracts';
 
 @Injectable()
 export class PatientsService {
   constructor(private prisma: PrismaService) {}
 
-  create(data: CreatePatientDto) {
-    return this.prisma.patient.create({ data });
+  async create(data: CreatePatientDto): Promise<PatientPublic> {
+    const newPatient: Patient = await this.prisma.patient.create({ data });
+    return this.toPatientPublic(newPatient);
   }
 
   findAll() {
@@ -25,5 +28,30 @@ export class PatientsService {
 
   remove(id: number) {
     return this.prisma.patient.delete({ where: { id } });
+  }
+
+  async checkDuplicateFiscalCode(fiscalCode: string): Promise<void> {
+    const exist = this.prisma.patient.findFirst({ where: { fiscalCode: fiscalCode }});
+    if (exist) {
+      throw new ConflictException('Codice fiscale già in uso');
+    }
+  }
+
+  private toPatientPublic(p: Patient): PatientPublic {
+    return {
+      id: p.id,
+      name: p.name,
+      surname: p.surname,
+      fiscalCode: p.fiscalCode,
+      gender: p.gender,
+      ethnicity: p.ethnicity,
+      birthDate: p.birthDate.toISOString(),
+      birthPlace: p.birthPlace,
+      email: p.email,
+      phoneCountry: p.phoneCountry,
+      phoneMain: p.phoneMain,
+      formattedAddress: p.formattedAddress,
+      info: p.info,
+    }
   }
 }
