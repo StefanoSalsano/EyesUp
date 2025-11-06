@@ -30,7 +30,7 @@ const navItems: NavItem[] = [
   {
     icon: <UserIcon />,
     name: "Pazienti",
-    path: "/patients",
+    path: "/dashboard",
   },
   // {
   //   icon: <GridIcon />,
@@ -314,7 +314,7 @@ const AppSidebar: React.FC = () => {
             <>
               <img
                 className="dark:hidden"
-                src="/images/logo/logo.svg"
+                src="/images/logo/auth-logo-dark.png"
                 alt="Logo"
                 width={150}
                 height={40}
