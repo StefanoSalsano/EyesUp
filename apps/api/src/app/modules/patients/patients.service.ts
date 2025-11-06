@@ -23,7 +23,7 @@ export class PatientsService {
     }
   }
 
-  async findAll(limit = 20, after?: string) {
+  async findAll(limit = 20, after?: string): Promise<any> {
     const [rows, meta] = await this.db.prisma.patient
       .paginate({
         orderBy: { name: 'asc' },
@@ -32,7 +32,7 @@ export class PatientsService {
 
     return {
       data: rows.map(this.toPatientPublic),
-      nextCursor: meta.hasNextPage ? meta.endCursor : undefined,
+      meta: meta
     };
   }
 
