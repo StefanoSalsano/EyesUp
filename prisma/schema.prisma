@@ -86,7 +86,7 @@ model Patient {
 
   name       String
   surname    String
-  fiscalCode String @map("fiscal_code")
+  fiscalCode String @map("fiscal_code") @unique
   gender     String
   ethnicity  String
 

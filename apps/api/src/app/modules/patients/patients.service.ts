@@ -1,7 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PrismaService } from '@eyesup/db';
-import { Patient } from '@prisma/client';
+import { Prisma, Patient } from '@prisma/client';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { PatientPublic } from '@eyesup/contracts';
 
@@ -10,8 +10,17 @@ export class PatientsService {
   constructor(private prisma: PrismaService) {}
 
   async create(data: CreatePatientDto): Promise<PatientPublic> {
-    const newPatient: Patient = await this.prisma.patient.create({ data });
-    return this.toPatientPublic(newPatient);
+    await this.checkDuplicateFiscalCode(data.fiscalCode);
+    try {
+      return this.toPatientPublic(
+        await this.prisma.patient.create({ data })
+      );
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ConflictException('Codice fiscale già in uso');
+      }
+      throw e;
+    }
   }
 
   findAll() {
@@ -31,7 +40,7 @@ export class PatientsService {
   }
 
   async checkDuplicateFiscalCode(fiscalCode: string): Promise<void> {
-    const exist = this.prisma.patient.findFirst({ where: { fiscalCode: fiscalCode }});
+    const exist = await this.prisma.patient.findFirst({ where: { fiscalCode: fiscalCode }});
     if (exist) {
       throw new ConflictException('Codice fiscale già in uso');
     }
