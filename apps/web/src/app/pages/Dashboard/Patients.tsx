@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import { usePatients } from '../../hooks/usePatients';
 import { InfiniteData } from '@tanstack/react-query';
 import { Pagination, PatientPublic } from '@eyesup/contracts';
+import PageMeta from '../../components/common/PageMeta';
+import PageBreadcrumb from '../../components/common/PageBreadCrumb';
+import Button from '../../components/ui/button/Button';
 
 export function Patients() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = usePatients();
@@ -24,7 +27,7 @@ export function Patients() {
       (entries) => {
         const first = entries[0];
         if (first.isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage();
+          fetchNextPage().then();
         }
       },
       { root: null, rootMargin: '0px 0px 400px 0px', threshold: 0 }, // prefetch
@@ -62,49 +65,50 @@ export function Patients() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Pazienti</h1>
-        <span className="text-muted-foreground text-sm">{items.length} risultati</span>
+    <>
+      <PageMeta
+        title="EyesUP"
+        description="Lista dei pazienti"
+      />
+      <PageBreadcrumb pageTitle="Pazienti" />
+      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="flex justify-between items-center p-5 lg:p-6 border-b">
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+            Lista dei pazienti
+          </h3>
+          <Button variant="primary">
+            Aggiungi un Paziente
+          </Button>
+        </div>
+        <div className="space-y-6">
+          {items.length === 0 ? (
+            <div className="text-muted-foreground rounded-lg border p-6 text-sm">Nessun paziente trovato.</div>
+          ) : (
+            <ul className="divide-y border-b bg-white">
+              {items.map((p: any) => (
+                <li key={p.id} className="hover:bg-muted/40 px-4 py-3">
+                  <div className="flex items-center justify-between">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">
+                        {p.surname} {p.name}
+                      </p>
+                    </div>
+                    <button className="text-sm underline decoration-dotted">Dettagli</button>
+                  </div>
+                </li>
+              ))}
+              {
+                isFetchingNextPage &&
+                <li className="px-4 py-3">
+                  <div ref={sentinelRef} />
+                  <RowSkeleton />
+                </li>
+              }
+            </ul>
+          )}
+        </div>
       </div>
-
-      {items.length === 0 ? (
-        <div className="text-muted-foreground rounded-lg border p-6 text-sm">Nessun paziente trovato.</div>
-      ) : (
-        <ul className="divide-y rounded-lg border bg-white">
-          {items.map((p: any) => (
-            <li key={p.id} className="hover:bg-muted/40 px-4 py-3">
-              <div className="flex items-center justify-between">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">
-                    {p.surname} {p.name}
-                  </p>
-                  {/* aggiungi altri campi se vuoi */}
-                </div>
-                <button className="text-sm underline decoration-dotted">Dettagli</button>
-              </div>
-            </li>
-          ))}
-          {/* sentinel per l'IntersectionObserver */}
-          <li className="px-4 py-3">
-            <div ref={sentinelRef} />
-            {isFetchingNextPage && <RowSkeleton />}
-          </li>
-        </ul>
-      )}
-
-      {/* fallback manuale + stato finale */}
-      <div className="mt-3 flex items-center justify-between text-sm">
-        <button
-          onClick={() => fetchNextPage()}
-          disabled={!hasNextPage || isFetchingNextPage}
-          className="rounded-md border px-3 py-1.5 disabled:opacity-50"
-        >
-          {isFetchingNextPage ? 'Carico...' : hasNextPage ? 'Carica altri' : 'Fine elenco'}
-        </button>
-        {!hasNextPage && <span className="text-muted-foreground">Hai visto tutto.</span>}
-      </div>
-    </div>
+    </>
   );
 }
 

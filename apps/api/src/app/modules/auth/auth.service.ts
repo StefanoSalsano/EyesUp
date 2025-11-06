@@ -52,7 +52,7 @@ export class AuthService {
 
     const accessToken = await this.jwt.signAsync(
       { sub: user.id, email: user.email, role: user.role },
-      { secret: this.accessSecret, expiresIn: '15m' },
+      { secret: this.accessSecret, expiresIn: '24h' },
     );
 
     const refreshToken = await this.jwt.signAsync(
