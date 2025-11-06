@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { usePatients } from '../../hooks/usePatients';
+import { usePatients } from '../../../hooks/usePatients';
 import { InfiniteData } from '@tanstack/react-query';
 import { Pagination, PatientPublic } from '@eyesup/contracts';
-import PageMeta from '../../components/common/PageMeta';
-import PageBreadcrumb from '../../components/common/PageBreadCrumb';
-import Button from '../../components/ui/button/Button';
+import PageMeta from '../../../components/common/PageMeta';
+import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
+import Button from '../../../components/ui/button/Button';
+import { useNavigate } from 'react-router-dom';
 
-export function Patients() {
+export function PatientsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = usePatients();
+  const navigate = useNavigate();
 
   // lista piatta
   const items = useMemo<PatientPublic[]>(
@@ -66,23 +68,23 @@ export function Patients() {
 
   return (
     <>
-      <PageMeta
-        title="EyesUP"
-        description="Lista dei pazienti"
-      />
+      <PageMeta title="EyesUP" description="Lista dei pazienti" />
       <PageBreadcrumb pageTitle="Pazienti" />
       <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex justify-between items-center p-5 lg:p-6 border-b">
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Lista dei pazienti
-          </h3>
-          <Button variant="primary">
+        <div className="flex items-center justify-between border-b p-5 lg:p-6">
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Lista dei pazienti</h3>
+          <Button
+            variant="primary"
+            onClick={() => navigate('/patients/create')}
+          >
             Aggiungi un Paziente
           </Button>
         </div>
         <div className="space-y-6">
           {items.length === 0 ? (
-            <div className="text-muted-foreground rounded-lg border p-6 text-sm">Nessun paziente trovato.</div>
+            <div className="text-muted-foreground rounded-lg border p-6 text-sm">
+              Nessun paziente trovato.
+            </div>
           ) : (
             <ul className="divide-y border-b bg-white">
               {items.map((p: any) => (
@@ -97,13 +99,12 @@ export function Patients() {
                   </div>
                 </li>
               ))}
-              {
-                isFetchingNextPage &&
+              {hasNextPage && (
                 <li className="px-4 py-3">
                   <div ref={sentinelRef} />
-                  <RowSkeleton />
+                  {isFetchingNextPage && <RowSkeleton />}
                 </li>
-              }
+              )}
             </ul>
           )}
         </div>

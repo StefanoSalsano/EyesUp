@@ -25,7 +25,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/http/queryClient';
 import RequestResetPassword from './pages/AuthPages/RequestResetPassword';
 import ResetPassword from './pages/AuthPages/ResetPassword';
-import { Patients } from './pages/Dashboard/Patients';
+import { PatientsList } from './pages/Dashboard/Patients/PatientsList';
+import { PatientCreate } from './pages/Dashboard/Patients/PatientCreate';
 
 export default function App() {
   return (
@@ -38,9 +39,11 @@ export default function App() {
             {/* Dashboard Layout */}
             <Route element={<AppLayout />}>
               <Route index path="/" element={<Navigate to="/dashboard" replace />}  />
+              <Route index path="/dashboard" element={<Navigate to="/patients" replace />}  />
 
               {/*<Route index path="/dashboard" element={<Home />} />*/}
-              <Route index path="/dashboard" element={<Patients />} />
+              <Route index path="/patients" element={<PatientsList />} />
+              <Route index path="/patients/create" element={<PatientCreate />} />
 
               {/* Others Page */}
               <Route path="/profile" element={<UserProfiles />} />

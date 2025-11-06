@@ -30,7 +30,7 @@ const navItems: NavItem[] = [
   {
     icon: <UserIcon />,
     name: "Pazienti",
-    path: "/dashboard",
+    path: "/patients",
   },
   // {
   //   icon: <GridIcon />,
