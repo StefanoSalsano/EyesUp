@@ -26,9 +26,7 @@ export class PatientsService {
   async findAll(limit = 20, after?: string) {
     const [rows, meta] = await this.db.prisma.patient
       .paginate({
-        where: {/* filtri opzionali */},
-        orderBy: { id: 'asc' }, // campo unico/deterministico
-        select: { id: true, name: true, surname: true, birthDate: true },
+        orderBy: { name: 'asc' },
       })
       .withCursor({ limit, after });
 

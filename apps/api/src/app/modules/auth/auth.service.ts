@@ -18,7 +18,7 @@ export class AuthService {
   private readonly refreshTtlDays: number;
 
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly db: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly mailService: MailService,
@@ -38,7 +38,7 @@ export class AuthService {
     // rehash opportunistico da bcrypt -> argon2id
     if (isBcrypt) {
       const newHash = await argon2.hash(plain, { type: argon2.argon2id });
-      await this.prisma.user.update({ where: { id: user.id }, data: { passwordHash: newHash } });
+      await this.db.prisma.user.update({ where: { id: user.id }, data: { passwordHash: newHash } });
     }
     return true;
   }
@@ -60,7 +60,7 @@ export class AuthService {
       { secret: this.refreshSecret, expiresIn: `${this.refreshTtlDays}d` },
     );
 
-    await this.prisma.refreshToken.create({
+    await this.db.prisma.refreshToken.create({
       data: {
         id: jti,
         userId: user.id,
@@ -73,7 +73,7 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<LoginResponseDto> {
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    const user = await this.db.prisma.user.findUnique({ where: { email } });
     if (
       !user ||
       !(await this.verifyAndMaybeRehash({ id: user.id, passwordHash: user.passwordHash }, password))
@@ -91,7 +91,7 @@ export class AuthService {
       throw new UnauthorizedException('Refresh non valido');
     }
 
-    const row = await this.prisma.refreshToken.findUnique({ where: { id: payload.jti } });
+    const row = await this.db.prisma.refreshToken.findUnique({ where: { id: payload.jti } });
     if (!row || row.revokedAt || row.expiresAt < new Date()) {
       throw new ForbiddenException('Refresh revocato/scaduto');
     }
@@ -100,9 +100,9 @@ export class AuthService {
     }
 
     // rotate
-    await this.prisma.refreshToken.update({ where: { id: payload.jti }, data: { revokedAt: new Date() } });
+    await this.db.prisma.refreshToken.update({ where: { id: payload.jti }, data: { revokedAt: new Date() } });
 
-    const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
+    const user = await this.db.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user) throw new UnauthorizedException();
 
     return this.issueTokens({ id: user.id, email: user.email, role: user.role });
@@ -113,7 +113,7 @@ export class AuthService {
       const { jti } = await this.jwt.verifyAsync<{ jti: string }>(refreshToken, {
         secret: this.refreshSecret,
       });
-      await this.prisma.refreshToken
+      await this.db.prisma.refreshToken
         .update({ where: { id: jti }, data: { revokedAt: new Date() } })
         .catch(() => {
           /* empty */
@@ -125,7 +125,7 @@ export class AuthService {
   }
 
   async logoutAll(userId: number) {
-    await this.prisma.refreshToken.updateMany({
+    await this.db.prisma.refreshToken.updateMany({
       where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
       data: { revokedAt: new Date() },
     });
@@ -133,19 +133,19 @@ export class AuthService {
   }
 
   async requestReset(email: string) {
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    const user = await this.db.prisma.user.findUnique({ where: { email } });
     if (!user) return { ok: true }; // privacy
 
     const token = randomBytes(32).toString('hex');
     const tokenHash = sha256(token);
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 60 min
 
-    await this.prisma.passwordReset.updateMany({
+    await this.db.prisma.passwordReset.updateMany({
       where: { userId: user.id, usedAt: null, expiresAt: { gt: new Date() } },
       data: { expiresAt: new Date() },
     });
 
-    await this.prisma.passwordReset.create({
+    await this.db.prisma.passwordReset.create({
       data: { userId: user.id, tokenHash, expiresAt },
     });
 
@@ -172,7 +172,7 @@ export class AuthService {
     const tokenHash = sha256(token);
 
     // cerca token valido e non usato
-    const pr = await this.prisma.passwordReset.findFirst({
+    const pr = await this.db.prisma.passwordReset.findFirst({
       where: {
         tokenHash,
         usedAt: null,
@@ -187,17 +187,17 @@ export class AuthService {
 
     // aggiorna password (argon2id)
     const passwordHash = await argon2.hash(newPassword, { type: argon2.argon2id });
-    await this.prisma.$transaction([
-      this.prisma.user.update({
+    await this.db.prisma.$transaction([
+      this.db.prisma.user.update({
         where: { id: pr.userId },
         data: { passwordHash },
       }),
-      this.prisma.passwordReset.update({
+      this.db.prisma.passwordReset.update({
         where: { id: pr.id },
         data: { usedAt: new Date() },
       }),
       // logout globale: revoca tutti i refresh attivi
-      this.prisma.refreshToken.updateMany({
+      this.db.prisma.refreshToken.updateMany({
         where: { userId: pr.userId, revokedAt: null, expiresAt: { gt: new Date() } },
         data: { revokedAt: new Date() },
       }),
