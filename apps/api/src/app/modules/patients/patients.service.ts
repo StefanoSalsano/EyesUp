@@ -7,13 +7,13 @@ import { PatientPublic } from '@eyesup/contracts';
 
 @Injectable()
 export class PatientsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private db: PrismaService) {}
 
   async create(data: CreatePatientDto): Promise<PatientPublic> {
     await this.checkDuplicateFiscalCode(data.fiscalCode);
     try {
       return this.toPatientPublic(
-        await this.prisma.patient.create({ data })
+        await this.db.prisma.patient.create({ data })
       );
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -23,24 +23,35 @@ export class PatientsService {
     }
   }
 
-  findAll() {
-    return this.prisma.patient.findMany();
+  async findAll(limit = 20, after?: string) {
+    const [rows, meta] = await this.db.prisma.patient
+      .paginate({
+        where: {/* filtri opzionali */},
+        orderBy: { id: 'asc' }, // campo unico/deterministico
+        select: { id: true, name: true, surname: true, birthDate: true },
+      })
+      .withCursor({ limit, after });
+
+    return {
+      data: rows.map(this.toPatientPublic),
+      nextCursor: meta.hasNextPage ? meta.endCursor : undefined,
+    };
   }
 
   findOne(id: number) {
-    return this.prisma.patient.findUnique({ where: { id } });
+    return this.db.prisma.patient.findUnique({ where: { id } });
   }
 
   update(id: number, data: UpdatePatientDto) {
-    return this.prisma.patient.update({ where: { id }, data });
+    return this.db.prisma.patient.update({ where: { id }, data });
   }
 
   remove(id: number) {
-    return this.prisma.patient.delete({ where: { id } });
+    return this.db.prisma.patient.delete({ where: { id } });
   }
 
   async checkDuplicateFiscalCode(fiscalCode: string): Promise<void> {
-    const exist = await this.prisma.patient.findFirst({ where: { fiscalCode: fiscalCode }});
+    const exist = await this.db.prisma.patient.findFirst({ where: { fiscalCode: fiscalCode }});
     if (exist) {
       throw new ConflictException('Codice fiscale già in uso');
     }
