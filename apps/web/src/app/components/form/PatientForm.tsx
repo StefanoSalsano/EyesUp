@@ -7,6 +7,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Label from './Label';
 import Input from './input/InputField';
 import Select from './Select';
+import DatePicker from './date-picker';
+import { EnvelopeIcon } from '../../icons';
+import PhoneInput from './group-input/PhoneInput';
 
 export const patientSchema = z.object({
   surname: z.string().trim().min(1, 'Cognome obbligatorio'),
@@ -64,6 +67,13 @@ export type PatientFormProps = {
 export function PatientForm(props: PatientFormProps) {
   const navigate = useNavigate();
 
+  const countries = [
+    { code: "IT", label: "+39" },
+  ];
+  const handlePhoneNumberChange = (phoneNumber: string) => {
+    console.log("Updated phone number:", phoneNumber);
+  };
+
   const {
     register,
     handleSubmit,
@@ -80,10 +90,6 @@ export function PatientForm(props: PatientFormProps) {
   const onSubmit = async (data: FormData) => {
     console.log(data);
   };
-
-  const onSelectChange = (e: string) => {
-    setValue('gender', e as PatientGender);
-  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -114,7 +120,7 @@ export function PatientForm(props: PatientFormProps) {
         </div>
       </div>
       <div className="flex flex-col gap-5 lg:flex-row">
-        <div className={'flex-2/3'}>
+        <div className={'flex-2/4'}>
           <Label>
             Codice Fiscale <span className="text-error-500">*</span>{' '}
           </Label>
@@ -126,31 +132,114 @@ export function PatientForm(props: PatientFormProps) {
           />
           {errors.fiscalCode && <p className="text-error-500 mt-1 text-sm">{errors.fiscalCode.message}</p>}
         </div>
-        <div className={'flex-1/3'}>
-          <div>
-            <Label>
-              Sesso <span className="text-error-500">*</span>{' '}
-            </Label>
-            <Select
-              options={[
-                {
-                  label: 'Maschio',
-                  value: PatientGender.Male,
-                },
-                {
-                  label: 'Femmina',
-                  value: PatientGender.Female,
-                },
-                {
-                  label: 'Altro',
-                  value: PatientGender.Other,
-                },
-              ]}
-              placeholder="Seleziona il sesso"
-              className="dark:bg-dark-900"
-              onChange={onSelectChange}
+        <div className={'flex-1/4'}>
+          <Label>
+            Sesso <span className="text-error-500">*</span>{' '}
+          </Label>
+          <Select
+            options={[
+              {
+                label: 'Maschio',
+                value: PatientGender.Male,
+              },
+              {
+                label: 'Femmina',
+                value: PatientGender.Female,
+              },
+              {
+                label: 'Altro',
+                value: PatientGender.Other,
+              },
+            ]}
+            placeholder="Seleziona il sesso"
+            className="dark:bg-dark-900"
+            onChange={(e: string) => setValue('gender', e as PatientGender)}
+          />
+          {errors.gender && <p className="text-error-500 mt-1 text-sm">{errors.gender.message}</p>}
+        </div>
+        <div className={'flex-1/4'}>
+          <Label>
+            Data di Nascita <span className="text-error-500">*</span>{' '}
+          </Label>
+          <DatePicker
+            id="date-picker"
+            placeholder="dd/mm/yyyy"
+            onChange={(dates, currentDateString) => {
+              setValue('birthDate', new Date(currentDateString));
+            }}
+          />
+          {errors.birthDate && <p className="text-error-500 mt-1 text-sm">{errors.birthDate.message}</p>}
+        </div>
+      </div>
+      <div className="flex flex-col gap-5 lg:flex-row">
+        <div className={'flex-1/4'}>
+          <Label>
+            Luogo di nascita <span className="text-error-500">*</span>{' '}
+          </Label>
+          <Input
+            placeholder="Inserisci luogo"
+            {...register('birthPlace')}
+            aria-invalid={!!errors.birthPlace}
+            error={!!errors.birthPlace}
+          />
+          {errors.birthPlace && <p className="text-error-500 mt-1 text-sm">{errors.birthPlace.message}</p>}
+        </div>
+        <div className={'flex-1/4'}>
+          <Label>
+            Etnia <span className="text-error-500">*</span>{' '}
+          </Label>
+          <Select
+            options={[
+              {
+                label: 'Caucasica',
+                value: PatientEthnicity.Caucasian,
+              },
+              {
+                label: 'Africana',
+                value: PatientEthnicity.African,
+              },
+              {
+                label: 'Asiatica',
+                value: PatientEthnicity.Asian,
+              },
+            ]}
+            placeholder="Seleziona etnia"
+            className="dark:bg-dark-900"
+            onChange={(e: string) => setValue('ethnicity', e as PatientEthnicity)}
+          />
+          {errors.ethnicity && <p className="text-error-500 mt-1 text-sm">{errors.ethnicity.message}</p>}
+        </div>
+        <div className={'flex-1/4'}>
+          <Label>
+            Email <span className="text-error-500">*</span>{' '}
+          </Label>
+          <div className={'relative'}>
+            <Input
+              placeholder="info@gmail.com"
+              type="text"
+              className="pl-[62px]"
+              {...register("email")}
+              aria-invalid={!!errors.email}
+              error={!!errors.email}
             />
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 border-r border-gray-200 px-3.5 py-3 text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                      <EnvelopeIcon className="size-6" />
+                    </span>
           </div>
+          {errors.email && (
+            <p className="mt-1 text-sm text-error-500">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+        <div className="flex-1/4">
+          <Label>Phone</Label>
+          <PhoneInput
+            selectPosition="start"
+            countries={countries}
+            placeholder="+39"
+            onChange={handlePhoneNumberChange}
+          />
         </div>
       </div>
     </form>
