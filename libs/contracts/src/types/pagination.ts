@@ -1,8 +1,8 @@
 export interface PaginationMeta {
-  currentPage: number;
   isFirstPage: boolean;
   isLastPage: boolean;
-  previousPage: number;
+  currentPage: number;
+  previousPage: number | null;
   nextPage: number;
   pageCount?: number;
   totalCount?: number;

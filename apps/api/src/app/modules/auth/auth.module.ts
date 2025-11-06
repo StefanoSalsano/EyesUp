@@ -11,7 +11,7 @@ import { MailService } from '../mail/mail.service';
   imports: [
     JwtModule.register({
       secret: process.env.JWT_ACCESS_SECRET || 'dev-secret',
-      signOptions: { expiresIn: '15m' },
+      signOptions: { expiresIn: '24h' },
     }),
   ],
   providers: [AuthService, PrismaService, JwtAccessStrategy, JwtAuthGuard, MailService],

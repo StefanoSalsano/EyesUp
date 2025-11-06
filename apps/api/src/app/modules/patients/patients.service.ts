@@ -3,7 +3,7 @@ import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PrismaService } from '@eyesup/db';
 import { Prisma, Patient } from '@prisma/client';
 import { CreatePatientDto } from './dto/create-patient.dto';
-import { PatientPublic } from '@eyesup/contracts';
+import { Pagination, PaginationMeta, PatientPublic } from '@eyesup/contracts';
 
 @Injectable()
 export class PatientsService {
@@ -23,16 +23,20 @@ export class PatientsService {
     }
   }
 
-  async findAll(limit = 20, after?: string): Promise<any> {
-    const [rows, meta] = await this.db.prisma.patient
+  async findAll(limit: number, page: number): Promise<Pagination<PatientPublic>> {
+    const result = await this.db.prisma.patient
       .paginate({
         orderBy: { name: 'asc' },
       })
-      .withCursor({ limit, after });
-
+      .withPages({
+        limit,
+        page,
+        includePageCount: true,
+      });
+    const { data, meta } = result as unknown as { data: Patient[]; meta: PaginationMeta };
     return {
-      data: rows.map(this.toPatientPublic),
-      meta: meta
+      data: data.map(this.toPatientPublic),
+      meta
     };
   }
 

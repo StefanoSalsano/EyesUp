@@ -1,10 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { PatientsService } from './patients.service';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PatientPublic } from '@eyesup/contracts';
+import { FindAllPatientsDto } from './dto/find-all-patients.dto';
 
 @ApiTags('patients')
 @ApiBearerAuth()
@@ -21,8 +22,9 @@ export class PatientsController {
   }
 
   @Get()
-  findAll() {
-    return this.patientsService.findAll();
+  findAll(@Query() findAllPatientsDto: FindAllPatientsDto) {
+    const { limit, page } = findAllPatientsDto;
+    return this.patientsService.findAll(limit, page);
   }
 
   @Get(':id')
