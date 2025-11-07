@@ -12,6 +12,7 @@ import { EnvelopeIcon } from '../../icons';
 import { PhoneInput } from 'react-international-phone';
 import TextArea from './input/TextArea';
 import Button from '../ui/button/Button';
+import { useRef } from 'react';
 
 export const patientSchema = z.object({
   surname: z.string().trim().min(1, 'Campo obbligatorio'),
@@ -22,14 +23,7 @@ export const patientSchema = z.object({
     .transform((s) => s?.toUpperCase().trim())
     .refine((s) => (s ? /^[A-Z0-9]{8,20}$/.test(s) : true), {
       message: 'Codice fiscale non valido',
-    })
-    .refine(
-      async (val: string) => {
-        if (!val) return true;
-        return await checkFiscalCodeUnique(val);
-      },
-      { message: 'Codice fiscale già in uso.' },
-    ),
+    }),
   gender: z.enum(PatientGender, 'Campo obbligatorio'),
   birthDate: z.date('Campo obbligatorio'),
   birthPlace: z.string().min(1, 'Campo obbligatorio'),
@@ -76,10 +70,54 @@ export function PatientForm(props: PatientFormProps) {
     formState: { errors, isSubmitting },
     setValue,
     watch,
+    setError,
+    getFieldState,
+    clearErrors,
   } = useForm<FormData>({
     resolver: zodResolver(patientSchema),
     mode: 'onBlur',
     reValidateMode: 'onBlur',
+  });
+
+  const lastCheckedFiscal = useRef<string | null>(null);
+
+  const checkFiscalCodeUniqueOnBlur = async (rawValue: string) => {
+    const value = rawValue?.toUpperCase().trim();
+    if (!value) return;
+
+    // Se Zod ha già dato errore (es: formato), non chiamare l’API
+    const { error } = getFieldState('fiscalCode');
+    if (error && error.type !== 'unique') {
+      return;
+    }
+
+    // Se abbiamo già controllato questo valore e risultava ok, non richiamare
+    if (lastCheckedFiscal.current === value) {
+      return;
+    }
+
+    const isUnique = await checkFiscalCodeUnique(value);
+
+    if (!isUnique) {
+      // setto l’errore RHF
+      setError('fiscalCode', {
+        type: 'unique',
+        message: 'Codice fiscale già in uso.',
+      });
+      // invalido la cache così al prossimo cambio ricontrolla
+      lastCheckedFiscal.current = null;
+    } else {
+      // se l’errore era solo di unicità, lo pulisco
+      if (getFieldState('fiscalCode').error?.type === 'unique') {
+        clearErrors('fiscalCode');
+      }
+      // memorizzo l’ultimo CF valido controllato
+      lastCheckedFiscal.current = value;
+    }
+  };
+
+  const fiscalCodeRegister = register('fiscalCode', {
+    setValueAs: (v) => (v ? v.toUpperCase().trim() : v),
   });
 
   const onSubmit = async (data: FormData) => {
@@ -122,7 +160,14 @@ export function PatientForm(props: PatientFormProps) {
           <Input
             className={'uppercase placeholder:normal-case'}
             placeholder="Codice fiscale del paziente"
-            {...register('fiscalCode')}
+            {...fiscalCodeRegister}
+            onBlur={async (e) => {
+              // 1. lascia RHF fare la sua validazione (Zod sync)
+              await fiscalCodeRegister.onBlur(e);
+
+              // 2. poi fai il controllo async di unicità SOLO per questo campo
+              await checkFiscalCodeUniqueOnBlur(e.target.value);
+            }}
             aria-invalid={!!errors.fiscalCode}
             error={!!errors.fiscalCode}
             hint={errors.fiscalCode ? errors.fiscalCode.message : ''}
