@@ -9,9 +9,8 @@ export async function fetchPatientsApi(page: number, limit = 20): Promise<Pagina
 }
 
 export async function createPatientApi(payload: any): Promise<PatientPublic> {
-  const res = await http.post<PatientPublic>("/patients", {
-    payload
-  });
+  const res = await http.post<PatientPublic>("/patients",
+    payload);
   return res.data;
 }
 

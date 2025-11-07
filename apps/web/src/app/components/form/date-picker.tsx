@@ -36,9 +36,12 @@ export default function DatePicker({
       mode: mode || 'single',
       static: true,
       monthSelectorType: 'static',
-      dateFormat: 'd/m/Y',
-      defaultDate,
       locale: Italian,
+      allowInput: true,
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      defaultDate,
       onChange,
     });
 

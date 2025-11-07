@@ -48,8 +48,7 @@ export class CreatePatientDto {
 
   @IsISO8601()
   @IsNotEmpty()
-  @Transform(({ value }) => (value ? new Date(value) : value), { toClassOnly: true })
-  birthDate!: Date;
+  birthDate!: string;
 
   @IsString()
   @IsNotEmpty()
@@ -81,6 +80,5 @@ export class CreatePatientDto {
 
   @IsOptional()
   @IsISO8601()
-  @Transform(({ value }) => (value ? new Date(value) : value), { toClassOnly: true })
-  lockTimestamp?: Date;
+  lockTimestamp?: string;
 }
