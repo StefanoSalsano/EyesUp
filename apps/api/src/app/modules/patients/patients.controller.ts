@@ -34,7 +34,7 @@ export class PatientsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id') id: string): Promise<PatientPublic> {
     return this.patientsService.findOne(+id);
   }
 

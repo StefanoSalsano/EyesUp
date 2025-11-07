@@ -12,9 +12,7 @@ export class PatientsService {
   async create(data: CreatePatientDto): Promise<PatientPublic> {
     await this.checkDuplicateFiscalCode(data.fiscalCode);
     try {
-      return this.toPatientPublic(
-        await this.db.prisma.patient.create({ data })
-      );
+      return this.toPatientPublic(await this.db.prisma.patient.create({ data }));
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new ConflictException('Codice fiscale già in uso');
@@ -36,12 +34,12 @@ export class PatientsService {
     const { data, meta } = result as unknown as { data: Patient[]; meta: PaginationMeta };
     return {
       data: data.map(this.toPatientPublic),
-      meta
+      meta,
     };
   }
 
-  findOne(id: number) {
-    return this.db.prisma.patient.findUnique({ where: { id } });
+  async findOne(id: number): Promise<PatientPublic> {
+    return this.toPatientPublic(await this.db.prisma.patient.findUnique({ where: { id } }));
   }
 
   update(id: number, data: UpdatePatientDto) {
@@ -53,7 +51,7 @@ export class PatientsService {
   }
 
   async checkDuplicateFiscalCode(fiscalCode: string): Promise<void> {
-    const exist = await this.db.prisma.patient.findFirst({ where: { fiscalCode: fiscalCode }});
+    const exist = await this.db.prisma.patient.findFirst({ where: { fiscalCode: fiscalCode } });
     if (exist) {
       throw new ConflictException('Codice fiscale già in uso');
     }
@@ -74,6 +72,6 @@ export class PatientsService {
       phoneMain: p.phoneMain,
       formattedAddress: p.formattedAddress,
       info: p.info,
-    }
+    };
   }
 }

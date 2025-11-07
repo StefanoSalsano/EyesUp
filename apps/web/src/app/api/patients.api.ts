@@ -8,6 +8,11 @@ export async function fetchPatientsApi(page: number, limit = 20): Promise<Pagina
   return res.data;
 }
 
+export async function getPatientByIdApi(id: string): Promise<PatientPublic> {
+  const res = await http.get<PatientPublic>(`/patients/${id}`,);
+  return res.data;
+}
+
 export async function createPatientApi(payload: any): Promise<PatientPublic> {
   const res = await http.post<PatientPublic>("/patients",
     payload);

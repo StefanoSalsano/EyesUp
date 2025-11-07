@@ -332,7 +332,11 @@ export function PatientForm(props: PatientFormProps) {
         />
       </div>
       <div className={'text-end'}>
-        <Button disabled={isSubmitting} size={'md'} className={'self-end'}>Aggiungi Nuovo Paziente</Button>
+        <Button disabled={isSubmitting} size={'md'} className={'self-end'}>{
+          mode === 'create'
+            ? 'Aggiungi Nuovo Paziente'
+            : 'Modifica Paziente'}
+        </Button>
       </div>
     </form>
   );
