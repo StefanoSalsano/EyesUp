@@ -56,7 +56,7 @@ export function PatientsList() {
 
     try {
       await deletePatientApi(String(selectedPatient.id));
-      notifyHelper.success('Cancella paziente', 'Paziente cancellato');
+      notifyHelper.success('Eliminazione paziente', 'Paziente eliminato');
 
       // chiudi modal e pulisci selezionato
       closeModal();
@@ -167,7 +167,7 @@ export function PatientsList() {
                             fill="currentColor"
                           />
                         </svg>
-                        Cancella
+                        Elimina
                       </button>
                     </div>
                   </div>
@@ -185,20 +185,20 @@ export function PatientsList() {
       </div>
       <Modal showCloseButton={false} isOpen={isOpen} onClose={closeModal} className="max-w-[500px] m-4">
         <div className="no-scrollbar relative w-full max-w-[500px] overflow-y-auto rounded-3xl bg-white p-4 dark:bg-gray-900 lg:p-4">
-          <div className="px-2 pr-14 text-center">
+          <div className="px-2 text-center">
             <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-              Cancella Paziente
+              Elimina Paziente
             </h4>
             <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">
-              Sei sicuro di voler cancella il paziente <b>{selectedPatient?.name} {selectedPatient?.surname}</b>
+              Sei sicuro di voler eliminare il paziente <b>{selectedPatient?.name} {selectedPatient?.surname}?</b>
             </p>
           </div>
           <div className="flex items-center gap-3 px-2 mt-6 justify-center">
             <Button size="sm" variant="outline" onClick={closeModal}>
               No
             </Button>
-            <Button size="sm" onClick={handleDelete}>
-              Cancella
+            <Button  size="sm" onClick={handleDelete}>
+              Elimina
             </Button>
           </div>
         </div>
