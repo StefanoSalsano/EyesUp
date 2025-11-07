@@ -42,13 +42,12 @@ export class PatientsService {
     return this.toPatientPublic(await this.db.prisma.patient.findUnique({ where: { id } }));
   }
 
-  update(id: number, data: UpdatePatientDto) {
-    console.log('data', data);
-    return this.db.prisma.patient.update({ where: { id }, data });
+  async update(id: number, data: UpdatePatientDto) {
+    return await this.db.prisma.patient.update({ where: { id }, data });
   }
 
-  remove(id: number) {
-    return this.db.prisma.patient.delete({ where: { id } });
+  async remove(id: number): Promise<PatientPublic> {
+    return this.toPatientPublic(await this.db.prisma.patient.delete({ where: { id } }));
   }
 
   async checkDuplicateFiscalCode(fiscalCode: string): Promise<void> {

@@ -24,6 +24,11 @@ export async function updatePatientApi(payload: any, id: string): Promise<Patien
   return res.data;
 }
 
+export async function deletePatientApi(id: string): Promise<PatientPublic> {
+  const res = await http.delete(`/patients/${id}`);
+  return res.data;
+}
+
 export const checkFiscalCodeUniqueApi = async (fiscalCode: string): Promise<boolean> => {
   try {
     await http.get('/patients/checkDuplicateFiscalCode', {

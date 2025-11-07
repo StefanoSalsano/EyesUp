@@ -44,7 +44,7 @@ export class PatientsController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id') id: string): Promise<PatientPublic> {
     return this.patientsService.remove(+id);
   }
 }
