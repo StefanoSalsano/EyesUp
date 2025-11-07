@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PatientEthnicity, PatientGender } from '@eyesup/contracts';
+import { PatientEthnicity, PatientGender, PatientPublic } from '@eyesup/contracts';
 import { checkFiscalCodeUniqueApi, createPatientApi } from '../../api/patients.api';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -12,7 +12,7 @@ import { EnvelopeIcon } from '../../icons';
 import { PhoneInput } from 'react-international-phone';
 import TextArea from './input/TextArea';
 import Button from '../ui/button/Button';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { notifyHelper } from '../../helpers/notify.helper';
 import { removeAttributesNullsHelper } from '../../helpers/obj.helper';
 
@@ -37,34 +37,36 @@ export const patientSchema = z.object({
   info: z.string().trim().optional().or(z.literal('')),
 });
 
-export type FormData = z.infer<typeof patientSchema>;
+export type PatientFormData = z.infer<typeof patientSchema>;
 
 export type PatientFormMode = 'create' | 'edit';
 
-// const defaultValues: PatientFormValues = {
-//   surname: "",
-//   name: "",
-//   fiscalCode: "" | undefined,
-//   gender: "",
-//   birthDate: "",
-//   birthPlace: "",
-//   ethnicity: "",
-//   email: "",
-//   phoneCountry: "",
-//   phoneMain: "",
-//   formattedAddress: "",
-//   info: "",
-// };
+export function mapPatientToForm(data: PatientPublic): Partial<PatientFormData> {
+  return {
+    surname: data.surname,
+    name: data.name,
+    fiscalCode: data.fiscalCode,
+    gender: data.gender as PatientFormData['gender'],
+    birthDate: new Date(data.birthDate),
+    birthPlace: data.birthPlace,
+    ethnicity: data.ethnicity as PatientFormData['ethnicity'],
+    email: data.email || '',
+    phoneCountry: data.phoneCountry || '',
+    phoneMain: data.phoneMain || '',
+    formattedAddress: data.formattedAddress || '',
+    info: data.info || '',
+  };
+}
 
 export type PatientFormProps = {
   mode: PatientFormMode;
-  initialValues?: Partial<FormData>;
+  initialData?: Partial<PatientFormData>;
   /** Cambia la key per forzare il remount quando cambia il paziente in Edit */
   formKey?: string | number;
 };
 
 export function PatientForm(props: PatientFormProps) {
-  const { mode } = props;
+  const { mode, initialData } = props;
   const navigate = useNavigate();
 
   const {
@@ -76,11 +78,19 @@ export function PatientForm(props: PatientFormProps) {
     setError,
     getFieldState,
     clearErrors,
-  } = useForm<FormData>({
+    reset
+  } = useForm<PatientFormData>({
     resolver: zodResolver(patientSchema),
     mode: 'onBlur',
     reValidateMode: 'onBlur',
+    defaultValues: initialData,
   });
+
+  useEffect(() => {
+    if (initialData && mode === 'edit') {
+      reset(initialData);
+    }
+  }, [initialData, mode, reset]);
 
   const lastCheckedFiscal = useRef<string | null>(null);
 
@@ -123,7 +133,7 @@ export function PatientForm(props: PatientFormProps) {
     setValueAs: (v) => (v ? v.toUpperCase().trim() : v),
   });
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: PatientFormData) => {
     const payload = removeAttributesNullsHelper(data);
     try {
       if (mode === 'create') {
@@ -209,6 +219,7 @@ export function PatientForm(props: PatientFormProps) {
             className="dark:bg-dark-900"
             error={!!errors.gender}
             hint={errors.gender ? errors.gender.message : ''}
+            defaultValue={watch('gender')}
             onChange={(e: string) => setValue('gender', e as PatientGender)}
           />
         </div>
@@ -221,6 +232,7 @@ export function PatientForm(props: PatientFormProps) {
             placeholder="dd/mm/yyyy"
             error={!!errors.birthDate}
             hint={errors.birthDate ? errors.birthDate.message : ''}
+            defaultDate={new Date(watch('birthDate'))}
             onChange={(dates, currentDateString) => {
               setValue('birthDate', new Date(currentDateString));
             }}
@@ -263,6 +275,7 @@ export function PatientForm(props: PatientFormProps) {
             className="dark:bg-dark-900"
             error={!!errors.ethnicity}
             hint={errors.ethnicity ? errors.ethnicity.message : ''}
+            defaultValue={watch('ethnicity')}
             onChange={(e: string) => setValue('ethnicity', e as PatientEthnicity)}
           />
         </div>

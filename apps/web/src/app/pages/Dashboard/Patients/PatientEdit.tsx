@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import PageMeta from '../../../components/common/PageMeta';
 import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
-import { PatientForm } from '../../../components/form/PatientForm';
+import { mapPatientToForm, PatientForm } from '../../../components/form/PatientForm';
 import { useQuery } from '@tanstack/react-query';
 import { getPatientByIdApi } from '../../../api/patients.api';
 
@@ -29,7 +29,11 @@ export function PatientEdit() {
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Dati Paziente</h3>
         </div>
         <div className="p-5 lg:p-6 space-y-6">
-          <PatientForm mode={'edit'} />
+          <PatientForm
+            mode={'edit'}
+            initialData={mapPatientToForm(data)}
+            formKey={id}
+          />
         </div>
       </div>
     </>
