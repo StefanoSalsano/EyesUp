@@ -27,22 +27,22 @@ export async function seedPatients(prisma: PrismaClient) {
       data: {
         name: faker.person.firstName(),
         surname: faker.person.lastName(),
-        fiscal_code: faker.string.alphanumeric(16).toUpperCase(),
+        fiscalCode: faker.string.alphanumeric(16).toUpperCase(),
         gender,
         ethnicity: faker.location.country(),
 
-        birth_date: birthDate,
-        birth_place: faker.location.city(),
+        birthDate: birthDate,
+        birthPlace: faker.location.city(),
 
-        formatted_address: faker.location.streetAddress(),
+        formattedAddress: faker.location.streetAddress(),
         city: faker.location.city(),
-        postal_code: faker.location.zipCode(),
+        postalCode: faker.location.zipCode(),
         address: faker.location.streetAddress(),
         district: faker.location.state(),
 
         email,
-        phone_country: '+39',
-        phone_main: faker.phone.number(),
+        phoneCountry: '+39',
+        phoneMain: faker.phone.number(),
 
         info: faker.datatype.boolean() ? faker.lorem.sentence() : null,
 

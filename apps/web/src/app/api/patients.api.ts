@@ -19,6 +19,11 @@ export async function createPatientApi(payload: any): Promise<PatientPublic> {
   return res.data;
 }
 
+export async function updatePatientApi(payload: any, id: string): Promise<PatientPublic> {
+  const res = await http.patch(`/patients/${id}`, payload);
+  return res.data;
+}
+
 export const checkFiscalCodeUniqueApi = async (fiscalCode: string): Promise<boolean> => {
   try {
     await http.get('/patients/checkDuplicateFiscalCode', {

@@ -55,23 +55,23 @@ export class CreatePatientDto {
   birthPlace!: string;
 
   // indirizzo (opzionali)
-  @IsOptional() @IsString() formatted_address?: string;
+  @IsOptional() @IsString() formattedAddress?: string;
   @IsOptional() @IsString() city?: string;
-  @IsOptional() @IsString() postal_code?: string;
+  @IsOptional() @IsString() postalCode?: string;
   @IsOptional() @IsString() address?: string;
   @IsOptional() @IsString() district?: string;
 
   // contatti
   @IsOptional() @IsEmail() email?: string;
-  @IsOptional() @IsString() phone_country?: string; // es. +39
-  @IsOptional() @IsString() phone_main?: string;
+  @IsOptional() @IsString() phoneCountry?: string; // es. +39
+  @IsOptional() @IsString() phoneMain?: string;
 
   // extra
   @IsOptional() @IsString() info?: string;
 
   @IsOptional() @IsUrl() avatar?: string;
-  @IsOptional() @IsUrl() avatar_thumb?: string;
-  @IsOptional() @IsUrl() avatar_thumb_circle?: string;
+  @IsOptional() @IsUrl() avatarThumb?: string;
+  @IsOptional() @IsUrl() avatarThumbCircle?: string;
 
   @IsOptional()
   @IsInt()

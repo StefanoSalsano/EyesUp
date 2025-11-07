@@ -43,6 +43,7 @@ export class PatientsService {
   }
 
   update(id: number, data: UpdatePatientDto) {
+    console.log('data', data);
     return this.db.prisma.patient.update({ where: { id }, data });
   }
 

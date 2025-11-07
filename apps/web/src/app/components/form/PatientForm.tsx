@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PatientEthnicity, PatientGender, PatientPublic } from '@eyesup/contracts';
-import { checkFiscalCodeUniqueApi, createPatientApi } from '../../api/patients.api';
+import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '../../api/patients.api';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -61,12 +61,11 @@ export function mapPatientToForm(data: PatientPublic): Partial<PatientFormData> 
 export type PatientFormProps = {
   mode: PatientFormMode;
   initialData?: Partial<PatientFormData>;
-  /** Cambia la key per forzare il remount quando cambia il paziente in Edit */
-  formKey?: string | number;
+  formKey?: string;
 };
 
 export function PatientForm(props: PatientFormProps) {
-  const { mode, initialData } = props;
+  const { mode, initialData, formKey } = props;
   const navigate = useNavigate();
 
   const {
@@ -138,7 +137,10 @@ export function PatientForm(props: PatientFormProps) {
     try {
       if (mode === 'create') {
         await createPatientApi(payload);
-        notifyHelper.success('Aggiungi nuovo paziente', 'Paziente aggiunto correttamente');
+        notifyHelper.success('Aggiungi nuovo paziente', 'Paziente aggiunto');
+      } else if (mode === 'edit' && formKey) {
+        await updatePatientApi(payload, formKey);
+        notifyHelper.success('Modifica paziente', 'Paziente modificato');
       }
       navigate('/patients');
     } catch (e: any) {
