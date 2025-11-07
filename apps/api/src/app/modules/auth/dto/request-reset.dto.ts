@@ -1,5 +1,5 @@
 import { IsEmail } from 'class-validator';
 
-export class RequestResetRequestDto {
+export class RequestResetDto {
   @IsEmail() email!: string;
 }

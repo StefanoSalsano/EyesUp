@@ -22,7 +22,7 @@ const ToastContainer = ({ t, children, className = "" }: ToastContainerProps) =>
   );
 };
 
-export const notify = {
+export const notifyHelper = {
   info: (title: string, message: string ) => {
     toast.custom((t) => (
       <ToastContainer t={t}>

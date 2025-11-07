@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { RequestResetRequestDto } from './dto/request-reset.request.dto';
-import { ResetPasswordRequestDto } from './dto/reset-password.request.dto';
+import { RequestResetDto } from './dto/request-reset.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginRequestDto } from './dto/login.request.dto';
 import { ApiBody, ApiOkResponse } from '@nestjs/swagger';
 import { LoginResponseDto } from './dto/login.response.dto';
@@ -32,13 +32,13 @@ export class AuthController {
 
   @Post('request-reset')
   @HttpCode(200)
-  requestReset(@Body() dto: RequestResetRequestDto) {
+  requestReset(@Body() dto: RequestResetDto) {
     return this.auth.requestReset(dto.email);
   }
 
   @Post('reset')
   @HttpCode(200)
-  reset(@Body() dto: ResetPasswordRequestDto) {
+  reset(@Body() dto: ResetPasswordDto) {
     return this.auth.resetPassword(dto.token, dto.newPassword);
   }
 }

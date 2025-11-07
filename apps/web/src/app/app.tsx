@@ -17,7 +17,7 @@ import FormElements from './pages/Forms/FormElements';
 import Blank from './pages/Blank';
 import AppLayout from './layout/AppLayout';
 import { ScrollToTop } from './components/common/ScrollToTop';
-import Home from './pages/Dashboard/Home';
+// import Home from './pages/Dashboard/Home';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './auth/guards/ProtectedRoute';
 import GuestRoute from './auth/guards/GuestRoute';
@@ -25,6 +25,10 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/http/queryClient';
 import RequestResetPassword from './pages/AuthPages/RequestResetPassword';
 import ResetPassword from './pages/AuthPages/ResetPassword';
+import { PatientsList } from './pages/Dashboard/Patients/PatientsList';
+import { PatientCreate } from './pages/Dashboard/Patients/PatientCreate';
+import { PatientEdit } from './pages/Dashboard/Patients/PatientEdit';
+import { ROUTES } from './routes/routes';
 
 export default function App() {
   return (
@@ -36,13 +40,17 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             {/* Dashboard Layout */}
             <Route element={<AppLayout />}>
-              <Route index path="/" element={<Navigate to="/dashboard" replace />}  />
+              <Route index path="/" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
+              <Route index path="/dashboard" element={<Navigate to={ROUTES.PATIENTS} replace />} />
 
-              <Route index path="/dashboard" element={<Home />} />
+              {/*<Route index path="/dashboard" element={<Home />} />*/}
+              <Route index path={ROUTES.PATIENTS} element={<PatientsList />} />
+              <Route index path={`${ROUTES.PATIENTS}/create`} element={<PatientCreate />} />
+              <Route index path={`${ROUTES.PATIENTS}/edit/:id`} element={<PatientEdit />} />
 
               {/* Others Page */}
-              <Route path="/profile" element={<UserProfiles />} />
-              <Route path="/calendar" element={<Calendar />} />
+              <Route path={ROUTES.PROFILE} element={<UserProfiles />} />
+              <Route path={ROUTES.CALENDAR} element={<Calendar />} />
               <Route path="/blank" element={<Blank />} />
 
               {/* Forms */}
@@ -68,10 +76,10 @@ export default function App() {
           {/* Auth solo per ospiti */}
           <Route element={<GuestRoute />}>
             {/* Auth Layout */}
-            <Route path="/signin" element={<SignIn />} />
-            <Route path="/signup" element={<SignUp />} />
-            <Route path="/reset-password" element={<RequestResetPassword />} />
-            <Route path="/reset" element={<ResetPassword />} />
+            <Route path={ROUTES.SIGNIN} element={<SignIn />} />
+            <Route path={ROUTES.SIGNUP} element={<SignUp />} />
+            <Route path={ROUTES.RESET_PASSWORD} element={<RequestResetPassword />} />
+            <Route path={ROUTES.RESET} element={<ResetPassword />} />
           </Route>
 
           {/* Fallback Route */}

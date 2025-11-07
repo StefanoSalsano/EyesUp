@@ -1,0 +1,41 @@
+import { http } from './http/axios';
+import { Pagination, PatientPublic } from '@eyesup/contracts';
+
+export async function fetchPatientsApi(page: number, limit = 20): Promise<Pagination<PatientPublic>> {
+  const res = await http.get<Pagination<PatientPublic>>("/patients", {
+    params: { page, limit },
+  });
+  return res.data;
+}
+
+export async function getPatientByIdApi(id: string): Promise<PatientPublic> {
+  const res = await http.get<PatientPublic>(`/patients/${id}`,);
+  return res.data;
+}
+
+export async function createPatientApi(payload: any): Promise<PatientPublic> {
+  const res = await http.post<PatientPublic>("/patients",
+    payload);
+  return res.data;
+}
+
+export async function updatePatientApi(payload: any, id: string): Promise<PatientPublic> {
+  const res = await http.patch(`/patients/${id}`, payload);
+  return res.data;
+}
+
+export async function deletePatientApi(id: string): Promise<PatientPublic> {
+  const res = await http.delete(`/patients/${id}`);
+  return res.data;
+}
+
+export const checkFiscalCodeUniqueApi = async (fiscalCode: string): Promise<boolean> => {
+  try {
+    await http.get('/patients/checkDuplicateFiscalCode', {
+      params: { fiscalCode },
+    })
+    return true;
+  } catch {
+    return false;
+  }
+};

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { EyeCloseIcon, EyeIcon } from '../../icons';
+import { EnvelopeIcon, EyeCloseIcon, EyeIcon } from '../../icons';
 import Label from '../form/Label';
 import Input from '../form/input/InputField';
 import Checkbox from '../form/input/Checkbox';
@@ -89,12 +89,19 @@ export default function SignInForm() {
                   <Label>
                     Email <span className="text-error-500">*</span>{' '}
                   </Label>
-                  <Input
-                    placeholder="info@gmail.com"
-                    {...register("email")}
-                    aria-invalid={!!errors.email}
-                    error={!!errors.email}
-                  />
+                  <div className={'relative'}>
+                    <Input
+                      placeholder="info@gmail.com"
+                      type="text"
+                      className="pl-[62px]"
+                      {...register("email")}
+                      aria-invalid={!!errors.email}
+                      error={!!errors.email}
+                    />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 border-r border-gray-200 px-3.5 py-3 text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                      <EnvelopeIcon className="size-6" />
+                    </span>
+                  </div>
                   {errors.email && (
                     <p className="mt-1 text-sm text-error-500">
                       {errors.email.message}

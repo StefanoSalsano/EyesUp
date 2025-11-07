@@ -18,7 +18,8 @@ model Build {
   code      String? @db.VarChar(255)
   notes     String? @db.Text
 
-  users User[]
+  users    User[]
+  patients Patient[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -77,4 +78,44 @@ model PasswordReset {
   @@index([userId])
   @@index([expiresAt])
   @@map("password_resets")
+}
+
+model Patient {
+  id      Int  @id @default(autoincrement())
+  buildId Int? @map("build_id")
+
+  name       String
+  surname    String
+  fiscalCode String @map("fiscal_code") @unique
+  gender     String
+  ethnicity  String
+
+  birthDate  DateTime @db.Timestamptz(6) @map("birth_date")
+  birthPlace String   @map("birth_place")
+
+  formattedAddress String? @map("formatted_address")
+  city             String?
+  postalCode       String? @map("postal_code")
+  address          String?
+  district         String?
+
+  email        String?
+  phoneCountry String? @map("phone_country")
+  phoneMain    String? @map("phone_main")
+
+  info              String? @db.Text
+  avatar            String?
+  avatarThumb       String? @map("avatar_thumb")
+  avatarThumbCircle String? @map("avatar_thumb_circle")
+
+  lock          Int       @default(0)
+  lockTimestamp DateTime? @db.Timestamptz(6) @map("lock_timestamp")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  build Build? @relation(fields: [buildId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([buildId])
+  @@map("patients")
 }
