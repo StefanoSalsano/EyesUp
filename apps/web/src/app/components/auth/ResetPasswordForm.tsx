@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { notify } from '../../helpers/notify';
+import { notifyHelper } from '../../helpers/notify.helper';
 import { http } from '../../api/http/axios';
 import { useState } from 'react';
 import Switch from '../form/switch/Switch';
@@ -46,13 +46,13 @@ export default function ResetPasswordForm() {
       await http.post('/auth/reset', payload);
     },
     onSuccess: async () => {
-      notify.success('Reset password', 'Password cambiata correttamente');
+      notifyHelper.success('Reset password', 'Password cambiata correttamente');
       navigate('/signin');
     },
     onError: (err: unknown) => {
       const anyErr = err as { response?: { data?: any } };
       const msg = anyErr?.response?.data?.message;
-      notify.error('Reset password error', msg);
+      notifyHelper.error('Reset password error', msg);
     },
   });
 

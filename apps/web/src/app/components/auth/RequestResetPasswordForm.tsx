@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { notify } from '../../helpers/notify';
+import { notifyHelper } from '../../helpers/notify.helper';
 import { http } from '../../api/http/axios';
 
 const requestResetPasswordSchema = z.object({
@@ -32,13 +32,13 @@ export default function RequestResetPasswordForm() {
       await http.post('/auth/request-reset', payload);
     },
     onSuccess: async () => {
-      notify.success('Reset password', 'Link inviato correttamente')
+      notifyHelper.success('Reset password', 'Link inviato correttamente')
       navigate('/signin');
     },
     onError: (err: unknown) => {
       const anyErr = err as { response?: { data?: any } };
       const msg = anyErr?.response?.data?.message;
-      notify.error('Reset password error', msg);
+      notifyHelper.error('Reset password error', msg);
     },
   });
 

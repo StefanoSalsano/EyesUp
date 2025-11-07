@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PatientEthnicity, PatientGender } from '@eyesup/contracts';
-import { checkFiscalCodeUnique } from '../../api/patients.api';
+import { checkFiscalCodeUniqueApi, createPatientApi } from '../../api/patients.api';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,6 +13,8 @@ import { PhoneInput } from 'react-international-phone';
 import TextArea from './input/TextArea';
 import Button from '../ui/button/Button';
 import { useRef } from 'react';
+import { notifyHelper } from '../../helpers/notify.helper';
+import { removeAttributesNullsHelper } from '../../helpers/obj.helper';
 
 export const patientSchema = z.object({
   surname: z.string().trim().min(1, 'Campo obbligatorio'),
@@ -62,6 +64,7 @@ export type PatientFormProps = {
 };
 
 export function PatientForm(props: PatientFormProps) {
+  const { mode } = props;
   const navigate = useNavigate();
 
   const {
@@ -96,7 +99,7 @@ export function PatientForm(props: PatientFormProps) {
       return;
     }
 
-    const isUnique = await checkFiscalCodeUnique(value);
+    const isUnique = await checkFiscalCodeUniqueApi(value);
 
     if (!isUnique) {
       // setto l’errore RHF
@@ -121,7 +124,17 @@ export function PatientForm(props: PatientFormProps) {
   });
 
   const onSubmit = async (data: FormData) => {
-    console.log(data);
+    const payload = removeAttributesNullsHelper(data);
+    try {
+      if (mode === 'create') {
+        await createPatientApi(payload);
+        notifyHelper.success('Aggiungi nuovo paziente', 'Paziente aggiunto correttamente');
+      }
+      navigate('/patients');
+    } catch (e: any) {
+      console.error(e);
+      notifyHelper.error('Aggiungi nuovo paziente', e.message);
+    }
   };
 
   return (
