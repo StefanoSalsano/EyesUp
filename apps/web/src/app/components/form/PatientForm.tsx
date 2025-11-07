@@ -9,13 +9,16 @@ import Input from './input/InputField';
 import Select from './Select';
 import DatePicker from './date-picker';
 import { EnvelopeIcon } from '../../icons';
-import PhoneInput from './group-input/PhoneInput';
+import { PhoneInput } from 'react-international-phone';
+import TextArea from './input/TextArea';
+import Button from '../ui/button/Button';
 
 export const patientSchema = z.object({
-  surname: z.string().trim().min(1, 'Cognome obbligatorio'),
-  name: z.string().trim().min(1, 'Nome obbligatorio'),
+  surname: z.string().trim().min(1, 'Campo obbligatorio'),
+  name: z.string().trim().min(1, 'Campo obbligatorio'),
   fiscalCode: z
     .string()
+    .min(1, 'Campo obbligatorio')
     .transform((s) => s?.toUpperCase().trim())
     .refine((s) => (s ? /^[A-Z0-9]{8,20}$/.test(s) : true), {
       message: 'Codice fiscale non valido',
@@ -27,13 +30,13 @@ export const patientSchema = z.object({
       },
       { message: 'Codice fiscale già in uso.' },
     ),
-  gender: z.enum(PatientGender),
-  birthDate: z.date(),
-  birthPlace: z.string(),
-  ethnicity: z.enum(PatientEthnicity),
+  gender: z.enum(PatientGender, 'Campo obbligatorio'),
+  birthDate: z.date('Campo obbligatorio'),
+  birthPlace: z.string().min(1, 'Campo obbligatorio'),
+  ethnicity: z.enum(PatientEthnicity, 'Campo obbligatorio'),
   email: z.email('Email non valida').optional().or(z.literal('')),
   phoneCountry: z.string().trim().min(1),
-  phoneMain: z.string().trim().min(8),
+  phoneMain: z.string().trim().min(8, 'Campo obbligatorio'),
   formattedAddress: z.string().trim().optional().or(z.literal('')),
   info: z.string().trim().optional().or(z.literal('')),
 });
@@ -67,20 +70,11 @@ export type PatientFormProps = {
 export function PatientForm(props: PatientFormProps) {
   const navigate = useNavigate();
 
-  const countries = [
-    { code: "IT", label: "+39" },
-  ];
-  const handlePhoneNumberChange = (phoneNumber: string) => {
-    console.log("Updated phone number:", phoneNumber);
-  };
-
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setError,
     setValue,
-    watch,
   } = useForm<FormData>({
     resolver: zodResolver(patientSchema),
     mode: 'onBlur',
@@ -153,6 +147,7 @@ export function PatientForm(props: PatientFormProps) {
             ]}
             placeholder="Seleziona il sesso"
             className="dark:bg-dark-900"
+            error={!!errors.gender}
             onChange={(e: string) => setValue('gender', e as PatientGender)}
           />
           {errors.gender && <p className="text-error-500 mt-1 text-sm">{errors.gender.message}</p>}
@@ -164,6 +159,7 @@ export function PatientForm(props: PatientFormProps) {
           <DatePicker
             id="date-picker"
             placeholder="dd/mm/yyyy"
+            error={!!errors.birthDate}
             onChange={(dates, currentDateString) => {
               setValue('birthDate', new Date(currentDateString));
             }}
@@ -205,42 +201,69 @@ export function PatientForm(props: PatientFormProps) {
             ]}
             placeholder="Seleziona etnia"
             className="dark:bg-dark-900"
+            error={!!errors.ethnicity}
             onChange={(e: string) => setValue('ethnicity', e as PatientEthnicity)}
           />
           {errors.ethnicity && <p className="text-error-500 mt-1 text-sm">{errors.ethnicity.message}</p>}
         </div>
         <div className={'flex-1/4'}>
           <Label>
-            Email <span className="text-error-500">*</span>{' '}
+            Email
           </Label>
           <div className={'relative'}>
             <Input
               placeholder="info@gmail.com"
               type="text"
               className="pl-[62px]"
-              {...register("email")}
+              {...register('email')}
               aria-invalid={!!errors.email}
               error={!!errors.email}
             />
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 border-r border-gray-200 px-3.5 py-3 text-gray-500 dark:border-gray-800 dark:text-gray-400">
-                      <EnvelopeIcon className="size-6" />
-                    </span>
+            <span className="absolute top-1/2 left-0 -translate-y-1/2 border-r border-gray-200 px-3.5 py-3 text-gray-500 dark:border-gray-800 dark:text-gray-400">
+              <EnvelopeIcon className="size-6" />
+            </span>
           </div>
-          {errors.email && (
-            <p className="mt-1 text-sm text-error-500">
-              {errors.email.message}
-            </p>
-          )}
+          {errors.email && <p className="text-error-500 mt-1 text-sm">{errors.email.message}</p>}
         </div>
-        <div className="flex-1/4">
-          <Label>Phone</Label>
+        <div className="flex flex-1/4 flex-col">
+          <Label>
+            Numero di telefono <span className="text-error-500">*</span>{' '}
+          </Label>
           <PhoneInput
-            selectPosition="start"
-            countries={countries}
-            placeholder="+39"
-            onChange={handlePhoneNumberChange}
+            inputClassName={'!h-[44px] !w-full !py-3 !px-4 !rounded-r-lg !border-gray-300 !text-sm !text-gray-800 !shadow-theme-xs !placeholder:text-gray-400 !focus:border-brand-300 !focus:outline-hidden !focus:ring-3 !focus:ring-brand-500/10 !dark:border-gray-700 !dark:bg-gray-900 !dark:text-white/90 !dark:placeholder:text-white/30 !dark:focus:border-brand-800'}
+            countrySelectorStyleProps={{
+              className: '!h-[44px]',
+              buttonClassName: "!h-[44px] !py-3 !px-3.5 !rounded-l-lg !border-gray-300",
+            }}
+            defaultCountry="it"
+            value={''}
+            onChange={(phone, country) => {
+              setValue('phoneCountry', `+${country.country.dialCode}`);
+              setValue('phoneMain', phone ? phone.slice(country.country.dialCode.length + 1) : '');
+            }}
           />
+          {errors.phoneMain && <p className="text-error-500 mt-1 text-sm">{errors.phoneMain.message}</p>}
         </div>
+      </div>
+      <div className="flex-1">
+        <Label>
+          Residenza
+        </Label>
+        <Input
+          placeholder="Indirizzo di residenza"
+          {...register('formattedAddress')}
+        />
+      </div>
+      <div className="flex-1">
+        <Label>Informazioni</Label>
+        <TextArea
+          rows={6}
+          onChange={(value: string) => setValue('info', value)}
+          placeholder="Infomazioni generiche sul paziente"
+        />
+      </div>
+      <div className={'text-end'}>
+        <Button size={'md'} className={'self-end'}>Aggiungi Nuovo Paziente</Button>
       </div>
     </form>
   );
