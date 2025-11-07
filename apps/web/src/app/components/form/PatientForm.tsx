@@ -282,9 +282,7 @@ export function PatientForm(props: PatientFormProps) {
           />
         </div>
         <div className={'flex-1/4'}>
-          <Label>
-            Email
-          </Label>
+          <Label>Email</Label>
           <div className={'relative'}>
             <Input
               placeholder="info@gmail.com"
@@ -307,19 +305,23 @@ export function PatientForm(props: PatientFormProps) {
           <PhoneInput
             inputClassName={`!h-[44px] !w-full !py-3 !px-4 !rounded-r-lg border-gray-300 !text-sm !text-gray-800 !shadow-theme-xs !placeholder:text-gray-400 !focus:border-brand-300 !focus:outline-hidden !focus:ring-3 !focus:ring-brand-500/10 !dark:border-gray-700 !dark:bg-gray-900 !dark:text-white/90 !dark:placeholder:text-white/30 !dark:focus:border-brand-800
             ${
-              errors.phoneMain ? "!border-error-500 !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800" : ''
+              errors.phoneMain
+                ? '!border-error-500 !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800'
+                : ''
             }
             `}
             countrySelectorStyleProps={{
               className: '!h-[44px]',
               buttonClassName: `!h-[44px] !py-3 !px-3.5 !rounded-l-lg border-gray-300
                 ${
-                errors.phoneMain ? "!border-error-500 !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800" : ''
-              }
+                  errors.phoneMain
+                    ? '!border-error-500 !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800'
+                    : ''
+                }
               `,
             }}
             defaultCountry="it"
-            value={''}
+            value={`${watch('phoneCountry')}${watch('phoneMain')}`}
             onChange={(phone, country) => {
               setValue('phoneCountry', `+${country.country.dialCode}`);
               setValue('phoneMain', phone ? phone.slice(country.country.dialCode.length + 1) : '');
@@ -329,13 +331,8 @@ export function PatientForm(props: PatientFormProps) {
         </div>
       </div>
       <div className="flex-1">
-        <Label>
-          Residenza
-        </Label>
-        <Input
-          placeholder="Indirizzo di residenza"
-          {...register('formattedAddress')}
-        />
+        <Label>Residenza</Label>
+        <Input placeholder="Indirizzo di residenza" {...register('formattedAddress')} />
       </div>
       <div className="flex-1">
         <Label>Informazioni</Label>
@@ -347,10 +344,8 @@ export function PatientForm(props: PatientFormProps) {
         />
       </div>
       <div className={'text-end'}>
-        <Button disabled={isSubmitting} size={'md'} className={'self-end'}>{
-          mode === 'create'
-            ? 'Aggiungi Nuovo Paziente'
-            : 'Modifica Paziente'}
+        <Button disabled={isSubmitting} size={'md'} className={'self-end'}>
+          {mode === 'create' ? 'Aggiungi Nuovo Paziente' : 'Modifica Paziente'}
         </Button>
       </div>
     </form>
