@@ -15,6 +15,7 @@ import Button from '../ui/button/Button';
 import { useEffect, useRef } from 'react';
 import { notifyHelper } from '../../helpers/notify.helper';
 import { removeAttributesNullsHelper } from '../../helpers/obj.helper';
+import { queryClient } from '../../api/http/queryClient';
 
 export const patientSchema = z.object({
   surname: z.string().trim().min(1, 'Campo obbligatorio'),
@@ -140,6 +141,7 @@ export function PatientForm(props: PatientFormProps) {
         notifyHelper.success('Aggiungi nuovo paziente', 'Paziente aggiunto');
       } else if (mode === 'edit' && formKey) {
         await updatePatientApi(payload, formKey);
+        await queryClient.invalidateQueries({ queryKey: ['patient', formKey] });
         notifyHelper.success('Modifica paziente', 'Paziente modificato');
       }
       navigate('/patients');
