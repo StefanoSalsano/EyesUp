@@ -27,6 +27,12 @@ export class PatientsController {
     return this.patientsService.findAll(limit, page);
   }
 
+  @Get('checkDuplicateFiscalCode')
+  @ApiOperation({ summary: 'Check duplicate fiscal code' })
+  checkDuplicateFiscalCode(@Query('fiscalCode') fiscalCode: string): Promise<void> {
+    return this.patientsService.checkDuplicateFiscalCode(fiscalCode);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.patientsService.findOne(+id);
@@ -40,11 +46,5 @@ export class PatientsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.patientsService.remove(+id);
-  }
-
-  @Get('checkDuplicateFiscalCode/:fiscalCode')
-  @ApiOperation({ summary: 'Check duplicate fiscal code' })
-  checkDuplicateFiscalCode(@Param('fiscalCode') fiscalCode: string): Promise<void> {
-    return this.patientsService.checkDuplicateFiscalCode(fiscalCode);
   }
 }

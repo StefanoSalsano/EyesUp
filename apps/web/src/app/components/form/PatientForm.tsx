@@ -75,6 +75,7 @@ export function PatientForm(props: PatientFormProps) {
     handleSubmit,
     formState: { errors, isSubmitting },
     setValue,
+    watch,
   } = useForm<FormData>({
     resolver: zodResolver(patientSchema),
     mode: 'onBlur',
@@ -97,8 +98,8 @@ export function PatientForm(props: PatientFormProps) {
             {...register('surname')}
             aria-invalid={!!errors.surname}
             error={!!errors.surname}
+            hint={errors.surname ? errors.surname.message : ''}
           />
-          {errors.surname && <p className="text-error-500 mt-1 text-sm">{errors.surname.message}</p>}
         </div>
         <div className={'flex-1'}>
           <Label>
@@ -109,8 +110,8 @@ export function PatientForm(props: PatientFormProps) {
             {...register('name')}
             aria-invalid={!!errors.name}
             error={!!errors.name}
+            hint={errors.name ? errors.name.message : ''}
           />
-          {errors.name && <p className="text-error-500 mt-1 text-sm">{errors.name.message}</p>}
         </div>
       </div>
       <div className="flex flex-col gap-5 lg:flex-row">
@@ -119,12 +120,13 @@ export function PatientForm(props: PatientFormProps) {
             Codice Fiscale <span className="text-error-500">*</span>{' '}
           </Label>
           <Input
+            className={'uppercase placeholder:normal-case'}
             placeholder="Codice fiscale del paziente"
             {...register('fiscalCode')}
             aria-invalid={!!errors.fiscalCode}
             error={!!errors.fiscalCode}
+            hint={errors.fiscalCode ? errors.fiscalCode.message : ''}
           />
-          {errors.fiscalCode && <p className="text-error-500 mt-1 text-sm">{errors.fiscalCode.message}</p>}
         </div>
         <div className={'flex-1/4'}>
           <Label>
@@ -148,9 +150,9 @@ export function PatientForm(props: PatientFormProps) {
             placeholder="Seleziona il sesso"
             className="dark:bg-dark-900"
             error={!!errors.gender}
+            hint={errors.gender ? errors.gender.message : ''}
             onChange={(e: string) => setValue('gender', e as PatientGender)}
           />
-          {errors.gender && <p className="text-error-500 mt-1 text-sm">{errors.gender.message}</p>}
         </div>
         <div className={'flex-1/4'}>
           <Label>
@@ -160,11 +162,11 @@ export function PatientForm(props: PatientFormProps) {
             id="date-picker"
             placeholder="dd/mm/yyyy"
             error={!!errors.birthDate}
+            hint={errors.birthDate ? errors.birthDate.message : ''}
             onChange={(dates, currentDateString) => {
               setValue('birthDate', new Date(currentDateString));
             }}
           />
-          {errors.birthDate && <p className="text-error-500 mt-1 text-sm">{errors.birthDate.message}</p>}
         </div>
       </div>
       <div className="flex flex-col gap-5 lg:flex-row">
@@ -177,8 +179,8 @@ export function PatientForm(props: PatientFormProps) {
             {...register('birthPlace')}
             aria-invalid={!!errors.birthPlace}
             error={!!errors.birthPlace}
+            hint={errors.birthPlace ? errors.birthPlace.message : ''}
           />
-          {errors.birthPlace && <p className="text-error-500 mt-1 text-sm">{errors.birthPlace.message}</p>}
         </div>
         <div className={'flex-1/4'}>
           <Label>
@@ -202,9 +204,9 @@ export function PatientForm(props: PatientFormProps) {
             placeholder="Seleziona etnia"
             className="dark:bg-dark-900"
             error={!!errors.ethnicity}
+            hint={errors.ethnicity ? errors.ethnicity.message : ''}
             onChange={(e: string) => setValue('ethnicity', e as PatientEthnicity)}
           />
-          {errors.ethnicity && <p className="text-error-500 mt-1 text-sm">{errors.ethnicity.message}</p>}
         </div>
         <div className={'flex-1/4'}>
           <Label>
@@ -230,10 +232,18 @@ export function PatientForm(props: PatientFormProps) {
             Numero di telefono <span className="text-error-500">*</span>{' '}
           </Label>
           <PhoneInput
-            inputClassName={'!h-[44px] !w-full !py-3 !px-4 !rounded-r-lg !border-gray-300 !text-sm !text-gray-800 !shadow-theme-xs !placeholder:text-gray-400 !focus:border-brand-300 !focus:outline-hidden !focus:ring-3 !focus:ring-brand-500/10 !dark:border-gray-700 !dark:bg-gray-900 !dark:text-white/90 !dark:placeholder:text-white/30 !dark:focus:border-brand-800'}
+            inputClassName={`!h-[44px] !w-full !py-3 !px-4 !rounded-r-lg border-gray-300 !text-sm !text-gray-800 !shadow-theme-xs !placeholder:text-gray-400 !focus:border-brand-300 !focus:outline-hidden !focus:ring-3 !focus:ring-brand-500/10 !dark:border-gray-700 !dark:bg-gray-900 !dark:text-white/90 !dark:placeholder:text-white/30 !dark:focus:border-brand-800
+            ${
+              errors.phoneMain ? "!border-error-500 !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800" : ''
+            }
+            `}
             countrySelectorStyleProps={{
               className: '!h-[44px]',
-              buttonClassName: "!h-[44px] !py-3 !px-3.5 !rounded-l-lg !border-gray-300",
+              buttonClassName: `!h-[44px] !py-3 !px-3.5 !rounded-l-lg border-gray-300
+                ${
+                errors.phoneMain ? "!border-error-500 !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800" : ''
+              }
+              `,
             }}
             defaultCountry="it"
             value={''}
@@ -242,7 +252,7 @@ export function PatientForm(props: PatientFormProps) {
               setValue('phoneMain', phone ? phone.slice(country.country.dialCode.length + 1) : '');
             }}
           />
-          {errors.phoneMain && <p className="text-error-500 mt-1 text-sm">{errors.phoneMain.message}</p>}
+          {errors.phoneMain && <p className="text-error-500 mt-1 text-xs">{errors.phoneMain.message}</p>}
         </div>
       </div>
       <div className="flex-1">
@@ -258,12 +268,13 @@ export function PatientForm(props: PatientFormProps) {
         <Label>Informazioni</Label>
         <TextArea
           rows={6}
-          onChange={(value: string) => setValue('info', value)}
+          value={watch('info')}
+          onChange={(value) => setValue('info', value)}
           placeholder="Infomazioni generiche sul paziente"
         />
       </div>
       <div className={'text-end'}>
-        <Button size={'md'} className={'self-end'}>Aggiungi Nuovo Paziente</Button>
+        <Button disabled={isSubmitting} size={'md'} className={'self-end'}>Aggiungi Nuovo Paziente</Button>
       </div>
     </form>
   );

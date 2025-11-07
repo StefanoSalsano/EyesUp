@@ -10,7 +10,7 @@ export async function fetchPatients(page: number, limit = 20): Promise<Paginatio
 
 export const checkFiscalCodeUnique = async (fiscalCode: string): Promise<boolean> => {
   try {
-    await http.get('/patients/checkDuplicateFiscalCode/', {
+    await http.get('/patients/checkDuplicateFiscalCode', {
       params: { fiscalCode },
     })
     return true;
