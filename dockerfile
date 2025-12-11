@@ -48,7 +48,7 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
 
 # Copia l'env di sviluppo come env di runtime
-COPY .env.development .env
+COPY .env.development .env.development
 
 # Copia i template mail (se servono)
 COPY apps/api/src/app/modules/mail/templates ./apps/api/src/app/modules/mail/templates
