@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "build": "nx build",
+    "start": "nx serve api",
     "lint": "eslint . --ext .ts,.tsx,.js",
     "lint:fix": "eslint . --ext .ts,.tsx,.js --fix",
     "format": "prettier -w .",
@@ -118,6 +120,7 @@
     "@nestjs/jwt": "^11.0.1",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.1.8",
+    "@nestjs/serve-static": "^5.0.4",
     "@nestjs/swagger": "^11.2.1",
     "@prisma/client": "^6.19.0",
     "@react-jvectormap/core": "^1.0.4",
@@ -152,6 +155,7 @@
     "rxjs": "^7.8.2",
     "swagger-ui-express": "^5.0.1",
     "swiper": "^12.0.3",
+    "tailwind-merge": "^3.4.0",
     "zod": "^4.1.12"
   },
   "overrides": {

@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { registerHbsPartials } from './modules/mail/hbs.partials';
 import { PatientsModule } from './modules/patients/patients.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
 
 registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates'));
 
@@ -51,6 +52,13 @@ function envFileFor(nodeEnv?: string) {
         adapter: new HandlebarsAdapter(),
         options: { strict: true },
       },
+    }),
+    // Serve i file statici del frontend buildato
+    ServeStaticModule.forRoot({
+      // __dirname a runtime sarà dist/apps/api
+      // .. = dist/apps → + 'web' = dist/apps/web
+      rootPath: join(__dirname, '..', 'web'),
+      exclude: ['/api*'], // così le chiamate /api non vanno al FE
     }),
     DbModule,
     AuthModule,
