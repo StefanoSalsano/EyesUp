@@ -35,22 +35,25 @@ RUN pnpm nx build api --verbose
 RUN pnpm nx build web --verbose
 
 # =====================================================
-# STAGE 2 — RUNTIME (usa dist + node_modules + templates)
+# STAGE 2 — RUNTIME (usa dist + node_modules + env)
 # =====================================================
 FROM base AS runner
 
 WORKDIR /app
 
-# dist buildati
+# Copia i dist buildati
 COPY --from=builder /app/dist ./dist
 
-# node_modules (incluso Prisma client)
+# Copia node_modules (incluso Prisma client generato)
 COPY --from=builder /app/node_modules ./node_modules
 
-# 🔥 copia i template usati a runtime
+# Copia l'env di sviluppo come env di runtime
+COPY .env.development .env
+
+# Copia i template mail (se servono)
 COPY apps/api/src/app/modules/mail/templates ./apps/api/src/app/modules/mail/templates
 
-# manifest (facoltativi ma innocui)
+# Manifest (non obbligatori ma meglio averli)
 COPY package.json pnpm-lock.yaml ./
 
 ENV PORT=80

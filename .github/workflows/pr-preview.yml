@@ -22,7 +22,6 @@ jobs:
           echo "${{ secrets.PR_VM_SSH_KEY }}" > key.pem
           chmod 600 key.pem
 
-      # Build & push immagine SOLO se la PR non è chiusa
       - name: Build and push image to GHCR
         if: github.event.action != 'closed'
         env:
