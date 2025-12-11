@@ -25,15 +25,25 @@ jobs:
       - name: Build and push image to GHCR
         if: github.event.action != 'closed'
         env:
-          IMAGE_TAG: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:pr-${{ github.event.number }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          PR_NUMBER: ${{ github.event.number }}
         run: |
-          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
+          OWNER_LC=$(echo "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')
+          NAME_LC=$(echo "$REPO_NAME" | tr '[:upper:]' '[:lower:]')
 
-          echo "Costruisco immagine: $IMAGE_TAG"
+          IMAGE_TAG="ghcr.io/${OWNER_LC}/${NAME_LC}:pr-${PR_NUMBER}"
+
+          echo "Login GHCR"
+          echo "${{ github.token }}" | docker login ghcr.io -u "$OWNER_LC" --password-stdin
+
+          echo "Build immagine: $IMAGE_TAG"
           docker build -t "$IMAGE_TAG" .
 
-          echo "Pusho immagine su GHCR"
+          echo "Push immagine"
           docker push "$IMAGE_TAG"
+
+          echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_ENV
 
       - name: Trigger preview on VM
         env:
@@ -43,7 +53,7 @@ jobs:
           PR_ACTION: ${{ github.event.action }}
           PR_NUMBER: ${{ github.event.number }}
           REPO_NAME: ${{ github.event.repository.name }}
-          IMAGE_TAG: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:pr-${{ github.event.number }}
+          IMAGE_TAG: ${{ env.IMAGE_TAG }}
         run: |
           echo "Azione PR: $PR_ACTION"
           echo "Repo:      $REPO_NAME"
