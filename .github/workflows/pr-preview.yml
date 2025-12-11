@@ -5,11 +5,38 @@ on:
     types: [opened, synchronize, reopened, closed]
 
 jobs:
-  debug-pr:
+  pr-preview:
     runs-on: ubuntu-24.04
+
     steps:
-      - name: Show PR info
+      - name: Prepare SSH key
         run: |
-          echo "Evento: ${{ github.event.action }}"
-          echo "Repo:   ${{ github.repository }}"
-          echo "PR #:   ${{ github.event.number }}"
+          echo "${{ secrets.PR_VM_SSH_KEY }}" > key.pem
+          chmod 600 key.pem
+
+      - name: Trigger preview on VM
+        env:
+          SSH_HOST: ${{ secrets.PR_VM_SSH_HOST }}
+          SSH_PORT: ${{ secrets.PR_VM_SSH_PORT }}
+          SSH_USER: ${{ secrets.PR_VM_SSH_USER }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_NUMBER: ${{ github.event.number }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          echo "Azione PR: $PR_ACTION"
+          echo "Repo:      $REPO_NAME"
+          echo "PR #:      $PR_NUMBER"
+
+          if [ "$PR_ACTION" = "closed" ]; then
+            REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh destroy \"$REPO_NAME\" \"$PR_NUMBER\""
+          else
+            REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh create \"$REPO_NAME\" \"$PR_NUMBER\""
+          fi
+
+          echo "Eseguo su VM: $REMOTE_CMD"
+
+          ssh -i key.pem \
+            -p "$SSH_PORT" \
+            -o StrictHostKeyChecking=no \
+            "$SSH_USER@$SSH_HOST" \
+            "$REMOTE_CMD"
