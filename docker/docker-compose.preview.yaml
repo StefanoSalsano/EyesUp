@@ -28,7 +28,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    container_name: '${TRAEFIK_ROUTER}-api'
+    container_name: '${TRAEFIK_ROUTER}-app'
     restart: unless-stopped
 
     depends_on:

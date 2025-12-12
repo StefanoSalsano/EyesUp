@@ -16,20 +16,20 @@ async function bootstrap() {
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
-  // App 'api' prefix
+  // API prefix
   app.setGlobalPrefix('api');
 
-  const config = new DocumentBuilder()
-    .setTitle('API')
-    .setVersion('1.0')
-    .build();
-
+  const config = new DocumentBuilder().setTitle('API').setVersion('1.0').build();
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document); // JSON: /docs-json
+
+  // Swagger sotto /api/docs (coerente col prefix)
+  SwaggerModule.setup('api/docs', app, document);
 
   const port = cfg.get<number>('PORT') ?? 3000;
-  await app.listen(port);
-  // facoltativo: logga a console per verifica rapida
-  console.log(`API listening on http://localhost:${port} (NODE_ENV=${cfg.get('NODE_ENV')})`);
+
+  // ✅ IMPORTANTISSIMO in container
+  await app.listen(port, '0.0.0.0');
+
+  console.log(`App listening on 0.0.0.0:${port} (NODE_ENV=${cfg.get('NODE_ENV')})`);
 }
 bootstrap().then();
