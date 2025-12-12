@@ -4,7 +4,7 @@ services:
     container_name: "${TRAEFIK_ROUTER}-postgres"
     restart: unless-stopped
     env_file:
-      - ../env.development
+      - ../.env.development
     environment:
       POSTGRES_DB: ${PGDATABASE}
       POSTGRES_USER: ${PGUSER}
