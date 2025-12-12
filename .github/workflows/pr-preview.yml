@@ -26,15 +26,17 @@ jobs:
           PR_ACTION: ${{ github.event.action }}
           PR_NUMBER: ${{ github.event.number }}
           REPO_NAME: ${{ github.event.repository.name }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           echo "Azione PR: $PR_ACTION"
           echo "Repo:      $REPO_NAME"
           echo "PR #:      $PR_NUMBER"
+          echo "SHA:       $PR_SHA"
 
           if [ "$PR_ACTION" = "closed" ]; then
             REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh destroy \"$REPO_NAME\" \"$PR_NUMBER\""
           else
-            REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh create \"$REPO_NAME\" \"$PR_NUMBER\""
+            REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh create \"$REPO_NAME\" \"$PR_NUMBER\" \"$PR_SHA\""
           fi
 
           echo "Eseguo su VM: $REMOTE_CMD"
