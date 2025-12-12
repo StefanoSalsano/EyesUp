@@ -7,43 +7,16 @@ on:
 permissions:
   contents: read
   deployments: write
-  packages: write
 
 jobs:
   pr-preview:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
       - name: Prepare SSH key
         run: |
           echo "${{ secrets.PR_VM_SSH_KEY }}" > key.pem
           chmod 600 key.pem
-
-      - name: Build and push image to GHCR
-        if: github.event.action != 'closed'
-        env:
-          REPO_OWNER: ${{ github.repository_owner }}
-          REPO_NAME: ${{ github.event.repository.name }}
-          PR_NUMBER: ${{ github.event.number }}
-        run: |
-          OWNER_LC=$(echo "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')
-          NAME_LC=$(echo "$REPO_NAME" | tr '[:upper:]' '[:lower:]')
-
-          IMAGE_TAG="ghcr.io/${OWNER_LC}/${NAME_LC}:pr-${PR_NUMBER}"
-
-          echo "Login GHCR"
-          echo "${{ github.token }}" | docker login ghcr.io -u "$OWNER_LC" --password-stdin
-
-          echo "Build immagine: $IMAGE_TAG"
-          docker build -t "$IMAGE_TAG" .
-
-          echo "Push immagine"
-          docker push "$IMAGE_TAG"
-
-          echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_ENV
 
       - name: Trigger preview on VM
         env:
@@ -53,7 +26,6 @@ jobs:
           PR_ACTION: ${{ github.event.action }}
           PR_NUMBER: ${{ github.event.number }}
           REPO_NAME: ${{ github.event.repository.name }}
-          IMAGE_TAG: ${{ env.IMAGE_TAG }}
         run: |
           echo "Azione PR: $PR_ACTION"
           echo "Repo:      $REPO_NAME"
@@ -62,7 +34,7 @@ jobs:
           if [ "$PR_ACTION" = "closed" ]; then
             REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh destroy \"$REPO_NAME\" \"$PR_NUMBER\""
           else
-            REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh create \"$REPO_NAME\" \"$PR_NUMBER\" \"$IMAGE_TAG\""
+            REMOTE_CMD="cd ~/pr-controller && ./pr-preview.sh create \"$REPO_NAME\" \"$PR_NUMBER\""
           fi
 
           echo "Eseguo su VM: $REMOTE_CMD"
@@ -83,14 +55,15 @@ jobs:
           script: |
             const repoName = context.payload.repository.name.toLowerCase();
             const prNumber = context.payload.number;
-            const previewUrl = `${process.env.PREVIEW_BASE_URL}/preview/${repoName}/pr-${prNumber}/`;
+            const sha = context.payload.pull_request.head.sha;
 
+            const previewUrl = `${process.env.PREVIEW_BASE_URL}/preview/${repoName}/pr-${prNumber}/`;
             core.info(`Preview URL: ${previewUrl}`);
 
             const deployment = await github.rest.repos.createDeployment({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              ref: context.payload.pull_request.head.sha,
+              ref: sha,
               environment: `preview-${repoName}`,
               auto_merge: false,
               required_contexts: [],
