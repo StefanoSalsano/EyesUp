@@ -13,13 +13,13 @@ docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" up -d --build
 echo "⏳ Attendo che i container siano pronti..."
 sleep 5
 
-echo "🧬 Prisma generate"
-pnpm prisma:generate:dev
+echo "🧬 Prisma generate (dentro container api)"
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" exec -T api pnpm prisma:generate:dev
 
-echo "🧱 Prisma migrate dev"
-pnpm prisma:migrate:dev
+echo "🧱 Prisma migrate dev (dentro container api)"
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" exec -T api pnpm prisma:migrate:dev
 
-echo "🌱 Seed DB"
-pnpm db:seed:dev
+echo "🌱 Seed DB (dentro container api)"
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" exec -T api pnpm db:seed:dev
 
 echo "✅ Preview UP completata"
