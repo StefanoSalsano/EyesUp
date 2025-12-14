@@ -20,7 +20,6 @@ wait_for_db() {
   local wait_s=2
 
   for i in $(seq 1 "$attempts"); do
-    # prova a leggere lo status health del container postgres
     if docker inspect -f '{{.State.Health.Status}}' "${TRAEFIK_ROUTER}-postgres" 2>/dev/null | grep -q "healthy"; then
       echo "✅ Postgres healthy"
       return 0
@@ -82,8 +81,9 @@ compose up -d --build
 wait_for_db
 wait_for_api_container
 
-run_with_retry "Prisma generate" pnpm prisma:generate:dev
-run_with_retry "Prisma migrate deploy" pnpm prisma:migrate:deploy:dev
-run_with_retry "DB seed" pnpm db:seed:dev
+# ✅ PREVIEW: usa .env.preview
+run_with_retry "Prisma generate (preview)" pnpm prisma:generate:pre
+run_with_retry "Prisma migrate deploy (preview)" pnpm prisma:migrate:deploy:pre
+run_with_retry "DB seed (preview)" pnpm db:seed:pre
 
 echo "✅ Preview UP completata"
