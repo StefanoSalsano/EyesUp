@@ -4,7 +4,7 @@ set -euo pipefail
 echo "🐳 Preview UP (project-owned)"
 
 COMPOSE_FILE="docker/docker-compose.preview.yaml"
-ENV_FILE=".env.development"
+ENV_FILE=".env.preview"
 
 compose() {
   docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" "$@"
