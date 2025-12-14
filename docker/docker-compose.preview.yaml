@@ -55,6 +55,7 @@ services:
       - "traefik.http.routers.${TRAEFIK_ROUTER}.service=${TRAEFIK_ROUTER}"
       - "traefik.http.middlewares.${TRAEFIK_MW}.stripprefix.prefixes=${PATH_PREFIX}"
       - "traefik.http.services.${TRAEFIK_ROUTER}.loadbalancer.server.port=80"
+      - "traefik.docker.network=preview_net"
 
 networks:
   app-net:
