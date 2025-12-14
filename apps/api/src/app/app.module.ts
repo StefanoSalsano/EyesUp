@@ -58,7 +58,7 @@ function envFileFor(nodeEnv?: string) {
       // __dirname a runtime sarà dist/apps/api
       // .. = dist/apps → + 'web' = dist/apps/web
       rootPath: join(__dirname, '..', 'web'),
-      exclude: ['/api', '/api/(.*)'], // così le chiamate /api non vanno al FE
+        exclude: ['/api', '/api/:path*'], // così le chiamate /api non vanno al FE
     }),
     DbModule,
     AuthModule,
