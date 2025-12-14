@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app/app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as express from 'express';
+import { join } from 'node:path';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -18,6 +20,21 @@ async function bootstrap() {
 
   // API prefix
   app.setGlobalPrefix('api');
+
+  const webRoot = join(__dirname, '..', 'web');
+
+  // Serve assets/static e SPA, ma NON toccare /api
+  app.use((req, res, next) => {
+    if (req.url.startsWith('/api')) return next();
+    return express.static(webRoot)(req, res, next);
+  });
+
+  // SPA fallback: per le route React (es. /signin), manda index.html
+  app.use((req, res, next) => {
+    if (req.url.startsWith('/api')) return next();
+    return res.sendFile(join(webRoot, 'index.html'));
+  });
+
 
   const config = new DocumentBuilder().setTitle('API').setVersion('1.0').build();
   const document = SwaggerModule.createDocument(app, config);
