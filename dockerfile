@@ -41,9 +41,6 @@ COPY --from=builder /app/node_modules ./node_modules
 # ✅ Serve per migrations/seed a runtime
 COPY --from=builder /app/prisma ./prisma
 
-# env usato anche in preview (come mi hai chiesto)
-COPY .env.development ./.env.development
-
 # Template mail (se servono)
 COPY apps/api/src/app/modules/mail/templates ./apps/api/src/app/modules/mail/templates
 

@@ -39,7 +39,7 @@ services:
       - ../.env.preview
 
     environment:
-      NODE_ENV: development
+      NODE_ENV: preview
       PORT: '80'
       DATABASE_URL: 'postgresql://${PGUSER}:${PGPASSWORD}@postgres:5432/${PGDATABASE}'
 
