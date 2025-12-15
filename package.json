@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "build": "nx build",
+    "start": "nx serve api",
     "lint": "eslint . --ext .ts,.tsx,.js",
     "lint:fix": "eslint . --ext .ts,.tsx,.js --fix",
     "format": "prettier -w .",
@@ -17,12 +19,23 @@
     "db:seed:dev": "dotenv -e .env.development -- prisma db seed",
     "db:reset:dev": "dotenv -e .env.development -- prisma migrate reset --skip-seed -f",
     "db:reset:seed:dev": "dotenv -e .env.development -- prisma migrate reset",
+    "db:up:pre": "docker compose --env-file .env.preview -f docker/docker-compose.dev.yaml up -d",
+    "db:down:pre": "docker compose --env-file .env.preview -f docker/docker-compose.dev.yaml down",
+    "db:seed:pre": "dotenv -e .env.preview -- prisma db seed",
+    "db:reset:pre": "dotenv -e .env.preview -- prisma migrate reset --skip-seed -f",
+    "db:reset:seed:pre": "dotenv -e .env.preview -- prisma migrate reset",
     "prisma:migrate:dev": "dotenv -e .env.development -- prisma migrate dev",
     "prisma:generate:dev": "dotenv -e .env.development -- prisma generate",
     "prisma:studio:dev": "dotenv -e .env.development -- prisma studio",
+    "prisma:migrate:deploy:dev": "dotenv -e .env.development -- prisma migrate deploy",
+    "prisma:generate:pre": "dotenv -e .env.preview -- prisma generate",
+    "prisma:migrate:deploy:pre": "dotenv -e .env.preview -- prisma migrate deploy",
     "be:test": "cross-env NODE_ENV=test pnpm nx test api --passWithNoTests",
     "be:test:watch": "cross-env NODE_ENV=test pnpm nx test api --watch",
     "be:test:ci": "cross-env NODE_ENV=test pnpm nx test api --runInBand"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "targets": {
     "format": {
@@ -118,6 +131,7 @@
     "@nestjs/jwt": "^11.0.1",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.1.8",
+    "@nestjs/serve-static": "^5.0.4",
     "@nestjs/swagger": "^11.2.1",
     "@prisma/client": "^6.19.0",
     "@react-jvectormap/core": "^1.0.4",
@@ -133,6 +147,7 @@
     "class-validator": "^0.14.2",
     "clsx": "^2.1.1",
     "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
     "flatpickr": "^4.6.13",
     "handlebars": "^4.7.8",
     "joi": "^18.0.1",
@@ -152,6 +167,7 @@
     "rxjs": "^7.8.2",
     "swagger-ui-express": "^5.0.1",
     "swiper": "^12.0.3",
+    "tailwind-merge": "^3.4.0",
     "zod": "^4.1.12"
   },
   "overrides": {

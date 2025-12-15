@@ -47,6 +47,6 @@ vite.config.*.timestamp*
 vitest.config.*.timestamp*
 
 # Env
-.env*
+#.env*
 
 /generated/prisma

@@ -3,13 +3,37 @@ import {
   getAccessToken,
   setAccessToken,
   getRefreshToken,
-  setRefreshToken, // opzionale: se /refresh ritorna anche il refresh
+  setRefreshToken,
   clearTokens,
   isExpired,
 } from '../../auth/token';
 
+function resolveApiBaseUrl() {
+  const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+
+  // Se non è definita, in preview/prod dove FE e BE stanno insieme:
+  if (!envUrl) return '/api';
+
+  // Se è la tua env locale (localhost) ma non sei in localhost, fallback a /api
+  // (copre proprio il tuo caso: build fatta con env locale ma runtime su dominio)
+  try {
+    const u = new URL(envUrl, window.location.origin);
+    const isEnvLocalhost = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+    const isRuntimeLocalhost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    if (isEnvLocalhost && !isRuntimeLocalhost) return '/api';
+  } catch {
+    // se envUrl è relativo tipo "/api" va benissimo
+  }
+
+  return envUrl;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
+
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_BASE_URL,
   withCredentials: false,
 });
 
@@ -41,12 +65,10 @@ http.interceptors.response.use(
     const original = error.config as (AxiosRequestConfig & { _retry?: boolean }) | undefined;
     const status = error.response?.status;
 
-    // fuori dal caso 401 o già ritentata → passa l'errore
     if (status !== 401 || !original || original._retry) {
       return Promise.reject(error);
     }
 
-    // se manca refresh → logout hard
     const refresh = getRefreshToken();
     if (!refresh) {
       clearTokens();
@@ -57,7 +79,6 @@ http.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // metti in coda chi attende il nuovo access
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         enqueue((newAccess) => {
@@ -69,13 +90,13 @@ http.interceptors.response.use(
       });
     }
 
-    // esegui un solo refresh per volta
     isRefreshing = true;
     try {
-      const { data } = await axios.post(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
+      // ✅ usa la stessa baseURL dell'istanza http
+      const { data } = await http.post(`/auth/refresh`, {
         refreshToken: refresh,
       });
-      // atteso: { accessToken, refreshToken? }
+
       const newAccess: string = data.accessToken;
       const newRefresh: string | undefined = data.refreshToken;
 

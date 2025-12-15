@@ -20,6 +20,8 @@ function envFileFor(nodeEnv?: string) {
       return '.env.staging';
     case 'production':
       return '.env.production';
+    case 'preview':
+      return '.env.preview';
     case 'development':
     default:
       return '.env.development';
