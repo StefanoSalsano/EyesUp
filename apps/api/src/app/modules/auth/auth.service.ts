@@ -28,20 +28,29 @@ export class AuthService {
     this.refreshTtlDays = Number(this.config.get<string>('REFRESH_TTL_DAYS', '30'));
   }
 
-  private async verifyAndMaybeRehash(user: { id: number; passwordHash: string }, plain: string) {
+  private async verifyAndMaybeRehash(
+    user: { id: number; passwordHash: string },
+    plain: string
+  ) {
     const hash = user.passwordHash ?? '';
     const isBcrypt = hash.startsWith('$2a$') || hash.startsWith('$2b$') || hash.startsWith('$2y$');
 
-    const ok = isBcrypt ? await bcrypt.compare(plain, hash) : await argon2.verify(hash, plain);
+    const bcryptHash = hash.startsWith('$2y$') ? hash.replace(/^\$2y\$/, '$2b$') : hash;
+
+    const ok = isBcrypt
+      ? await bcrypt.compare(plain, bcryptHash)
+      : await argon2.verify(hash, plain);
+
     if (!ok) return false;
 
-    // rehash opportunistico da bcrypt -> argon2id
     if (isBcrypt) {
       const newHash = await argon2.hash(plain, { type: argon2.argon2id });
       await this.db.prisma.user.update({ where: { id: user.id }, data: { passwordHash: newHash } });
     }
+
     return true;
   }
+
 
   private addDays(base: Date, days: number) {
     return new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
