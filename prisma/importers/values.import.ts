@@ -26,7 +26,7 @@ function toFloatOrNull(v?: string) {
   if (v == null) return null;
   const s = String(v).trim();
   if (s === "") return null;
-  const n = Number(s.replace(",", ".")); // in caso ti capita virgola
+  const n = Number(s.replace(",", "."));
   return Number.isFinite(n) ? n : null;
 }
 
@@ -34,8 +34,6 @@ function toJsonOrNull(v?: string) {
   if (v == null) return null;
   const s = String(v).trim();
   if (!s) return null;
-
-  // accetta solo JSON valido
   try {
     return JSON.parse(s);
   } catch {
@@ -46,10 +44,8 @@ function toJsonOrNull(v?: string) {
 
 /**
  * Importa values.csv in value_defs.
- *
- * Serve una mappa legacyItemId -> itemDefId (la crei importando items prima).
- * - ValueDef.code = string(id legacy della value)
- * - itemDefId risolto da item_id (legacy)
+ * - ValueDef.legacyId = id legacy (INT)  <-- fondamentale per clinical_values
+ * - ValueDef.code rimane string (qui: legacyId come string) per compatibilità con unique [itemDefId, code]
  */
 export async function importValues(
   prisma: PrismaClient,
@@ -71,10 +67,10 @@ export async function importValues(
   let skipped = 0;
 
   for (const r of rows) {
-    const legacyValueId = toInt(pick(r, "id"));
+    const legacyId = toInt(pick(r, "id"));
     const legacyItemId = toInt(pick(r, "item_id"));
 
-    if (!legacyValueId || !legacyItemId) {
+    if (!legacyId || !legacyItemId) {
       skipped++;
       continue;
     }
@@ -83,12 +79,12 @@ export async function importValues(
     if (!itemDefId) {
       skipped++;
       console.warn(
-        `⚠️ values: item legacy id=${legacyItemId} non trovato (value legacy id=${legacyValueId})`
+        `⚠️ values: item legacy id=${legacyItemId} non trovato (value legacy id=${legacyId})`
       );
       continue;
     }
 
-    const code = String(legacyValueId);
+    const code = String(legacyId); // ok tenerlo così
     const label = normStr(pick(r, "label"));
     const seq = toInt(pick(r, "seq"), 0) ?? 0;
     const type = normStr(pick(r, "type")) || "unknown";
@@ -104,6 +100,7 @@ export async function importValues(
       },
       create: {
         itemDefId,
+        legacyId, // <--- NEW
         code,
         label,
         seq,
@@ -114,6 +111,7 @@ export async function importValues(
         dataJson,
       },
       update: {
+        legacyId, // <--- NEW (così si riallinea sempre)
         label,
         seq,
         type,

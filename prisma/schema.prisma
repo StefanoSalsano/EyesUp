@@ -182,6 +182,8 @@ model ValueDef {
   itemDefId Int     @map("item_def_id")
   itemDef   ItemDef @relation(fields: [itemDefId], references: [id], onDelete: Cascade)
 
+  legacyId Int @unique @map("legacy_id") // <--- NEW
+
   code  String @db.VarChar(255)
   label String @db.VarChar(255)
   seq   Int

@@ -8,6 +8,7 @@ import { importPatients } from './importers/patients.import';
 import { importVisits } from './importers/visits.import';
 import { importItems } from "./importers/items.import";
 import { importValues } from "./importers/values.import";
+import { importClinicalValues } from "./importers/clinical_values.import";
 
 const prisma = new PrismaClient();
 
@@ -48,6 +49,10 @@ async function main() {
   // 7) values
   await importValues(prisma, legacyIdToItemDefId);
   await setSerial("value_defs", "id");
+
+  // 8) clinical values
+  await importClinicalValues(prisma);
+  await setSerial("clinical_values", "id");
 
   console.log('✅ Import completato');
 }
