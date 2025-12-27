@@ -1,39 +1,53 @@
 import { PrismaClient } from '@prisma/client';
-import { importBuilds } from "./importers/builds.import";
-import { importUsers } from "./importers/users.import";
-import { importPatients } from "./importers/patients.import";
-import { seedUsers } from "./seeds/users.seed";
+
+import { importBuilds } from './importers/builds.import';
+import { importUsers } from './importers/users.import';
+import { seedUsers } from './seeds/users.seed';
+
+import { importPatients } from './importers/patients.import';
+// import { importVisits } from './importers/visits.import';
 
 const prisma = new PrismaClient();
 
+async function setSerial(table: string, column = 'id') {
+  // gestisce anche il caso in cui la tabella sia vuota (MAX = null)
+  await prisma.$executeRawUnsafe(`
+    SELECT setval(
+      pg_get_serial_sequence('${table}','${column}'),
+      COALESCE((SELECT MAX(${column}) FROM ${table}), 1),
+      true
+    );
+  `);
+}
+
 async function main() {
+  // 1) builds
   await importBuilds(prisma);
-  await prisma.$executeRaw`
-    SELECT setval(
-      pg_get_serial_sequence('builds','id'),
-      (SELECT MAX(id) FROM builds)
-    );
-  `;
+  await setSerial('builds', 'id');
 
+  // 2) users
   await importUsers(prisma);
-  await prisma.$executeRaw`
-    SELECT setval(
-      pg_get_serial_sequence('users','id'),
-      (SELECT MAX(id) FROM users)
-    );
-  `;
+  await setSerial('users', 'id');
 
-  // user seed
+  // 3) seed extra users (se ti serve)
   await seedUsers(prisma);
 
+  // 4) patients (patients.csv)
   await importPatients(prisma);
-  await prisma.$executeRaw`
-    SELECT setval(pg_get_serial_sequence('patients','id'), (SELECT MAX(id) FROM patients));
-  `;
+  await setSerial('patients', 'id');
+
+  // 5) visits (visits.csv)
+  // await importVisits(prisma);
+  // await setSerial('visits', 'id');
+
+  console.log('✅ Import completato');
 }
 
 main()
-  .catch((e) => console.error(e))
+  .catch((e) => {
+    console.error('❌ Import error:', e);
+    process.exitCode = 1;
+  })
   .finally(async () => {
     await prisma.$disconnect();
   });
