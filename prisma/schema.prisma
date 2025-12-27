@@ -7,6 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum EyeSide {
+  none
+  left
+  right
+}
+
 model Build {
   id        Int     @id @default(autoincrement())
   title     String? @db.VarChar(255)
@@ -36,14 +42,13 @@ model User {
   name             String?   @db.VarChar(255)
   surname          String?   @db.VarChar(255)
   email            String    @unique @db.VarChar(255)
-  passwordHash     String    @db.VarChar(255) // rinomina da `password`
+  passwordHash     String    @db.VarChar(255)
   title            String?   @db.VarChar(255)
   info             String?   @db.Text
   avatar           String?   @db.VarChar(255)
   emailVerifiedAt  DateTime?
   confirmationCode String?   @db.VarChar(255)
 
-  // nuove relazioni auth
   refreshTokens  RefreshToken[]
   passwordResets PasswordReset[]
 
@@ -55,9 +60,10 @@ model User {
 }
 
 model RefreshToken {
-  id        String    @id @default(cuid()) // jti
-  userId    Int
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   tokenHash String    @db.VarChar(255)
   expiresAt DateTime
   revokedAt DateTime?
@@ -68,9 +74,10 @@ model RefreshToken {
 }
 
 model PasswordReset {
-  id        String    @id @default(cuid())
-  userId    Int
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   tokenHash String    @db.VarChar(255)
   expiresAt DateTime
   usedAt    DateTime?
@@ -81,8 +88,9 @@ model PasswordReset {
 }
 
 model Patient {
-  id      Int  @id @default(autoincrement())
-  buildId Int? @map("build_id")
+  id      Int    @id @default(autoincrement())
+  buildId Int?   @map("build_id")
+  build   Build? @relation(fields: [buildId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   name       String
   surname    String
@@ -114,8 +122,107 @@ model Patient {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  build Build? @relation(fields: [buildId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  visits         Visit[]
+  clinicalValues ClinicalValue[]
 
   @@index([buildId])
   @@map("patients")
+}
+
+model Visit {
+  id        Int     @id @default(autoincrement())
+  patientId Int     @map("patient_id")
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  date   DateTime @db.Timestamptz(6)
+  status String?  @db.VarChar(50)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  clinicalValues ClinicalValue[]
+
+  @@index([patientId, date])
+  @@map("visits")
+}
+
+model TemplateVersion {
+  id   Int    @id @default(autoincrement())
+  name String @unique @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  items ItemDef[]
+
+  @@map("template_versions")
+}
+
+model ItemDef {
+  id                Int             @id @default(autoincrement())
+  templateVersionId Int             @map("template_version_id")
+  templateVersion   TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Cascade)
+
+  parentId Int?      @map("parent_id")
+  parent   ItemDef?  @relation("ItemTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children ItemDef[] @relation("ItemTree")
+
+  code  String @db.VarChar(255)
+  label String @db.VarChar(255)
+  seq   Int
+
+  values ValueDef[]
+
+  @@unique([templateVersionId, code])
+  @@index([templateVersionId, seq])
+  @@map("item_defs")
+}
+
+model ValueDef {
+  id        Int     @id @default(autoincrement())
+  itemDefId Int     @map("item_def_id")
+  itemDef   ItemDef @relation(fields: [itemDefId], references: [id], onDelete: Cascade)
+
+  code  String @db.VarChar(255)
+  label String @db.VarChar(255)
+  seq   Int
+  type  String @db.VarChar(50)
+
+  min      Float?
+  max      Float?
+  interval Float?
+  dataJson Json?  @map("data_json")
+
+  clinicalValues ClinicalValue[]
+
+  @@unique([itemDefId, code])
+  @@index([itemDefId, seq])
+  @@map("value_defs")
+}
+
+model ClinicalValue {
+  id BigInt @id @default(autoincrement())
+
+  visitId   Int
+  visit     Visit   @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  patientId Int
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  valueDefId Int
+  valueDef   ValueDef @relation(fields: [valueDefId], references: [id], onDelete: Cascade)
+
+  eye EyeSide @default(none)
+
+  valBool Boolean?
+  valNum  Float?
+  valText String?  @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([visitId])
+  @@index([patientId, visitId])
+  @@index([valueDefId])
+  @@index([valueDefId, valBool])
+  @@index([valueDefId, valNum])
+  @@map("clinical_values")
 }
