@@ -6,6 +6,8 @@ import { seedUsers } from './seeds/users.seed';
 
 import { importPatients } from './importers/patients.import';
 import { importVisits } from './importers/visits.import';
+import { importItems } from "./importers/items.import";
+import { importValues } from "./importers/values.import";
 
 const prisma = new PrismaClient();
 
@@ -38,6 +40,14 @@ async function main() {
   // 5) visits (visits.csv)
   await importVisits(prisma);
   await setSerial('visits', 'id');
+
+  // 6) items
+  const { legacyIdToItemDefId } = await importItems(prisma);
+  await setSerial("item_defs", "id");
+
+  // 7) values
+  await importValues(prisma, legacyIdToItemDefId);
+  await setSerial("value_defs", "id");
 
   console.log('✅ Import completato');
 }
