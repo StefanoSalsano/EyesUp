@@ -5,18 +5,17 @@ import { importUsers } from './importers/users.import';
 import { seedUsers } from './seeds/users.seed';
 
 import { importPatients } from './importers/patients.import';
-// import { importVisits } from './importers/visits.import';
+import { importVisits } from './importers/visits.import';
 
 const prisma = new PrismaClient();
 
 async function setSerial(table: string, column = 'id') {
-  // gestisce anche il caso in cui la tabella sia vuota (MAX = null)
   await prisma.$executeRawUnsafe(`
     SELECT setval(
-      pg_get_serial_sequence('${table}','${column}'),
-      COALESCE((SELECT MAX(${column}) FROM ${table}), 1),
-      true
-    );
+             pg_get_serial_sequence('${table}','${column}'),
+             COALESCE((SELECT MAX(${column}) FROM ${table}), 1),
+             COALESCE((SELECT MAX(${column}) FROM ${table}) IS NOT NULL, false)
+           );
   `);
 }
 
@@ -37,8 +36,8 @@ async function main() {
   await setSerial('patients', 'id');
 
   // 5) visits (visits.csv)
-  // await importVisits(prisma);
-  // await setSerial('visits', 'id');
+  await importVisits(prisma);
+  await setSerial('visits', 'id');
 
   console.log('✅ Import completato');
 }
