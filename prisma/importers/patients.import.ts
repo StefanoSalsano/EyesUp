@@ -3,20 +3,32 @@ import * as fs from "node:fs";
 import { parse } from "csv-parse/sync";
 
 type Row = Record<string, string>;
+
 const DELIM = ";";
 
 function pick(r: Row, ...keys: string[]) {
   for (const k of keys) if (r[k] !== undefined) return r[k];
   return undefined;
 }
+
 function nullIfEmpty(v?: string) {
   if (v == null) return null;
   const s = v.trim();
   return s === "" ? null : s;
 }
-function toDate(v?: string) {
-  if (!v) return undefined;
-  return new Date(v.replace(" ", "T") + "Z"); // MySQL → UTC
+
+function toIntOrNull(v?: string) {
+  const s = v?.trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function toDateOrNull(v?: string) {
+  const s = v?.trim();
+  if (!s) return null;
+  // MySQL export: "YYYY-MM-DD HH:mm:ss" -> interpreto UTC
+  return new Date(s.replace(" ", "T") + "Z");
 }
 
 export async function importPatients(prisma: PrismaClient) {
@@ -30,26 +42,35 @@ export async function importPatients(prisma: PrismaClient) {
     delimiter: DELIM,
     quote: '"',
     trim: true,
+    bom: true,
   }) as Row[];
 
+  let imported = 0;
+
   for (const r of rows) {
-    const fiscalCode = pick(r, "fiscal_code");
+    const idStr = pick(r, "id");
+    const fiscalCode = pick(r, "fiscal_code")?.trim();
+
+    // nel tuo schema fiscalCode è @unique e NON nullable → skip se manca
     if (!fiscalCode) continue;
 
-    const idStr = pick(r, "id");
-    const buildIdRaw = pick(r, "build_id");
+    const id = idStr ? Number(idStr) : null;
 
     const data = {
-      buildId: buildIdRaw ? Number(buildIdRaw) : null,
-
-      name: pick(r, "name")!,
-      surname: pick(r, "surname")!,
+      buildId: toIntOrNull(pick(r, "build_id")),
+      name: (pick(r, "name") ?? "").trim(),
+      surname: (pick(r, "surname") ?? "").trim(),
       fiscalCode,
-      gender: pick(r, "gender")!,
-      ethnicity: pick(r, "ethnicity")!,
 
-      birthDate: toDate(pick(r, "birth_date"))!,
-      birthPlace: pick(r, "birth_place")!,
+      gender: (pick(r, "gender") ?? "UNDEFINED").trim(),
+      ethnicity: (pick(r, "ethnicity") ?? "UNDEFINED").trim(),
+
+      birthDate: (() => {
+        const d = toDateOrNull(pick(r, "birth_date"));
+        // birthDate nel tuo schema NON è nullable → fallback hard
+        return d ?? new Date("1970-01-01T00:00:00Z");
+      })(),
+      birthPlace: (pick(r, "birth_place") ?? "UNDEFINED").trim(),
 
       formattedAddress: nullIfEmpty(pick(r, "formatted_address")),
       city: nullIfEmpty(pick(r, "city")),
@@ -66,15 +87,20 @@ export async function importPatients(prisma: PrismaClient) {
       avatarThumb: nullIfEmpty(pick(r, "avatar_thumb")),
       avatarThumbCircle: nullIfEmpty(pick(r, "avatar_thumb_circle")),
 
-      lock: Number(pick(r, "lock") ?? 0),
-      lockTimestamp: toDate(pick(r, "lock_timestamp")) ?? null,
+      lock: (() => {
+        const v = pick(r, "lock")?.trim();
+        if (!v) return 0;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+      })(),
+      lockTimestamp: toDateOrNull(pick(r, "lock_timestamp")),
 
-      createdAt: toDate(pick(r, "created_at")) ?? new Date(),
-      updatedAt: toDate(pick(r, "updated_at")) ?? new Date(),
+      createdAt: toDateOrNull(pick(r, "created_at")) ?? new Date(),
+      updatedAt: toDateOrNull(pick(r, "updated_at")) ?? new Date(),
     };
 
-    if (idStr) {
-      const id = Number(idStr);
+    // rerun-safe: upsert su fiscalCode (unique) o su id se vuoi preservare id
+    if (id != null) {
       await prisma.patient.upsert({
         where: { id },
         create: { id, ...data },
@@ -87,7 +113,9 @@ export async function importPatients(prisma: PrismaClient) {
         update: data,
       });
     }
+
+    imported++;
   }
 
-  console.log(`✅ Patients importati: ${rows.length}`);
+  console.log(`✅ Patients importati: ${imported}/${rows.length}`);
 }
