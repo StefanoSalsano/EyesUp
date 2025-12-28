@@ -5,7 +5,7 @@ import { UpdatePatientDto } from './dto/update-patient.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PatientPublic } from '@eyesup/contracts';
-import { FindAllPatientsDto } from './dto/find-all-patients.dto';
+import { FindAllDto } from '../../dto/find-all.dto';
 
 @ApiTags('patients')
 @ApiBearerAuth()
@@ -22,7 +22,7 @@ export class PatientsController {
   }
 
   @Get()
-  findAll(@Query() findAllPatientsDto: FindAllPatientsDto) {
+  findAll(@Query() findAllPatientsDto: FindAllDto) {
     const { limit, page } = findAllPatientsDto;
     return this.patientsService.findAll(limit, page);
   }

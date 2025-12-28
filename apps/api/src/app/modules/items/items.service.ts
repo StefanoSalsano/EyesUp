@@ -1,15 +1,18 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { PrismaService } from '@eyesup/db';
+
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
-import { PrismaService } from '@eyesup/db';
+import { Pagination, PaginationMeta } from '@eyesup/contracts';
+import { FindAllDto } from '../../dto/find-all.dto';
 
 @Injectable()
 export class ItemsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateItemDto) {
-    // parentId opzionale: se presente deve esistere ed essere nello stesso templateVersion
     if (dto.parentId) {
       const parent = await this.prisma.prisma.itemDef.findUnique({
         where: { id: dto.parentId },
@@ -31,15 +34,14 @@ export class ItemsService {
           label: dto.label,
           seq: dto.seq,
           type: dto.type,
-          eyeScope: dto.eyeScope, // se undefined usa default prisma/db
+          eyeScope: dto.eyeScope ?? undefined,
           parentId: dto.parentId ?? null,
           description: dto.description ?? null,
-          status: dto.status,
+          status: dto.status ?? undefined, // default DB
         },
       });
     } catch (e: any) {
-      // unique (templateVersionId, code)
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+      if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new BadRequestException(
           `Item già esistente: templateVersionId=${dto.templateVersionId} code="${dto.code}"`,
         );
@@ -48,32 +50,42 @@ export class ItemsService {
     }
   }
 
-  async findAll(params?: {
-    templateVersionId?: number;
-    parentId?: number | null;
-    status?: string;
-    q?: string;
-  }) {
+  async findAll(
+    pageDto: FindAllDto,
+    filters?: {
+      templateVersionId?: number;
+      parentId?: number | null; // null => top-level
+      status?: string;
+      q?: string;
+    },
+  ): Promise<Pagination<any>> {
     const where: Prisma.ItemDefWhereInput = {};
 
-    if (params?.templateVersionId) where.templateVersionId = params.templateVersionId;
-    if (params?.parentId !== undefined) where.parentId = params.parentId;
-    if (params?.status) where.status = params.status as any;
+    if (filters?.templateVersionId) where.templateVersionId = filters.templateVersionId;
+    if (filters?.parentId !== undefined) where.parentId = filters.parentId;
+    if (filters?.status) where.status = filters.status as any;
 
-    if (params?.q) {
-      const q = params.q.trim();
-      if (q) {
-        where.OR = [
-          { label: { contains: q, mode: 'insensitive' } },
-          { code: { contains: q, mode: 'insensitive' } },
-        ];
-      }
+    const q = (filters?.q ?? '').trim();
+    if (q) {
+      where.OR = [
+        { label: { contains: q, mode: 'insensitive' } },
+        { code: { contains: q, mode: 'insensitive' } },
+      ];
     }
 
-    return this.prisma.prisma.itemDef.findMany({
-      where,
-      orderBy: [{ templateVersionId: 'asc' }, { parentId: 'asc' }, { seq: 'asc' }, { id: 'asc' }],
-    });
+    const result = await this.prisma.prisma.itemDef
+      .paginate({
+        where,
+        orderBy: [{ templateVersionId: 'asc' }, { parentId: 'asc' }, { seq: 'asc' }, { id: 'asc' }],
+      })
+      .withPages({
+        limit: pageDto.limit,
+        page: pageDto.page,
+        includePageCount: true,
+      });
+
+    const { data, meta } = result as unknown as { data: any[]; meta: PaginationMeta };
+    return { data, meta };
   }
 
   async findOne(id: number) {
@@ -91,11 +103,10 @@ export class ItemsService {
   async update(id: number, dto: UpdateItemDto) {
     const existing = await this.prisma.prisma.itemDef.findUnique({
       where: { id },
-      select: { id: true, templateVersionId: true, parentId: true },
+      select: { id: true, templateVersionId: true },
     });
     if (!existing) throw new NotFoundException(`Item id=${id} non trovato`);
 
-    // Se stai cambiando parentId: deve esistere, stesso template, e non può essere se stesso
     if (dto.parentId !== undefined) {
       if (dto.parentId === id) throw new BadRequestException('parentId non può essere uguale a id');
 
@@ -117,19 +128,18 @@ export class ItemsService {
       return await this.prisma.prisma.itemDef.update({
         where: { id },
         data: {
-          // NB: templateVersionId NON lo faccio aggiornare qui (scelta intenzionale)
-          code: dto.code,
-          label: dto.label,
-          seq: dto.seq,
-          type: dto.type,
-          eyeScope: dto.eyeScope,
+          code: dto.code ?? undefined,
+          label: dto.label ?? undefined,
+          seq: dto.seq ?? undefined,
+          type: dto.type ?? undefined,
+          eyeScope: dto.eyeScope ?? undefined,
           parentId: dto.parentId === undefined ? undefined : (dto.parentId ?? null),
           description: dto.description === undefined ? undefined : (dto.description ?? null),
-          status: dto.status,
+          status: dto.status ?? undefined,
         },
       });
     } catch (e: any) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+      if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new BadRequestException(
           `Conflitto unique: code="${dto.code}" già usato su questo templateVersionId`,
         );
@@ -139,7 +149,7 @@ export class ItemsService {
   }
 
   async remove(id: number) {
-    await this.findOne(id); // per dare 404 se non esiste
+    await this.findOne(id);
     return this.prisma.prisma.itemDef.delete({ where: { id } });
   }
 }

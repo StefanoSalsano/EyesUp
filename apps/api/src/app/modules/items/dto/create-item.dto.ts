@@ -1,37 +1,45 @@
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
-import { Type } from 'class-transformer';
 import { EyeScope, ItemStatus } from '@prisma/client';
+import { Type } from 'class-transformer';
+import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
 export class CreateItemDto {
-  @Type(() => Number)
+  @IsNotEmpty()
   @IsInt()
+  @Min(1)
+  @Type(() => Number)
   templateVersionId: number;
 
-  @IsString()
+  // legacy: father | list | picker | text | input (nel CSV: type)
   @IsNotEmpty()
-  code: string;
-
   @IsString()
-  @IsNotEmpty()
-  label: string;
-
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  seq: number;
-
-  @IsString()
-  @IsNotEmpty()
+  @MaxLength(50)
   type: string;
 
   @IsOptional()
-  @IsEnum(EyeScope)
-  eyeScope?: EyeScope;
+  @IsInt()
+  @Min(1)
+  @Type(() => Number)
+  parentId?: number | null;
+
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(255)
+  code: string;
+
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(255)
+  label: string;
+
+  @IsNotEmpty()
+  @IsInt()
+  @Min(0)
+  @Type(() => Number)
+  seq: number;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  parentId?: number | null;
+  @IsEnum(EyeScope)
+  eyeScope?: EyeScope; // default: single
 
   @IsOptional()
   @IsString()
@@ -39,5 +47,5 @@ export class CreateItemDto {
 
   @IsOptional()
   @IsEnum(ItemStatus)
-  status?: ItemStatus;
+  status?: ItemStatus; // default: ACTIVE
 }

@@ -1,34 +1,51 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ItemsService } from './items.service';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
+import { FindAllDto } from '../../dto/find-all.dto';
 
 @Controller('items')
 export class ItemsController {
   constructor(private readonly itemsService: ItemsService) {}
 
   @Post()
-  create(@Body() createItemDto: CreateItemDto) {
-    return this.itemsService.create(createItemDto);
+  create(@Body() dto: CreateItemDto) {
+    return this.itemsService.create(dto);
   }
 
   @Get()
-  findAll() {
-    return this.itemsService.findAll();
+  findAll(
+    @Query() pageDto: FindAllDto,
+    @Query('templateVersionId') templateVersionId?: string,
+    @Query('parentId') parentId?: string,
+    @Query('status') status?: string,
+    @Query('q') q?: string,
+  ) {
+    return this.itemsService.findAll(pageDto, {
+      templateVersionId: templateVersionId ? Number(templateVersionId) : undefined,
+      // parentId:
+      // - assente => nessun filtro
+      // - "null" => top-level (parentId = null)
+      // - numero => figli di quel parent
+      parentId:
+        parentId === undefined ? undefined : parentId === 'null' || parentId === '' ? null : Number(parentId),
+      status: status?.trim() || undefined,
+      q: q?.trim() || undefined,
+    });
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.itemsService.findOne(+id);
+    return this.itemsService.findOne(Number(id));
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateItemDto: UpdateItemDto) {
-    return this.itemsService.update(+id, updateItemDto);
+  update(@Param('id') id: string, @Body() dto: UpdateItemDto) {
+    return this.itemsService.update(Number(id), dto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.itemsService.remove(+id);
+    return this.itemsService.remove(Number(id));
   }
 }

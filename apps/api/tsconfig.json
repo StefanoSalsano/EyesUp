@@ -15,8 +15,9 @@
     "baseUrl": "./",
     "paths": {
       "@config/*": ["src/config/*"],
+      "@dto/*": ["/src/app/dto/*"],
       "@eyesup/db": ["../../libs/db/src/index.ts"],
-      "@eyesup/contracts": ["../../libs/contracts/src/index.ts"]
+      "@eyesup/contracts": ["../../libs/contracts/src/index.ts"],
     }
   }
 }

@@ -1,7 +1,7 @@
 import { IsInt, IsNotEmpty, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class FindAllPatientsDto {
+export class FindAllDto {
   @IsNotEmpty()
   @IsInt()
   @Min(1)
