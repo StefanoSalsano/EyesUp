@@ -18,6 +18,11 @@ enum ItemStatus {
   ARCHIVED
 }
 
+enum EyeScope {
+  single // solo eye=none (equivalente a “single” legacy)
+  double // solo eye=left/right
+}
+
 model Build {
   id        Int     @id @default(autoincrement())
   title     String? @db.VarChar(255)
@@ -179,9 +184,13 @@ model ItemDef {
   templateVersionId Int             @map("template_version_id")
   templateVersion   TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Cascade)
 
+  type String @db.VarChar(50) // father | list | picker | text | input
+
   parentId Int?      @map("parent_id")
   parent   ItemDef?  @relation("ItemTree", fields: [parentId], references: [id], onDelete: Cascade)
   children ItemDef[] @relation("ItemTree")
+
+  eyeScope EyeScope @default(single)
 
   code  String @db.VarChar(255)
   label String @db.VarChar(255)
@@ -197,6 +206,7 @@ model ItemDef {
   @@index([templateVersionId, seq])
   @@index([templateVersionId, parentId, seq])
   @@index([templateVersionId, status])
+  @@index([templateVersionId, type])
   @@map("item_defs")
 }
 
