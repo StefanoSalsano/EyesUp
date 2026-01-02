@@ -70,7 +70,7 @@ export function PatientsList() {
       // in alternativa (se la tua usePatients usa chiave diversa):
       // await queryClient.invalidateQueries({ queryKey: ['patients', 'list'] });
     } catch (e) {
-      notifyHelper.error(t('error'), e);
+      notifyHelper.error(t('error'), t('patients:delete.error'));
     }
   };
 
