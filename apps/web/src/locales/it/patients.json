@@ -1,0 +1,28 @@
+{
+  "page": {
+    "label": "Pazienti",
+    "list": "Lista dei pazienti",
+    "addCta": "Aggiungi un Paziente",
+    "empty": "Nessun paziente trovato.",
+    "add": "Aggiungi Paziente",
+    "edit": "Modifica Paziente",
+    "patientData": "Dati Paziente",
+    "errorLoading": "Errore nel caricamento paziente"
+  },
+  "add": {
+    "title": "Aggiungi nuovo paziente",
+    "success": "Paziente aggiunto",
+    "error": "Impossibile aggiungere il paziente"
+  },
+  "edit": {
+    "title": "Modifica paziente",
+    "success": "Paziente modificato",
+    "error": "Impossibile modificare il paziente"
+  },
+  "delete": {
+    "title": "Elimina paziente",
+    "success": "Paziente eliminato",
+    "error": "Impossibile cancellare il paziente",
+    "areYouSure": "Sei sicuro di voler eliminare il paziente <b>{name} {surname}</b>"
+  }
+}

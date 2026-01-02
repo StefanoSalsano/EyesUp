@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { DropdownItem } from "../ui/dropdown/DropdownItem";
+// import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { UserCircleIcon } from '../../icons';
+import { useTranslation } from 'react-i18next';
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const { t } = useTranslation();
 
   function toggleDropdown() {
     setIsOpen(!isOpen);
@@ -165,7 +167,7 @@ export default function UserDropdown() {
               fill=""
             />
           </svg>
-          Log out
+          {t('auth:logOut')}
         </div>
       </Dropdown>
     </div>

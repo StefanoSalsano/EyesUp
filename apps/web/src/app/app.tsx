@@ -29,6 +29,7 @@ import { PatientsList } from './pages/Dashboard/Patients/PatientsList';
 import { PatientCreate } from './pages/Dashboard/Patients/PatientCreate';
 import { PatientEdit } from './pages/Dashboard/Patients/PatientEdit';
 import { ROUTES } from './routes/routes';
+import { ItemsList } from './pages/Dashboard/Items/ItemsList';
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
               {/* Others Page */}
               <Route path={ROUTES.PROFILE} element={<UserProfiles />} />
               <Route path={ROUTES.CALENDAR} element={<Calendar />} />
+              <Route path={ROUTES.ITEMS} element={<ItemsList />} />
               <Route path="/blank" element={<Blank />} />
 
               {/* Forms */}

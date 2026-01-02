@@ -1,0 +1,62 @@
+{
+  "patients": {
+    "surname": {
+      "label": "Cognome",
+      "placeholder": "Inserisci il cognome"
+    },
+    "name": {
+      "label": "Nome",
+      "placeholder": "Inserisci il nome"
+    },
+    "fiscalCode": {
+      "label": "Codice fiscale",
+      "placeholder": "Inserisci il codice fiscale"
+    },
+    "gender": {
+      "label": "Sesso",
+      "placeholder": "Seleziona il sesso",
+      "options": {
+        "male": "Maschio",
+        "female": "Femmina",
+        "other": "Altro"
+      }
+    },
+    "birthDate": {
+      "label": "Data di nascita",
+      "placeholder": "Seleziona la data di nascita"
+    },
+    "birthPlace": {
+      "label": "Luogo di nascita",
+      "placeholder": "Inserisci il luogo di nascita"
+    },
+    "ethnicity": {
+      "label": "Etnia",
+      "placeholder": "Seleziona l’etnia",
+      "options": {
+        "caucasian": "Caucasica",
+        "african": "Africana",
+        "asian": "Asiatica"
+      }
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "Inserisci l’email"
+    },
+    "phone": {
+      "label": "Numero di telefono",
+      "placeholder": "Inserisci il numero di telefono"
+    },
+    "address": {
+      "label": "Residenza",
+      "placeholder": "Inserisci la residenza"
+    },
+    "notes": {
+      "label": "Note",
+      "placeholder": "Informazioni generiche sul paziente"
+    },
+    "buttons": {
+      "add": "Aggiungi Nuovo Paziente",
+      "edit": "Modifica Paziente"
+    }
+  }
+}

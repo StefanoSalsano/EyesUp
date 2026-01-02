@@ -11,12 +11,14 @@ import { Modal } from '../../../components/ui/modal';
 import { deletePatientApi } from '../../../api/patients.api';
 import { notifyHelper } from '../../../helpers/notify.helper';
 import { queryClient } from '../../../api/http/queryClient';
+import { Trans, useTranslation } from 'react-i18next';
 
 export function PatientsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = usePatients();
   const navigate = useNavigate();
   const { isOpen, openModal, closeModal } = useModal();
   const [selectedPatient, setSelectedPatient] = useState<PatientPublic | null>(null);
+  const { t } = useTranslation();
 
   // lista piatta
   const items = useMemo<PatientPublic[]>(
@@ -56,7 +58,7 @@ export function PatientsList() {
 
     try {
       await deletePatientApi(String(selectedPatient.id));
-      notifyHelper.success('Eliminazione paziente', 'Paziente eliminato');
+      notifyHelper.success(t('patients:delete.title'), t('patients:delete.success'));
 
       // chiudi modal e pulisci selezionato
       closeModal();
@@ -68,14 +70,14 @@ export function PatientsList() {
       // in alternativa (se la tua usePatients usa chiave diversa):
       // await queryClient.invalidateQueries({ queryKey: ['patients', 'list'] });
     } catch (e) {
-      notifyHelper.error('Errore', 'Impossibile cancellare il paziente');
+      notifyHelper.error(t('error'), e);
     }
   };
 
   if (isLoading) {
     return (
       <div className="p-6">
-        <h1 className="mb-4 text-xl font-semibold">Pazienti</h1>
+        <h1 className="mb-4 text-xl font-semibold">{t('patients:page.label')}</h1>
         <SkeletonList />
       </div>
     );
@@ -84,15 +86,15 @@ export function PatientsList() {
   if (error) {
     return (
       <div className="p-6">
-        <h1 className="mb-2 text-xl font-semibold">Pazienti</h1>
+        <h1 className="mb-2 text-xl font-semibold">{t('patients:page.label')}</h1>
         <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-          <p className="font-medium text-red-700">Errore</p>
-          <p className="mt-1 text-sm text-red-700/80">{String(error.message ?? 'Errore')}</p>
+          <p className="font-medium text-red-700">{t('error')}</p>
+          <p className="mt-1 text-sm text-red-700/80">{String(error.message ?? t('error'))}</p>
           <button
             onClick={() => refetch()}
             className="mt-3 inline-flex items-center rounded-md border px-3 py-1.5 text-sm hover:bg-red-100"
           >
-            Riprova
+            {t('retry')}
           </button>
         </div>
       </div>
@@ -101,23 +103,20 @@ export function PatientsList() {
 
   return (
     <>
-      <PageMeta title="EyesUP" description="Lista dei pazienti" />
-      <PageBreadcrumb pageTitle="Pazienti" />
+      <PageMeta title="EyesUP" description={t('patients:page.list')} />
+      <PageBreadcrumb pageTitle={t('patients:page.list')} />
       <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex items-center justify-between border-b p-5 lg:p-6">
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Lista dei pazienti</h3>
-          <Button
-            variant="primary"
-            onClick={() => navigate('/patients/create')}
-          >
-            Aggiungi un Paziente
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+            {t('patients:page.list')}
+          </h3>
+          <Button variant="primary" onClick={() => navigate('/patients/create')}>
+            {t('patients:page.addCta')}
           </Button>
         </div>
         <div className="space-y-6">
           {items.length === 0 ? (
-            <div className="text-muted-foreground rounded-lg border p-6 text-sm">
-              Nessun paziente trovato.
-            </div>
+            <div className="text-muted-foreground rounded-lg border p-6 text-sm">{t('patients:page.empty')}</div>
           ) : (
             <ul className="divide-y border-b bg-white">
               {items.map((p: any) => (
@@ -131,7 +130,7 @@ export function PatientsList() {
                     <div className={'space-x-4'}>
                       <button
                         onClick={() => navigate(`/patients/edit/${p.id}`)}
-                        className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto"
+                        className="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 lg:inline-flex lg:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
                       >
                         <svg
                           className="fill-current"
@@ -148,17 +147,18 @@ export function PatientsList() {
                             fill=""
                           />
                         </svg>
-                        Modifica
+                        {t('edit')}
                       </button>
                       <button
                         onClick={() => handleOpenModal(p)}
-                        className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto"
+                        className="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 lg:inline-flex lg:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
                       >
-                        <svg width="20"
-                             height="20"
-                             viewBox="0 0 20 20"
-                             fill="none"
-                             xmlns="http://www.w3.org/2000/svg"
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
                         >
                           <path
                             fillRule="evenodd"
@@ -167,7 +167,7 @@ export function PatientsList() {
                             fill="currentColor"
                           />
                         </svg>
-                        Elimina
+                        {t('delete')}
                       </button>
                     </div>
                   </div>
@@ -183,22 +183,26 @@ export function PatientsList() {
           )}
         </div>
       </div>
-      <Modal showCloseButton={false} isOpen={isOpen} onClose={closeModal} className="max-w-[500px] m-4">
-        <div className="no-scrollbar relative w-full max-w-[500px] overflow-y-auto rounded-3xl bg-white p-4 dark:bg-gray-900 lg:p-4">
+      <Modal showCloseButton={false} isOpen={isOpen} onClose={closeModal} className="m-4 max-w-[500px]">
+        <div className="no-scrollbar relative w-full max-w-[500px] overflow-y-auto rounded-3xl bg-white p-4 lg:p-4 dark:bg-gray-900">
           <div className="px-2 text-center">
             <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-              Elimina Paziente
+              {t('patients:delete.title')}
             </h4>
-            <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">
-              Sei sicuro di voler eliminare il paziente <b>{selectedPatient?.name} {selectedPatient?.surname}?</b>
+            <p className="mb-6 text-sm text-gray-500 lg:mb-7 dark:text-gray-400">
+              <Trans
+                i18nKey="patients:delete.areYouSure"
+                values={{ name: selectedPatient?.name, surname: selectedPatient?.surname }}
+                components={{ b: <strong /> }}
+              />
             </p>
           </div>
-          <div className="flex items-center gap-3 px-2 mt-6 justify-center">
+          <div className="mt-6 flex items-center justify-center gap-3 px-2">
             <Button size="sm" variant="outline" onClick={closeModal}>
-              No
+              {t('no')}
             </Button>
-            <Button  size="sm" onClick={handleDelete}>
-              Elimina
+            <Button size="sm" onClick={handleDelete}>
+              {t('yes')}
             </Button>
           </div>
         </div>
