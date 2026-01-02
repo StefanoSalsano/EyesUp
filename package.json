@@ -30,7 +30,7 @@
     "prisma:migrate:deploy:dev": "dotenv -e .env.development -- prisma migrate deploy",
     "prisma:generate:pre": "dotenv -e .env.preview -- prisma generate",
     "prisma:migrate:deploy:pre": "dotenv -e .env.preview -- prisma migrate deploy",
-    "be:test": "cross-env NODE_ENV=test pnpm nx test api --passWithNoTests",
+    "be:test": "cross-env NODE_ENV=test pnpm nx test api --skip-nx-cache --passWithNoTests",
     "be:test:watch": "cross-env NODE_ENV=test pnpm nx test api --watch",
     "be:test:ci": "cross-env NODE_ENV=test pnpm nx test api --runInBand"
   },
@@ -148,6 +148,7 @@
     "clsx": "^2.1.1",
     "cookie-parser": "^1.4.7",
     "csv-parse": "^6.1.0",
+    "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "flatpickr": "^4.6.13",
     "handlebars": "^4.7.8",
