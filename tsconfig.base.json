@@ -14,7 +14,9 @@
     "skipDefaultLibCheck": true,
     "paths": {
       "@eyesup/contracts": ["libs/contracts/src/index.ts"],
-      "@eyesup/db": ["libs/db/src/index.ts"]
+      "@eyesup/db": ["libs/db/src/index.ts"],
+      "@be/*": ["apps/api/src/*"],
+      "@fe/*": ["apps/web/src/*"]
     }
   },
   "exclude": ["node_modules", "tmp"]

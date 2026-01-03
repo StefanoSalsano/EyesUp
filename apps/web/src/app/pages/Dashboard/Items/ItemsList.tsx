@@ -1,13 +1,13 @@
-import PageMeta from '../../../components/common/PageMeta';
-import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
-import ComponentCard from '../../../components/common/ComponentCard';
+import PageMeta from '@fe/app/components/common/PageMeta';
+import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
+import ComponentCard from '@fe/app/components/common/ComponentCard';
 import { useTranslation } from 'react-i18next';
-import ItemsTable from '../../../components/tables/ItemsTable';
+import ItemsTable from '@fe/app/components/tables/ItemsTable';
 import { useEffect, useMemo, useRef } from 'react';
 import { InfiniteData } from '@tanstack/react-query';
 import { ItemResponse, Pagination } from '@eyesup/contracts';
-import { useItems } from '../../../hooks/useItems';
-import { SkeletonList } from '../../../helpers/ui/SkeletonList';
+import { useItems } from '@fe/app/hooks/useItems';
+import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 
 export function ItemsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = useItems();
