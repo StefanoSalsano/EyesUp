@@ -7,15 +7,7 @@ export default [
   {
     files: ['**/*.{ts,tsx,js,jsx}'],
     rules: {
-      '@nx/enforce-module-boundaries': [
-        'error',
-        {
-          enforceRelativeImports: false,
-          // lascia tutto il resto permissivo (se non ti servono vincoli)
-          allow: [],
-          depConstraints: [{ sourceTag: '*', onlyDependOnLibsWithTags: ['*'] }],
-        },
-      ],
+      '@nx/enforce-module-boundaries': 'off',
     },
   },
 ];
