@@ -12,6 +12,8 @@ import { deletePatientApi } from '../../../api/patients.api';
 import { notifyHelper } from '../../../helpers/notify.helper';
 import { queryClient } from '../../../api/http/queryClient';
 import { Trans, useTranslation } from 'react-i18next';
+import { RowSkeleton } from '../../../helpers/ui/RowSkeleton';
+import { SkeletonList } from '../../../helpers/ui/SkeletonList';
 
 export function PatientsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = usePatients();
@@ -209,28 +211,5 @@ export function PatientsList() {
         </div>
       </Modal>
     </>
-  );
-}
-
-/* --- UI helpers --- */
-
-function SkeletonList() {
-  return (
-    <ul className="divide-y rounded-lg border bg-white">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <li key={i}>
-          <RowSkeleton />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function RowSkeleton() {
-  return (
-    <div className="px-4 py-3">
-      <div className="bg-muted h-4 w-40 animate-pulse rounded" />
-      <div className="bg-muted/70 mt-2 h-3 w-24 animate-pulse rounded" />
-    </div>
   );
 }
