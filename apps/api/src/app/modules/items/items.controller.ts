@@ -1,8 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { ItemsService } from './items.service';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
 import { FindAllDto } from '../../dto/find-all.dto';
+import { GetItemTreeQueryDto } from './dto/get-item-tree.query.dto';
+import { ItemTreeResponseDto } from '@eyesup/contracts';
 
 @Controller('items')
 export class ItemsController {
@@ -32,6 +34,14 @@ export class ItemsController {
       status: status?.trim() || undefined,
       q: q?.trim() || undefined,
     });
+  }
+
+  @Get('tree')
+  getTree(
+    @Query('templateVersionId', ParseIntPipe) templateVersionId: number,
+    @Query() query: GetItemTreeQueryDto,
+  ): Promise<ItemTreeResponseDto> {
+    return this.itemsService.getTree(templateVersionId, query);
   }
 
   @Get(':id')

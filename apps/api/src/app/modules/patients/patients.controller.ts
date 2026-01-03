@@ -4,7 +4,7 @@ import { CreatePatientDto } from './dto/create-patient.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { PatientPublic } from '@eyesup/contracts';
+import { PatientResponseDto } from '@eyesup/contracts';
 import { FindAllDto } from '../../dto/find-all.dto';
 
 @ApiTags('patients')
@@ -17,7 +17,7 @@ export class PatientsController {
   @Post()
   @ApiOperation({ summary: 'Crea un nuovo paziente' })
   @ApiBody({ type: CreatePatientDto })
-  create(@Body() createPatientDto: CreatePatientDto): Promise<PatientPublic> {
+  create(@Body() createPatientDto: CreatePatientDto): Promise<PatientResponseDto> {
     return this.patientsService.create(createPatientDto);
   }
 
@@ -34,7 +34,7 @@ export class PatientsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<PatientPublic> {
+  findOne(@Param('id') id: string): Promise<PatientResponseDto> {
     return this.patientsService.findOne(+id);
   }
 
@@ -44,7 +44,7 @@ export class PatientsController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string): Promise<PatientPublic> {
+  remove(@Param('id') id: string): Promise<PatientResponseDto> {
     return this.patientsService.remove(+id);
   }
 }

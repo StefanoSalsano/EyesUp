@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PatientEthnicity, PatientGender, PatientPublic } from '@eyesup/contracts';
+import { PatientEthnicity, PatientGender, PatientResponseDto } from '@eyesup/contracts';
 import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '../../api/patients.api';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -8,15 +8,15 @@ import Label from './Label';
 import Input from './input/InputField';
 import Select from './Select';
 import DatePicker from './date-picker';
-import { EnvelopeIcon } from '../../icons';
 import { PhoneInput } from 'react-international-phone';
 import TextArea from './input/TextArea';
 import Button from '../ui/button/Button';
 import { useEffect, useRef } from 'react';
-import { notifyHelper } from '../../helpers/notify.helper';
-import { removeAttributesNullsHelper } from '../../helpers/obj.helper';
-import { queryClient } from '../../api/http/queryClient';
 import i18n from 'i18next';
+import { removeAttributesNullsHelper } from '@fe/app/helpers/obj.helper';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { queryClient } from '@fe/app/api/http/queryClient';
+import { EnvelopeIcon } from '@fe/app/icons';
 
 const t = i18n.t.bind(i18n);
 
@@ -45,7 +45,7 @@ export type PatientFormData = z.infer<typeof patientSchema>;
 
 export type PatientFormMode = 'create' | 'edit';
 
-export function mapPatientToForm(data: PatientPublic): Partial<PatientFormData> {
+export function mapPatientToForm(data: PatientResponseDto): Partial<PatientFormData> {
   return {
     surname: data.surname,
     name: data.name,

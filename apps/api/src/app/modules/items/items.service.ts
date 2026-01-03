@@ -5,8 +5,15 @@ import { PrismaService } from '@eyesup/db';
 
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
-import { ItemResponse, Pagination, PaginationMeta } from '@eyesup/contracts';
+import {
+  ItemResponse,
+  ItemTreeNodeDto,
+  ItemTreeResponseDto,
+  Pagination,
+  PaginationMeta,
+} from '@eyesup/contracts';
 import { FindAllDto } from '../../dto/find-all.dto';
+import { GetItemTreeQueryDto } from './dto/get-item-tree.query.dto';
 
 @Injectable()
 export class ItemsService {
@@ -151,5 +158,64 @@ export class ItemsService {
   async remove(id: number) {
     await this.findOne(id);
     return this.prisma.prisma.itemDef.delete({ where: { id } });
+  }
+
+  async getTree(
+    templateVersionId: number,
+    query: GetItemTreeQueryDto,
+  ): Promise<ItemTreeResponseDto> {
+    const status = query.status ?? ItemStatus.ACTIVE;
+
+    // 1 query: prendo tutto il template
+    const rows = await this.prisma.prisma.itemDef.findMany({
+      where: {
+        templateVersionId,
+        status,
+      },
+      orderBy: [{ seq: 'asc' }, { id: 'asc' }],
+      select: {
+        id: true,
+        templateVersionId: true,
+        type: true,
+        parentId: true,
+        eyeScope: true,
+        code: true,
+        label: true,
+        seq: true,
+        description: true,
+        status: true,
+      },
+    });
+
+    // build nodes
+    const byId = new Map<number, ItemTreeNodeDto>();
+    for (const r of rows) {
+      byId.set(r.id, { ...r, parentId: r.parentId ?? null, children: [] });
+    }
+
+    // attach to parents
+    const roots: ItemTreeNodeDto[] = [];
+    for (const node of byId.values()) {
+      if (node.parentId == null) {
+        roots.push(node);
+      } else {
+        const parent = byId.get(node.parentId);
+        // se parent manca (dati sporchi), lo tratto come root per non “perderlo”
+        if (!parent) roots.push(node);
+        else parent.children.push(node);
+      }
+    }
+
+    // sort children recursively (garanzia)
+    const sortRec = (nodes: ItemTreeNodeDto[]) => {
+      nodes.sort((a, b) => a.seq - b.seq || a.id - b.id);
+      for (const n of nodes) sortRec(n.children);
+    };
+    sortRec(roots);
+
+    return {
+      templateVersionId,
+      items: roots,
+    };
   }
 }

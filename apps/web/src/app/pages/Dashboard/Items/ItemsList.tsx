@@ -8,9 +8,15 @@ import { InfiniteData } from '@tanstack/react-query';
 import { ItemResponse, Pagination } from '@eyesup/contracts';
 import { useItems } from '@fe/app/hooks/useItems';
 import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
+import { useItemTree } from '@fe/app/hooks/useItemTree';
 
 export function ItemsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = useItems();
+
+  const { data:tree } = useItemTree(1);
+
+  console.log('eee', tree);
+
   const { t } = useTranslation();
 
   // lista piatta

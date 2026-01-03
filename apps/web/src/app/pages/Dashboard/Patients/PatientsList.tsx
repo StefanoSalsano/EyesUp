@@ -1,32 +1,34 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { usePatients } from '../../../hooks/usePatients';
+import { usePatients } from '@fe/app/hooks/usePatients';
 import { InfiniteData } from '@tanstack/react-query';
-import { Pagination, PatientPublic } from '@eyesup/contracts';
-import PageMeta from '../../../components/common/PageMeta';
-import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
-import Button from '../../../components/ui/button/Button';
+import { Pagination, PatientResponseDto } from '@eyesup/contracts';
 import { useNavigate } from 'react-router-dom';
-import { useModal } from '../../../hooks/useModal';
-import { Modal } from '../../../components/ui/modal';
-import { deletePatientApi } from '../../../api/patients.api';
-import { notifyHelper } from '../../../helpers/notify.helper';
-import { queryClient } from '../../../api/http/queryClient';
+import { useModal } from '@fe/app/hooks/useModal';
+import { Modal } from '@fe/app/components/ui/modal';
+import { deletePatientApi } from '@fe/app/api/patients.api';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { queryClient } from '@fe/app/api/http/queryClient';
 import { Trans, useTranslation } from 'react-i18next';
-import { RowSkeleton } from '../../../helpers/ui/RowSkeleton';
-import { SkeletonList } from '../../../helpers/ui/SkeletonList';
+import { RowSkeleton } from '@fe/app/helpers/ui/RowSkeleton';
+import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
+import PageMeta from '@fe/app/components/common/PageMeta';
+import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
+import Button from '@fe/app/components/ui/button/Button';
 
 export function PatientsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = usePatients();
   const navigate = useNavigate();
   const { isOpen, openModal, closeModal } = useModal();
-  const [selectedPatient, setSelectedPatient] = useState<PatientPublic | null>(null);
+  const [selectedPatient, setSelectedPatient] = useState<PatientResponseDto | null>(null);
   const { t } = useTranslation();
 
   // lista piatta
-  const items = useMemo<PatientPublic[]>(
-    () => ((data as InfiniteData<Pagination<PatientPublic>> | undefined)?.pages ?? [])
-      .flatMap(p => p.data),
-    [data]
+  const items = useMemo<PatientResponseDto[]>(
+    () =>
+      ((data as InfiniteData<Pagination<PatientResponseDto>> | undefined)?.pages ?? []).flatMap(
+        (p) => p.data,
+      ),
+    [data],
   );
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -50,8 +52,8 @@ export function PatientsList() {
     return () => io.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const handleOpenModal = (patient: PatientPublic) => {
-    setSelectedPatient(patient);   // parametro che vuoi passare
+  const handleOpenModal = (patient: PatientResponseDto) => {
+    setSelectedPatient(patient); // parametro che vuoi passare
     openModal();
   };
 
@@ -119,10 +121,12 @@ export function PatientsList() {
         </div>
         <div className="space-y-6">
           {items.length === 0 ? (
-            <div className="text-muted-foreground rounded-lg border p-6 text-sm">{t('patients:page.empty')}</div>
+            <div className="text-muted-foreground rounded-lg border p-6 text-sm">
+              {t('patients:page.empty')}
+            </div>
           ) : (
             <ul className="divide-y border-b bg-white">
-              {items.map((p: PatientPublic) => (
+              {items.map((p: PatientResponseDto) => (
                 <li key={p.id} className="hover:bg-muted/40 px-4 py-3">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0">
