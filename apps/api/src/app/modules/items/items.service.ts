@@ -76,7 +76,7 @@ export class ItemsService {
     const result = await this.prisma.prisma.itemDef
       .paginate({
         where,
-        orderBy: [{ templateVersionId: 'asc' }, { parentId: 'asc' }, { seq: 'asc' }, { id: 'asc' }],
+        orderBy: [{ id: 'asc' }, { templateVersionId: 'asc' }, { parentId: 'asc' }, { seq: 'asc' }],
       })
       .withPages({
         limit: pageDto.limit,
