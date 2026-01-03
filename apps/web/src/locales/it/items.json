@@ -1,6 +1,12 @@
 {
   "page": {
     "label": "Items",
-    "list": "Lista degli items"
+    "list": "Lista degli items",
+    "tableHeaders": {
+      "label": "Etichetta",
+      "type": "Tipo",
+      "eyeScope": "Occhio",
+      "status": "Stato"
+    }
   }
 }

@@ -5,5 +5,7 @@
   "retry": "Riprova",
   "yes": "Si",
   "no": "No",
-  "loading": "Caricamento..."
+  "loading": "Caricamento...",
+  "action": "Azione",
+  "actions": "Azioni"
 }

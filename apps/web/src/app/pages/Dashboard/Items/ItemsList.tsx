@@ -40,8 +40,6 @@ export function ItemsList() {
     return () => io.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  console.log('ciao', items);
-
   if (isLoading) {
     return (
       <div className="p-6">
@@ -75,7 +73,7 @@ export function ItemsList() {
       <PageBreadcrumb pageTitle={t('items:page.label')} />
       <div className="space-y-6">
         <ComponentCard title={t('items:page.list')}>
-          <ItemsTable />
+          <ItemsTable items={items} />
         </ComponentCard>
       </div>
     </>
