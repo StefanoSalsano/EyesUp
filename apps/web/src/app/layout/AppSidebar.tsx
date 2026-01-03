@@ -7,7 +7,7 @@ import {
   // CalenderIcon,
   ChevronDownIcon,
   // GridIcon,
-  HorizontaLDots,
+  HorizontaLDots, ListIcon,
   // ListIcon,
   // PageIcon,
   // PieChartIcon,
@@ -90,6 +90,11 @@ const AppSidebar: React.FC = () => {
       name: t('sideBar:patients'),
       path: '/patients',
     },
+    {
+      icon: <ListIcon />,
+      name: t('sideBar:items'),
+      path: '/items',
+    }
     // {
     //   icon: <GridIcon />,
     //   name: "Dashboard",

@@ -2,3 +2,4 @@ export * from './patient/patient.enum';
 export * from './patient/patient.types';
 export * from './types/pagination';
 export * from './user/user.enum';
+export * from './item/item.types';

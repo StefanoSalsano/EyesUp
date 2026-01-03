@@ -70,6 +70,7 @@ export function PatientsList() {
       // in alternativa (se la tua usePatients usa chiave diversa):
       // await queryClient.invalidateQueries({ queryKey: ['patients', 'list'] });
     } catch (e) {
+      console.error(e);
       notifyHelper.error(t('error'), t('patients:delete.error'));
     }
   };
@@ -104,8 +105,8 @@ export function PatientsList() {
   return (
     <>
       <PageMeta title="EyesUP" description={t('patients:page.list')} />
-      <PageBreadcrumb pageTitle={t('patients:page.list')} />
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <PageBreadcrumb pageTitle={t('patients:page.label')} />
+      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div className="flex items-center justify-between border-b p-5 lg:p-6">
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
             {t('patients:page.list')}
@@ -119,7 +120,7 @@ export function PatientsList() {
             <div className="text-muted-foreground rounded-lg border p-6 text-sm">{t('patients:page.empty')}</div>
           ) : (
             <ul className="divide-y border-b bg-white">
-              {items.map((p: any) => (
+              {items.map((p: PatientPublic) => (
                 <li key={p.id} className="hover:bg-muted/40 px-4 py-3">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0">
@@ -130,7 +131,7 @@ export function PatientsList() {
                     <div className={'space-x-4'}>
                       <button
                         onClick={() => navigate(`/patients/edit/${p.id}`)}
-                        className="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 lg:inline-flex lg:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
+                        className="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 lg:inline-flex lg:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
                       >
                         <svg
                           className="fill-current"
@@ -151,7 +152,7 @@ export function PatientsList() {
                       </button>
                       <button
                         onClick={() => handleOpenModal(p)}
-                        className="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 lg:inline-flex lg:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
+                        className="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 lg:inline-flex lg:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
                       >
                         <svg
                           width="20"

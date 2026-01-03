@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { ItemStatus, Prisma } from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { PrismaService } from '@eyesup/db';
 
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
-import { Pagination, PaginationMeta } from '@eyesup/contracts';
+import { ItemResponse, Pagination, PaginationMeta } from '@eyesup/contracts';
 import { FindAllDto } from '../../dto/find-all.dto';
 
 @Injectable()
@@ -40,7 +40,7 @@ export class ItemsService {
           status: dto.status ?? undefined, // default DB
         },
       });
-    } catch (e: any) {
+    } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new BadRequestException(
           `Item già esistente: templateVersionId=${dto.templateVersionId} code="${dto.code}"`,
@@ -58,12 +58,12 @@ export class ItemsService {
       status?: string;
       q?: string;
     },
-  ): Promise<Pagination<any>> {
+  ): Promise<Pagination<ItemResponse>> {
     const where: Prisma.ItemDefWhereInput = {};
 
     if (filters?.templateVersionId) where.templateVersionId = filters.templateVersionId;
     if (filters?.parentId !== undefined) where.parentId = filters.parentId;
-    if (filters?.status) where.status = filters.status as any;
+    if (filters?.status) where.status = filters.status as ItemStatus;
 
     const q = (filters?.q ?? '').trim();
     if (q) {
@@ -84,7 +84,7 @@ export class ItemsService {
         includePageCount: true,
       });
 
-    const { data, meta } = result as unknown as { data: any[]; meta: PaginationMeta };
+    const { data, meta } = result as unknown as { data: ItemResponse[]; meta: PaginationMeta };
     return { data, meta };
   }
 
@@ -138,7 +138,7 @@ export class ItemsService {
           status: dto.status ?? undefined,
         },
       });
-    } catch (e: any) {
+    } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new BadRequestException(
           `Conflitto unique: code="${dto.code}" già usato su questo templateVersionId`,
