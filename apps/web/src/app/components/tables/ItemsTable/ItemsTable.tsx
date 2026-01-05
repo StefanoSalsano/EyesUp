@@ -1,9 +1,9 @@
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '../../ui/table';
 
-import Badge from '../../ui/badge/Badge';
 import { useTranslation } from 'react-i18next';
 import { ItemTreeNodeDto } from '@eyesup/contracts';
-import { TableRowFather } from '@fe/app/components/tables/ItemsTable/TableRowFather';
+import { ItemRowRecursive } from '@fe/app/components/tables/ItemsTable/ItemRowRecursive';
+import React from 'react';
 
 interface ItemTableProps {
   items: ItemTreeNodeDto[];
@@ -34,18 +34,6 @@ export default function ItemsTable({ items }: ItemTableProps) {
                 isHeader
                 className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
               >
-                {t('items:page.tableHeaders.eyeScope')}
-              </TableCell>
-              <TableCell
-                isHeader
-                className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
-              >
-                {t('items:page.tableHeaders.status')}
-              </TableCell>
-              <TableCell
-                isHeader
-                className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
-              >
                 {t('actions')}
               </TableCell>
             </TableRow>
@@ -56,7 +44,11 @@ export default function ItemsTable({ items }: ItemTableProps) {
             {items.map((item: ItemTreeNodeDto) => {
               if (item.type === 'father') {
                 return (
-                  <TableRowFather key={item.id} item={item} />
+                  items.map((item) => (
+                    <React.Fragment key={item.id}>
+                      <ItemRowRecursive node={item} />
+                    </React.Fragment>
+                  ))
                 );
               } else {
                 return (
@@ -68,23 +60,6 @@ export default function ItemsTable({ items }: ItemTableProps) {
                     </TableCell>
                     <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
                       {item.type}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
-                      {item.eyeScope}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
-                      <Badge
-                        size="sm"
-                        color={
-                          item.status === 'ACTIVE'
-                            ? 'success'
-                            : item.status === 'ARCHIVED'
-                              ? 'warning'
-                              : 'error'
-                        }
-                      >
-                        {item.status}
-                      </Badge>
                     </TableCell>
                     <TableCell className="text-theme-sm px-5 py-3 text-gray-500 dark:text-gray-400">
                       ...
