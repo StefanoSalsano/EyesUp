@@ -2,49 +2,14 @@ import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import ComponentCard from '@fe/app/components/common/ComponentCard';
 import { useTranslation } from 'react-i18next';
-import ItemsTable from '@fe/app/components/tables/ItemsTable';
-import { useEffect, useMemo, useRef } from 'react';
-import { InfiniteData } from '@tanstack/react-query';
-import { ItemResponse, Pagination } from '@eyesup/contracts';
-import { useItems } from '@fe/app/hooks/useItems';
+import ItemsTable from '@fe/app/components/tables/ItemsTable/ItemsTable';
 import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
 
 export function ItemsList() {
-  const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = useItems();
-
-  const { data:tree } = useItemTree(1);
-
-  console.log('eee', tree);
+  const { data, error, isLoading, refetch } = useItemTree(1);
 
   const { t } = useTranslation();
-
-  // lista piatta
-  const items = useMemo<ItemResponse[]>(
-    () => ((data as InfiniteData<Pagination<ItemResponse>> | undefined)?.pages ?? []).flatMap((p) => p.data),
-    [data],
-  );
-
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-
-  // infinite scroll
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const first = entries[0];
-        if (first.isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage().then();
-        }
-      },
-      { root: null, rootMargin: '0px 0px 400px 0px', threshold: 0 }, // prefetch
-    );
-
-    io.observe(el);
-    return () => io.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   if (isLoading) {
     return (
@@ -73,13 +38,22 @@ export function ItemsList() {
     );
   }
 
+  if (!data || !data.items.length) {
+    return (
+      <div className="p-6">
+        <h1 className="mb-2 text-xl font-semibold">{t('patients:page.label')}</h1>
+        <p className="font-medium">{t('items:page.empty')}</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <PageMeta title="EyesUP" description={t('items:page.list')} />
       <PageBreadcrumb pageTitle={t('items:page.label')} />
       <div className="space-y-6">
         <ComponentCard title={t('items:page.list')}>
-          <ItemsTable items={items} />
+          <ItemsTable items={data.items} />
         </ComponentCard>
       </div>
     </>

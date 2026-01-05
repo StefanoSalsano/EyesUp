@@ -2,6 +2,7 @@
   "page": {
     "label": "Items",
     "list": "Lista degli items",
+    "empty": "Nessun item",
     "tableHeaders": {
       "label": "Etichetta",
       "type": "Tipo",

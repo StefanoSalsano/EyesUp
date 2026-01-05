@@ -34,5 +34,5 @@ export type ItemTreeNodeDto = {
 
 export type ItemTreeResponseDto = {
   templateVersionId: number;
-  items: ItemTreeNodeDto[]; // roots
+  items: ItemTreeNodeDto[];
 };
