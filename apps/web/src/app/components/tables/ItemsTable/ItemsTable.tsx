@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ItemTreeNodeDto } from '@eyesup/contracts';
 import { ItemRowRecursive } from '@fe/app/components/tables/ItemsTable/ItemRowRecursive';
 import React from 'react';
+import { TableRowList } from '@fe/app/components/tables/ItemsTable/TableRowList';
 
 interface ItemTableProps {
   items: ItemTreeNodeDto[];
@@ -41,31 +42,28 @@ export default function ItemsTable({ items }: ItemTableProps) {
 
           {/* Table Body */}
           <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
-            {items.map((item: ItemTreeNodeDto) => {
-              if (item.type === 'father') {
-                return (
-                  items.map((item) => (
-                    <React.Fragment key={item.id}>
-                      <ItemRowRecursive node={item} />
-                    </React.Fragment>
-                  ))
-                );
-              } else {
-                return (
-                  <TableRow key={item.id}>
-                    <TableCell className="px-5 py-4 text-start sm:px-6">
-                      <span className="text-theme-sm block font-medium text-gray-800 dark:text-white/90">
-                        {item.label}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
-                      {item.type}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-5 py-3 text-gray-500 dark:text-gray-400">
-                      ...
-                    </TableCell>
-                  </TableRow>
-                );
+            {items.map((item) => {
+              switch (item.type) {
+                case 'father':
+                  return <ItemRowRecursive key={item.id} node={item} />;
+                case 'list':
+                  return <TableRowList key={item.id} item={item} />;
+                default:
+                  return (
+                    <TableRow key={item.id}>
+                      <TableCell className="px-5 py-4 text-start sm:px-6">
+                        <span className="text-theme-sm block font-medium text-gray-800 dark:text-white/90">
+                          {item.label}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
+                        {item.type}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-5 py-3 text-gray-500 dark:text-gray-400">
+                        ...
+                      </TableCell>
+                    </TableRow>
+                  );
               }
             })}
           </TableBody>
