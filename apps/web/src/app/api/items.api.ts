@@ -1,8 +1,8 @@
-import { ItemResponse, ItemTreeResponseDto, Pagination } from '@eyesup/contracts';
+import { ItemTreeNodeDto, ItemTreeResponseDto, Pagination } from '@eyesup/contracts';
 import { http } from './http/axios';
 
-export async function fetchItemsApi(page: number, limit = 20): Promise<Pagination<ItemResponse>> {
-  const res = await http.get<Pagination<ItemResponse>>('/items', {
+export async function fetchItemsApi(page: number, limit = 20): Promise<Pagination<ItemTreeNodeDto>> {
+  const res = await http.get<Pagination<ItemTreeNodeDto>>('/items', {
     params: { page, limit },
   });
   return res.data;

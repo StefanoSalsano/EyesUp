@@ -6,11 +6,11 @@ import { PrismaService } from '@eyesup/db';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
 import {
-  ItemResponse,
   ItemTreeNodeDto,
   ItemTreeResponseDto,
   Pagination,
   PaginationMeta,
+  ValueDefDto,
 } from '@eyesup/contracts';
 import { FindAllDto } from '../../dto/find-all.dto';
 import { GetItemTreeQueryDto } from './dto/get-item-tree.query.dto';
@@ -65,7 +65,7 @@ export class ItemsService {
       status?: string;
       q?: string;
     },
-  ): Promise<Pagination<ItemResponse>> {
+  ): Promise<Pagination<ItemTreeNodeDto>> {
     const where: Prisma.ItemDefWhereInput = {};
 
     if (filters?.templateVersionId) where.templateVersionId = filters.templateVersionId;
@@ -91,7 +91,7 @@ export class ItemsService {
         includePageCount: true,
       });
 
-    const { data, meta } = result as unknown as { data: ItemResponse[]; meta: PaginationMeta };
+    const { data, meta } = result as unknown as { data: ItemTreeNodeDto[]; meta: PaginationMeta };
     return { data, meta };
   }
 
@@ -160,18 +160,12 @@ export class ItemsService {
     return this.prisma.prisma.itemDef.delete({ where: { id } });
   }
 
-  async getTree(
-    templateVersionId: number,
-    query: GetItemTreeQueryDto,
-  ): Promise<ItemTreeResponseDto> {
+  async getTree(templateVersionId: number, query: GetItemTreeQueryDto): Promise<ItemTreeResponseDto> {
     const status = query.status ?? ItemStatus.ACTIVE;
 
-    // 1 query: prendo tutto il template
+    // 1) item_defs del template
     const rows = await this.prisma.prisma.itemDef.findMany({
-      where: {
-        templateVersionId,
-        status,
-      },
+      where: { templateVersionId, status },
       orderBy: [{ seq: 'asc' }, { id: 'asc' }],
       select: {
         id: true,
@@ -187,10 +181,47 @@ export class ItemsService {
       },
     });
 
+    const itemIds = rows.map((r) => r.id);
+    if (itemIds.length === 0) return { templateVersionId, items: [] };
+
+    // 2) value_defs associati
+    const valueRows = await this.prisma.prisma.valueDef.findMany({
+      where: { itemDefId: { in: itemIds } },
+      orderBy: [{ itemDefId: 'asc' }, { seq: 'asc' }, { id: 'asc' }],
+      select: {
+        id: true,
+        itemDefId: true,
+        legacyId: true,
+        code: true,
+        label: true,
+        seq: true,
+        type: true,
+        min: true,
+        max: true,
+        interval: true,
+        dataJson: true,
+        def: true,
+        dictionaryId: true,
+      },
+    });
+
+    // group values by itemDefId
+    const valuesByItemId = new Map<number, ValueDefDto[]>();
+    for (const v of valueRows) {
+      const arr = valuesByItemId.get(v.itemDefId);
+      if (arr) arr.push(v);
+      else valuesByItemId.set(v.itemDefId, [v]);
+    }
+
     // build nodes
     const byId = new Map<number, ItemTreeNodeDto>();
     for (const r of rows) {
-      byId.set(r.id, { ...r, parentId: r.parentId ?? null, children: [] });
+      byId.set(r.id, {
+        ...r,
+        parentId: r.parentId ?? null,
+        children: [],
+        values: valuesByItemId.get(r.id) ?? [],
+      });
     }
 
     // attach to parents
@@ -200,22 +231,19 @@ export class ItemsService {
         roots.push(node);
       } else {
         const parent = byId.get(node.parentId);
-        // se parent manca (dati sporchi), lo tratto come root per non “perderlo”
-        if (!parent) roots.push(node);
+        if (!parent)
+          roots.push(node); // dati sporchi
         else parent.children.push(node);
       }
     }
 
-    // sort children recursively (garanzia)
+    // sort children recursively
     const sortRec = (nodes: ItemTreeNodeDto[]) => {
       nodes.sort((a, b) => a.seq - b.seq || a.id - b.id);
       for (const n of nodes) sortRec(n.children);
     };
     sortRec(roots);
 
-    return {
-      templateVersionId,
-      items: roots,
-    };
+    return { templateVersionId, items: roots };
   }
 }
