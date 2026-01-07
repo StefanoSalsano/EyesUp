@@ -1,4 +1,4 @@
-import { ItemTreeNodeDto } from '@eyesup/contracts';
+import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@fe/app/components/ui/table';
 import { useTranslation } from 'react-i18next';
 
@@ -11,7 +11,7 @@ export function ItemListTable ({ item }: ItemListTableProps) {
   const values = item.values;
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3">
-      <h2 className={'border-b px-5 py-3 font-semibold'}>
+      <h2 className={'border-b px-5 py-3 font-semibold bg-brand-300'}>
         {item.label} - <span className={'font-medium'}>{t('items:types:list')}</span>{' '}
       </h2>
       <div className="max-w-full overflow-x-auto">
@@ -38,9 +38,9 @@ export function ItemListTable ({ item }: ItemListTableProps) {
           <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
             {values &&
               values.length > 0 &&
-              values.map((value, index) => (
-                <TableRow>
-                  <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
+              values.map((value: ValueDefDto) => (
+                <TableRow className={'even:bg-gray-100'}>
+                  <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400 even:bg-">
                     {value.label}
                   </TableCell>
                   <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
