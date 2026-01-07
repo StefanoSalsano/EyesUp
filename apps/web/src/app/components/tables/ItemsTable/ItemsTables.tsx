@@ -1,6 +1,6 @@
 import { ItemTreeNodeDto } from '@eyesup/contracts';
 import React from 'react';
-import { ItemTextTable } from '@fe/app/components/tables/ItemsTable/ItemTextTable';
+import { ItemPickerTable } from '@fe/app/components/tables/ItemsTable/ItemPickerTable';
 
 interface ItemTableProps {
   items: ItemTreeNodeDto[];
@@ -14,8 +14,10 @@ export default function ItemsTables({ items }: ItemTableProps) {
           //   return <ItemRowRecursive key={item.id} node={item} />;
           // case 'list':
           //   return <ItemListTable key={item.id} item={item} />;
-          case 'text':
-            return <ItemTextTable key={item.id} item={item} />;
+          // case 'text':
+          //   return <ItemTextTable key={item.id} item={item} />;
+          case 'picker':
+            return <ItemPickerTable key={item.id} item={item} />;
           // return <TableRowList key={item.id} item={item} />;
           // default:
           //   return (

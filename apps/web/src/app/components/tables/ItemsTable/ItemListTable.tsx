@@ -7,11 +7,11 @@ interface ItemListTableProps {
 }
 
 export function ItemListTable ({ item }: ItemListTableProps) {
-  const {t} = useTranslation();
+  const { t } = useTranslation();
   const values = item.values;
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3">
-      <h2 className={'border-b px-5 py-3 font-semibold bg-brand-300'}>
+      <h2 className={'bg-brand-300 border-b px-5 py-3 font-semibold'}>
         {item.label} - <span className={'font-medium'}>{t('items:types.list')}</span>{' '}
       </h2>
       <div className="max-w-full overflow-x-auto">
@@ -39,8 +39,8 @@ export function ItemListTable ({ item }: ItemListTableProps) {
             {values &&
               values.length > 0 &&
               values.map((value: ValueDefDto) => (
-                <TableRow className={'even:bg-gray-100'}>
-                  <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400 even:bg-">
+                <TableRow key={`${item.id}-${value.id}`} className={'even:bg-gray-100'}>
+                  <TableCell className="text-theme-sm even:bg- px-5 py-3 text-start text-gray-500 dark:text-gray-400">
                     {value.label}
                   </TableCell>
                   <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">

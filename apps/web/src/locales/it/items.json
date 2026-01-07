@@ -7,11 +7,15 @@
       "label": "Etichetta",
       "type": "Tipo",
       "eyeScope": "Occhio",
-      "status": "Stato"
+      "status": "Stato",
+      "min": "Minimo",
+      "max": "Massimo",
+      "interval": "Intervallo"
     }
   },
   "types": {
     "list": "Lista",
-    "text": "Testo"
+    "text": "Testo",
+    "picker": "Picker"
   }
 }

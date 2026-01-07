@@ -39,7 +39,7 @@ export function ItemTextTable({ item }: ItemTextTableProps) {
             {values &&
               values.length > 0 &&
               values.map((value: ValueDefDto) => (
-                <TableRow className={'even:bg-gray-100'}>
+                <TableRow key={`${item.id}-${value.id}`} className={'even:bg-gray-100'}>
                   <TableCell className="text-theme-sm even:bg- px-5 py-3 text-start text-gray-500 dark:text-gray-400">
                     {value.label}
                   </TableCell>
