@@ -12,7 +12,7 @@ export function ItemListTable ({ item }: ItemListTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3">
       <h2 className={'border-b px-5 py-3 font-semibold bg-brand-300'}>
-        {item.label} - <span className={'font-medium'}>{t('items:types:list')}</span>{' '}
+        {item.label} - <span className={'font-medium'}>{t('items:types.list')}</span>{' '}
       </h2>
       <div className="max-w-full overflow-x-auto">
         <Table>
