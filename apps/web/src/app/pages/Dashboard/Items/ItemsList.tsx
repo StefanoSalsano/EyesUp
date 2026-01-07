@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import ItemsTables from '@fe/app/components/tables/ItemsTable/ItemsTables';
 import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
-import BasicTableOne from '@fe/app/components/tables/BasicTables/BasicTableOne';
 
 export function ItemsList() {
   const { data, error, isLoading, refetch } = useItemTree(1);
@@ -53,7 +52,6 @@ export function ItemsList() {
       <PageBreadcrumb pageTitle={t('items:page.label')} />
       <div className="space-y-6">
         <ItemsTables items={data.items} />
-        <BasicTableOne />
       </div>
     </>
   );

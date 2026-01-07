@@ -16,6 +16,8 @@
   "types": {
     "list": "Lista",
     "text": "Testo",
-    "picker": "Picker"
+    "picker": "Picker",
+    "input": "Input",
+    "father": "Padre"
   }
 }
