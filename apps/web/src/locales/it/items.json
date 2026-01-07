@@ -9,5 +9,8 @@
       "eyeScope": "Occhio",
       "status": "Stato"
     }
+  },
+  "types": {
+    "list": "Lista"
   }
 }

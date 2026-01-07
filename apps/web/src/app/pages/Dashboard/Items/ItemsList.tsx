@@ -1,10 +1,10 @@
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
-import ComponentCard from '@fe/app/components/common/ComponentCard';
 import { useTranslation } from 'react-i18next';
-import ItemsTable from '@fe/app/components/tables/ItemsTable/ItemsTable';
+import ItemsTables from '@fe/app/components/tables/ItemsTable/ItemsTables';
 import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
+import BasicTableOne from '@fe/app/components/tables/BasicTables/BasicTableOne';
 
 export function ItemsList() {
   const { data, error, isLoading, refetch } = useItemTree(1);
@@ -52,9 +52,8 @@ export function ItemsList() {
       <PageMeta title="EyesUP" description={t('items:page.list')} />
       <PageBreadcrumb pageTitle={t('items:page.label')} />
       <div className="space-y-6">
-        <ComponentCard title={t('items:page.list')}>
-          <ItemsTable items={data.items} />
-        </ComponentCard>
+        <ItemsTables items={data.items} />
+        <BasicTableOne />
       </div>
     </>
   );
