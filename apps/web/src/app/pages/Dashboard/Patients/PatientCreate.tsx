@@ -1,7 +1,8 @@
-import { PatientForm } from '../../../components/form/PatientForm';
-import PageMeta from '../../../components/common/PageMeta';
-import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
+
 import { useTranslation } from 'react-i18next';
+import PageMeta from '@fe/app/components/common/PageMeta';
+import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
+import { PatientForm } from '@fe/app/components/form/PatientForm';
 
 export function PatientCreate () {
   const { t } = useTranslation();

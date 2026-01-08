@@ -14,6 +14,7 @@ import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import Button from '@fe/app/components/ui/button/Button';
+import { ROUTES } from '@fe/app/routes/routes';
 
 export function PatientsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = usePatients();
@@ -115,7 +116,7 @@ export function PatientsList() {
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
             {t('patients:page.list')}
           </h3>
-          <Button variant="primary" onClick={() => navigate('/patients/create')}>
+          <Button variant="primary" onClick={() => navigate(`${ROUTES.PATIENTS}/create`)}>
             {t('patients:page.addCta')}
           </Button>
         </div>
@@ -136,7 +137,7 @@ export function PatientsList() {
                     </div>
                     <div className={'space-x-4'}>
                       <button
-                        onClick={() => navigate(`/patients/edit/${p.id}`)}
+                        onClick={() => navigate(`${ROUTES.PATIENTS}/edit/${p.id}`)}
                         className="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 lg:inline-flex lg:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
                       >
                         <svg
