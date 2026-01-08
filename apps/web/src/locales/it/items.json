@@ -3,6 +3,7 @@
     "label": "Items",
     "list": "Lista degli items",
     "empty": "Nessun item",
+    "addCta": "Aggiungi un item",
     "tableHeaders": {
       "label": "Etichetta",
       "type": "Tipo",
