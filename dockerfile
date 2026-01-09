@@ -42,6 +42,9 @@ COPY --from=builder /app/node_modules ./node_modules
 # ✅ Serve per migrations/seed a runtime
 COPY --from=builder /app/prisma ./prisma
 
+# Resources per il seed del db
+COPY --from=builder /app/resources ./resources
+
 # Template mail (se servono)
 COPY apps/api/src/app/modules/mail/templates ./apps/api/src/app/modules/mail/templates
 
