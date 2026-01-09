@@ -7,9 +7,10 @@ import classNames from 'classnames';
 
 interface ItemListTableProps {
   item: ItemTreeNodeDto;
+  isChild?: boolean;
 }
 
-export function ItemListTable({ item }: ItemListTableProps) {
+export function ItemListTable({ item, isChild = false }: ItemListTableProps) {
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
   const uid = useId();
@@ -19,13 +20,15 @@ export function ItemListTable({ item }: ItemListTableProps) {
   const buttonId = `button-${uid}`;
 
   return (
-    <div className={`overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3`}>
+    <div
+      className={`overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3`}
+    >
       <button
         id={buttonId}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        className="bg-brand-300 flex w-full items-center justify-between px-5 py-3 text-left"
+        className={` flex w-full items-center justify-between px-5 py-3 text-left ${ isChild ? 'bg-amber-200' : 'bg-brand-200'}`}
         onClick={() => setOpen((v) => !v)}
       >
         <h2 className="font-semibold">

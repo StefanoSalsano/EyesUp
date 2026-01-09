@@ -14,10 +14,10 @@ interface TableRowChildProps {
 export function TableRowChild({ item }: TableRowChildProps) {
   return (
     <div className={'px-5'}>
-      {item.type === 'list' && <ItemListTable key={item.id} item={item} />}
-      {item.type === 'text' && <ItemTextTable key={item.id} item={item} />}
-      {item.type === 'picker' && <ItemPickerTable key={item.id} item={item} />}
-      {item.type === 'input' && <ItemInputTable key={item.id} item={item} />}
+      {item.type === 'list' && <ItemListTable key={item.id} item={item} isChild={true} />}
+      {item.type === 'text' && <ItemTextTable key={item.id} item={item} isChild={true} />}
+      {item.type === 'picker' && <ItemPickerTable key={item.id} item={item} isChild={true} />}
+      {item.type === 'input' && <ItemInputTable key={item.id} item={item} isChild={true} />}
     </div>
   );
 }

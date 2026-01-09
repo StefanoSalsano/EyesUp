@@ -7,9 +7,10 @@ import classNames from 'classnames';
 
 interface ItemInputTableProps {
   item: ItemTreeNodeDto;
+  isChild?: boolean;
 }
 
-export function ItemInputTable({ item }: ItemInputTableProps) {
+export function ItemInputTable({ item, isChild = false }: ItemInputTableProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const uid = useId();
@@ -26,7 +27,7 @@ export function ItemInputTable({ item }: ItemInputTableProps) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        className="bg-brand-300 flex w-full items-center justify-between px-5 py-3 text-left font-semibold"
+        className={`flex w-full items-center justify-between px-5 py-3 text-left font-semibold ${isChild ? 'bg-amber-200' : 'bg-brand-200'}`}
         onClick={() => setOpen((v) => !v)}
       >
         <span>
