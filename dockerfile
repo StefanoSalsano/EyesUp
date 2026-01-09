@@ -20,6 +20,7 @@ COPY tsconfig*.json ./
 COPY apps ./apps
 COPY libs ./libs
 COPY prisma ./prisma
+COPY resources ./resources
 
 RUN pnpm install --frozen-lockfile
 
