@@ -1,46 +1,76 @@
 import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { useTranslation } from 'react-i18next';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@fe/app/components/ui/table';
+import { useId, useState } from 'react';
+import { ChevronDownIcon } from '@fe/app/icons';
+import classNames from 'classnames';
 
 interface ItemTextTableProps {
-  item: ItemTreeNodeDto
+  item: ItemTreeNodeDto;
 }
 
 export function ItemTextTable({ item }: ItemTextTableProps) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const uid = useId();
+
   const values = item.values;
+
+  const panelId = `panel-${uid}`;
+  const buttonId = `button-${uid}`;
+
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3">
-      <h2 className={'bg-brand-300 border-b px-5 py-3 font-semibold'}>
-        {item.label} - <span className={'font-medium'}>{t('items:types.text')}</span>{' '}
-      </h2>
-      <div className="max-w-full overflow-x-auto">
-        <Table>
-          {/* Table Header */}
-          <TableHeader className="border-b border-gray-100 dark:border-white/5">
-            <TableRow>
-              <TableCell
-                isHeader
-                className="text-theme-xs w-2/3 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
-              >
-                {t('items:page.tableHeaders.label')}
-              </TableCell>
-              <TableCell
-                isHeader
-                className="text-theme-xs w-1/3 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
-              >
-                {t('items:page.tableHeaders.type')}
-              </TableCell>
-            </TableRow>
-          </TableHeader>
+      <button
+        id={buttonId}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="bg-brand-300 flex w-full items-center justify-between px-5 py-3 text-left font-semibold"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span>
+          {item.label} - <span className="font-medium">{t('items:types.text')}</span>{' '}
+        </span>
 
-          {/* Table Body */}
-          <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
-            {values &&
-              values.length > 0 &&
-              values.map((value: ValueDefDto) => (
-                <TableRow key={`${item.id}-${value.id}`} className={'even:bg-gray-100'}>
-                  <TableCell className="text-theme-sm even:bg- px-5 py-3 text-start text-gray-500 dark:text-gray-400">
+        <ChevronDownIcon
+          className={classNames('ml-4 transition-transform duration-300 ease-in-out', {
+            'rotate-180': open,
+            'rotate-0': !open,
+          })}
+        />
+      </button>
+
+      <div
+        id={panelId}
+        className={classNames(
+          'grid overflow-hidden transition-[grid-template-rows] duration-700 ease-in-out',
+          open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+        )}
+      >
+        <div className="min-h-0 max-w-full overflow-x-auto overflow-y-hidden">
+          <Table>
+            <TableHeader className="border-b border-gray-100 dark:border-white/5">
+              <TableRow>
+                <TableCell
+                  isHeader
+                  className="text-theme-xs w-2/3 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                >
+                  {t('items:page.tableHeaders.label')}
+                </TableCell>
+                <TableCell
+                  isHeader
+                  className="text-theme-xs w-1/3 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                >
+                  {t('items:page.tableHeaders.type')}
+                </TableCell>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
+              {values?.map((value: ValueDefDto) => (
+                <TableRow key={`${item.id}-${value.id}`} className="even:bg-gray-100">
+                  <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
                     {value.label}
                   </TableCell>
                   <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
@@ -48,8 +78,9 @@ export function ItemTextTable({ item }: ItemTextTableProps) {
                   </TableCell>
                 </TableRow>
               ))}
-          </TableBody>
-        </Table>
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   );
