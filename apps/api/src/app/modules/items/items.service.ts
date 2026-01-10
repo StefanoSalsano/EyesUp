@@ -244,6 +244,38 @@ export class ItemsService {
     };
     sortRec(roots);
 
+    // ✅ FILTER (label) su items/sub-items/values, mantenendo gli antenati
+    const term = query.label?.trim();
+    if (term) {
+      const needle = term.toLowerCase();
+
+      const matches = (s?: string | null) => (s ?? '').toLowerCase().includes(needle);
+
+      const filterNodeRec = (node: ItemTreeNodeDto): ItemTreeNodeDto | null => {
+        const filteredChildren = node.children
+          .map(filterNodeRec)
+          .filter((x): x is ItemTreeNodeDto => x !== null);
+
+        const filteredValues = node.values.filter((v) => matches(v.label));
+
+        const selfMatch = matches(node.label);
+        const keep = selfMatch || filteredChildren.length > 0 || filteredValues.length > 0;
+
+        if (!keep) return null;
+
+        // mantieni struttura, ma con children/values filtrati
+        return {
+          ...node,
+          children: filteredChildren,
+          values: filteredValues,
+        };
+      };
+
+      const filteredRoots = roots.map(filterNodeRec).filter((x): x is ItemTreeNodeDto => x !== null);
+
+      return { templateVersionId, items: filteredRoots };
+    }
+
     return { templateVersionId, items: roots };
   }
 }
