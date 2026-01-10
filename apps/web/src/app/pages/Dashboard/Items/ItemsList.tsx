@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ListIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/routes/routes';
+import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 
 export function ItemsList() {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,9 +91,9 @@ export function ItemsList() {
               />
 
               {/* ✅ feedback leggero senza smontare nulla */}
-              {effectiveLabel && isFetching && (
+              {(isFetching || effectiveLabel !== debouncedLabel) && (
                 <div className="absolute top-1/2 right-4 -translate-y-1/2 text-xs text-gray-400">
-                  {t('loading')}
+                  <SpinnerOne size={20} />
                 </div>
               )}
             </div>
