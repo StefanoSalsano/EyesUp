@@ -23,7 +23,7 @@ export function ItemsList() {
     return v.length >= 3 ? v : '';
   }, [filterLabel]);
 
-  // ✅ debounce: se arriva "casa" entro il tempo, "cas" non parte
+  // ✅ debounce: se arriva "anam" entro il tempo, "ana" non parte
   useEffect(() => {
     const t = setTimeout(() => setDebouncedLabel(effectiveLabel), 400);
     return () => clearTimeout(t);
