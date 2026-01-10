@@ -6,21 +6,37 @@ import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
 import Button from '@fe/app/components/ui/button/Button';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ListIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/routes/routes';
 
 export function ItemsList() {
   const [isOpen, setIsOpen] = useState(false);
-  const { data, error, isLoading, refetch } = useItemTree(1);
+
+  const [filterLabel, setFilterLabel] = useState('');
+  const [debouncedLabel, setDebouncedLabel] = useState('');
+
+  // ✅ filtro attivo solo dalla 3a lettera
+  const effectiveLabel = useMemo(() => {
+    const v = filterLabel.trim();
+    return v.length >= 3 ? v : '';
+  }, [filterLabel]);
+
+  // ✅ debounce: se arriva "casa" entro il tempo, "cas" non parte
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedLabel(effectiveLabel), 400);
+    return () => clearTimeout(t);
+  }, [effectiveLabel]);
+
+  const { data, error, isLoading, isFetching, refetch } = useItemTree(1, debouncedLabel);
+
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   function toggleDropdown() {
     setIsOpen(!isOpen);
   }
-
   function closeDropdown() {
     setIsOpen(false);
   }
@@ -29,48 +45,51 @@ export function ItemsList() {
     navigate(`${ROUTES.ITEMS}/create/list`);
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-6">
-        <h1 className="mb-4 text-xl font-semibold">{t('items:page.label')}</h1>
-        <SkeletonList />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-6">
-        <h1 className="mb-2 text-xl font-semibold">{t('items:page.label')}</h1>
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-          <p className="font-medium text-red-700">{t('error')}</p>
-          <p className="mt-1 text-sm text-red-700/80">{String(error.message ?? t('error'))}</p>
-          <button
-            onClick={() => refetch()}
-            className="mt-3 inline-flex items-center rounded-md border px-3 py-1.5 text-sm hover:bg-red-100"
-          >
-            {t('retry')}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!data || !data.items.length) {
-    return (
-      <div className="p-6">
-        <h1 className="mb-2 text-xl font-semibold">{t('items:page.label')}</h1>
-        <p className="font-medium">{t('items:page.empty')}</p>
-      </div>
-    );
-  }
-
   return (
     <>
       <PageMeta title="EyesUP" description={t('items:page.list')} />
       <PageBreadcrumb pageTitle={t('items:page.label')} />
+
       <div className="space-y-6">
-        <div className="flex justify-end">
+        <div className="mb-10 flex justify-between">
+          <div className="hidden lg:block">
+            <div className="relative bg-white">
+              <button className="absolute top-1/2 left-4 -translate-y-1/2" type="button">
+                {/* icona */}
+                <svg
+                  className="fill-gray-500 dark:fill-gray-400"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z"
+                    fill=""
+                  />
+                </svg>
+              </button>
+
+              <input
+                type="text"
+                value={filterLabel}
+                onChange={(e) => setFilterLabel(e.target.value)}
+                placeholder={t('items:page.filters.label')}
+                className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+              />
+
+              {/* ✅ feedback leggero senza smontare nulla */}
+              {effectiveLabel && isFetching && (
+                <div className="absolute top-1/2 right-4 -translate-y-1/2 text-xs text-gray-400">
+                  {t('loading')}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="relative">
             <Button
               variant={'primary'}
@@ -113,7 +132,26 @@ export function ItemsList() {
             </Dropdown>
           </div>
         </div>
-        <ItemsTables items={data.items} />
+
+        {/* ✅ SOLO area risultati cambia */}
+        {error ? (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+            <p className="font-medium text-red-700">{t('error')}</p>
+            <p className="mt-1 text-sm text-red-700/80">{String(error.message ?? t('error'))}</p>
+            <button
+              onClick={() => refetch()}
+              className="mt-3 inline-flex items-center rounded-md border px-3 py-1.5 text-sm hover:bg-red-100"
+            >
+              {t('retry')}
+            </button>
+          </div>
+        ) : isLoading && !data ? (
+          <SkeletonList />
+        ) : !data?.items?.length ? (
+          <p className="font-medium">{t('items:page.empty')}</p>
+        ) : (
+          <ItemsTables items={data.items} />
+        )}
       </div>
     </>
   );

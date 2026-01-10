@@ -4,6 +4,9 @@
     "list": "Lista degli items",
     "empty": "Nessun item",
     "addCta": "Aggiungi un item",
+    "filters": {
+      "label": "Cerca per etichetta"
+    },
     "tableHeaders": {
       "label": "Etichetta",
       "type": "Tipo",

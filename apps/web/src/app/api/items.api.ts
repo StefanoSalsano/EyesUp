@@ -8,9 +8,9 @@ export async function fetchItemsApi(page: number, limit = 20): Promise<Paginatio
   return res.data;
 }
 
-export async function itemsTreeApi(templateVersionId: number): Promise<ItemTreeResponseDto> {
+export async function itemsTreeApi(templateVersionId: number, label?: string): Promise<ItemTreeResponseDto> {
   const res = await http.get<ItemTreeResponseDto>('/items/tree', {
-    params: { templateVersionId, status: 'ACTIVE' },
+    params: { templateVersionId, status: 'ACTIVE', ...(label?.trim() ? { label: label.trim() } : {}) },
   });
   return res.data;
 }
