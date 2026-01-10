@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { ItemTreeNodeDto } from '@eyesup/contracts';
 import { ChevronDownIcon } from '@fe/app/icons';
 import classNames from 'classnames';
@@ -8,12 +8,17 @@ import { ItemRowRecursive } from '@fe/app/components/tables/ItemsTable/ItemRowRe
 type Props = {
   item: ItemTreeNodeDto;
   level?: number;
+  isOpen?: boolean;
 };
 
-export function FatherAccordion({ item, level = 0 }: Props) {
+export function FatherAccordion({ item, level = 0, isOpen = false }: Props) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(isOpen);
   const uid = useId();
+
+  useEffect(() => {
+    setOpen(isOpen);
+  }, [isOpen]);
 
   const panelId = `panel-${uid}`;
   const buttonId = `button-${uid}`;

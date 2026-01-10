@@ -6,7 +6,7 @@ import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
 import Button from '@fe/app/components/ui/button/Button';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ListIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/routes/routes';
@@ -44,6 +44,14 @@ export function ItemsList() {
   const onListClick = () => {
     navigate(`${ROUTES.ITEMS}/create/list`);
   };
+
+  // ✅ openTables cambia solo quando arrivano i NUOVI dati (no toggle sui placeholder)
+  const openTablesRef = useRef(false);
+  const wantOpenTables = debouncedLabel.trim().length > 2; // coerente con la query eseguita
+  if (!isFetching) {
+    openTablesRef.current = wantOpenTables;
+  }
+  const openTables = openTablesRef.current;
 
   return (
     <>
@@ -150,7 +158,11 @@ export function ItemsList() {
         ) : !data?.items?.length ? (
           <p className="font-medium">{t('items:page.empty')}</p>
         ) : (
-          <ItemsTables items={data.items} />
+          <ItemsTables
+            key={openTables ? 'open' : 'closed'} // ✅ quando cambia modalità, gli accordion nascono già corretti
+            items={data.items}
+            openTables={openTables}
+          />
         )}
       </div>
     </>

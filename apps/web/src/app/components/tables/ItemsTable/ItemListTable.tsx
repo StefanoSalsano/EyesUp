@@ -1,20 +1,25 @@
 import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@fe/app/components/ui/table';
 import { useTranslation } from 'react-i18next';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ChevronDownIcon } from '@fe/app/icons';
 import classNames from 'classnames';
 
 interface ItemListTableProps {
   item: ItemTreeNodeDto;
   isChild?: boolean;
+  isOpen?: boolean;
 }
 
-export function ItemListTable({ item, isChild = false }: ItemListTableProps) {
-  const [open, setOpen] = useState(false);
+export function ItemListTable({ item, isChild = false, isOpen = false }: ItemListTableProps) {
+  const [open, setOpen] = useState(isOpen);
   const { t } = useTranslation();
   const uid = useId();
   const values = item.values;
+
+  useEffect(() => {
+    setOpen(isOpen);
+  }, [isOpen]);
 
   const panelId = `panel-${uid}`;
   const buttonId = `button-${uid}`;

@@ -1,19 +1,24 @@
 import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@fe/app/components/ui/table';
 import { useTranslation } from 'react-i18next';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ChevronDownIcon } from '@fe/app/icons';
 import classNames from 'classnames';
 
 interface ItemPickerTableProps {
   item: ItemTreeNodeDto;
   isChild?: boolean;
+  isOpen?: boolean;
 }
 
-export function ItemPickerTable({ item, isChild = false }: ItemPickerTableProps) {
+export function ItemPickerTable({ item, isChild = false, isOpen = false }: ItemPickerTableProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(isOpen);
   const uid = useId();
+
+  useEffect(() => {
+    setOpen(isOpen);
+  }, [isOpen]);
 
   const values = item.values;
 

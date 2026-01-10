@@ -7,22 +7,23 @@ import { FatherAccordion } from '@fe/app/components/tables/ItemsTable/FatherAcco
 
 interface ItemTableProps {
   items: ItemTreeNodeDto[];
+  openTables: boolean;
 }
 
-export default function ItemsTables({ items }: ItemTableProps) {
+export default function ItemsTables({ items, openTables }: ItemTableProps) {
   return items.map((item) => {
     switch (item.type) {
       case 'father':
-        return <FatherAccordion key={item.id} item={item} />;
+        return <FatherAccordion key={item.id} item={item} isOpen={openTables} />;
       case 'list':
-        return <ItemListTable key={item.id} item={item} />;
+        return <ItemListTable key={item.id} item={item} isOpen={openTables} />;
       case 'text':
-        return <ItemTextTable key={item.id} item={item} />;
+        return <ItemTextTable key={item.id} item={item} isOpen={openTables} />;
       case 'picker':
-        return <ItemPickerTable key={item.id} item={item} />;
+        return <ItemPickerTable key={item.id} item={item} isOpen={openTables} />;
       case 'input':
       default:
-        return <ItemInputTable key={item.id} item={item} />;
+        return <ItemInputTable key={item.id} item={item} isOpen={openTables} />;
     }
   });
 }
