@@ -226,7 +226,7 @@ export function ItemListForm() {
           type="submit"
           className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:opacity-50"
         >
-          {t('create')}
+          {t('add')}
         </Button>
       </div>
     </form>

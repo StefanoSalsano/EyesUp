@@ -16,5 +16,6 @@
   "addValue": "Aggiungi valore",
   "label": "Etichetta",
   "type": "Tipo",
-  "select": "Scegli"
+  "select": "Scegli",
+  "add": "Aggiungi"
 }
