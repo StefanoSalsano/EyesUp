@@ -4,6 +4,10 @@
     "list": "Lista degli items",
     "empty": "Nessun item",
     "addCta": "Aggiungi un item",
+    "itemList": {
+      "add": "Aggiungi Item Lista",
+      "new": "Nuovo Item Lista"
+    },
     "filters": {
       "label": "Cerca per etichetta"
     },

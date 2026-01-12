@@ -7,5 +7,14 @@
   "no": "No",
   "loading": "Caricamento...",
   "action": "Azione",
-  "actions": "Azioni"
+  "actions": "Azioni",
+  "values": "Valori",
+  "value": "Valore",
+  "remove": "Rimuovi",
+  "reset": "Reset",
+  "create": "Crea",
+  "addValue": "Aggiungi valore",
+  "label": "Etichetta",
+  "type": "Tipo",
+  "select": "Scegli"
 }

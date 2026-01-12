@@ -58,5 +58,11 @@
       "add": "Aggiungi Nuovo Paziente",
       "edit": "Modifica Paziente"
     }
+  },
+  "items": {
+    "list": {
+      "placeholderItem": "Es. Anamnesi",
+      "placeholderValue": "Es. Fumatore"
+    }
   }
 }
