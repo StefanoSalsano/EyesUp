@@ -26,11 +26,11 @@ export class CreateItemDto {
   @MaxLength(255)
   label: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Type(() => Number)
-  seq: number;
+  seq?: number;
 
   @IsOptional()
   @IsEnum(EyeScope)

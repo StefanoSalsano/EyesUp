@@ -20,18 +20,34 @@ export class ItemsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateItemDto) {
-    if (dto.parentId) {
+    const parentId = dto.parentId ?? null;
+
+    // valida parent (se presente)
+    if (parentId != null) {
       const parent = await this.prisma.prisma.itemDef.findUnique({
-        where: { id: dto.parentId },
+        where: { id: parentId },
         select: { id: true, templateVersionId: true },
       });
-      if (!parent) throw new BadRequestException(`parentId=${dto.parentId} non esiste`);
+
+      if (!parent) throw new BadRequestException(`parentId=${parentId} non esiste`);
       if (parent.templateVersionId !== dto.templateVersionId) {
-        throw new BadRequestException(
-          `parentId=${dto.parentId} non appartiene allo stesso templateVersionId`,
-        );
+        throw new BadRequestException(`parentId=${parentId} non appartiene allo stesso templateVersionId`);
       }
     }
+
+    // calcola seq "in fondo" rispetto al gruppo:
+    // - top-level: parentId = null
+    // - children:  parentId = dto.parentId
+    const last = await this.prisma.prisma.itemDef.findFirst({
+      where: {
+        templateVersionId: dto.templateVersionId,
+        parentId, // null o id padre
+      },
+      orderBy: { seq: 'desc' },
+      select: { seq: true },
+    });
+
+    const seq = (last?.seq ?? -1) + 1;
 
     try {
       return await this.prisma.prisma.itemDef.create({
@@ -39,10 +55,10 @@ export class ItemsService {
           templateVersionId: dto.templateVersionId,
           code: null,
           label: dto.label,
-          seq: dto.seq,
+          seq,
           type: dto.type,
           eyeScope: dto.eyeScope ?? undefined,
-          parentId: dto.parentId ?? null,
+          parentId,
           description: dto.description ?? null,
           status: dto.status ?? undefined, // default DB
         },
@@ -50,7 +66,7 @@ export class ItemsService {
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new BadRequestException(
-          `Item già esistente: templateVersionId=${dto.templateVersionId} label="${dto.label}"`,
+          `Vincolo di unicità violato (templateVersionId=${dto.templateVersionId}).`,
         );
       }
       throw e;
