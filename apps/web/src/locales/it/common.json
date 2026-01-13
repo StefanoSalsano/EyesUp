@@ -17,5 +17,6 @@
   "label": "Etichetta",
   "type": "Tipo",
   "select": "Scegli",
-  "add": "Aggiungi"
+  "add": "Aggiungi",
+  "eyeScope": "Lato di applicazione"
 }

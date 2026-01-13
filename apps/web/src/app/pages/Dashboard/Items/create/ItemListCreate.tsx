@@ -1,4 +1,4 @@
-import { ItemListForm } from '@fe/app/components/items/ItemListForm';
+import { ItemListForm } from '@fe/app/components/form/ItemListForm';
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';

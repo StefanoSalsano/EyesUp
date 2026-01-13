@@ -14,3 +14,8 @@ export async function itemsTreeApi(templateVersionId: number, label?: string): P
   });
   return res.data;
 }
+
+export async function createNewItemApi(item: object): Promise<ItemTreeResponseDto> {
+  const res = await http.post<ItemTreeResponseDto>('/items', item);
+  return res.data;
+}

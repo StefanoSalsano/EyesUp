@@ -62,7 +62,9 @@
   "items": {
     "list": {
       "placeholderItem": "Es. Anamnesi",
-      "placeholderValue": "Es. Fumatore"
+      "placeholderValue": "Es. Fumatore",
+      "bothEyes": "Entrambi gli occhi",
+      "separateEyes": "Occhi separati"
     }
   }
 }

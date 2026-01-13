@@ -4,10 +4,13 @@ import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
+import { createNewItemApi } from '@fe/app/api/items.api';
+import { EyeScope } from '@eyesup/contracts';
 
 export function ItemListForm() {
   const [form, setForm] = useState<ItemListCreateForm>({
     itemLabel: '',
+    eyeScope: EyeScope.double,
     values: [{ label: '', type: 'checkbutton' }],
   });
   const { t } = useTranslation();
@@ -21,6 +24,7 @@ export function ItemListForm() {
 
   const ItemListCreateSchema = z.object({
     itemLabel: z.string().min(1, t('validation:required')),
+    eyeScope: z.string(),
     values: z.array(ValueSchema).min(1, t('validation:addAlmostOneValue')),
   });
 
@@ -37,6 +41,10 @@ export function ItemListForm() {
 
   function setItemLabel(v: string) {
     setForm((p) => ({ ...p, itemLabel: v }));
+  }
+
+  function setEyeScope(v: string) {
+    setForm((p) => ({ ...p, eyeScope: v }));
   }
 
   function addValue() {
@@ -100,15 +108,17 @@ export function ItemListForm() {
     return { ok: false as const };
   }
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     const res = validate(form);
     if (!res.ok) return;
 
     const payload = {
-      type: 'list' as const,
+      templateVersionId: 1,
+      type: 'list',
       label: res.data.itemLabel,
+      eyeScope: res.data.eyeScope,
       values: res.data.values.map((v, seq) => ({
         seq,
         label: v.label,
@@ -117,19 +127,43 @@ export function ItemListForm() {
     };
 
     console.log('PAYLOAD:', payload);
+
+    await createNewItemApi(payload);
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 bg-white">
-      <div className="space-y-1">
-        <Label className="block text-sm font-medium">{t('label')}</Label>
-        <input
-          className="w-full rounded-lg border border-gray-300 px-3 py-2"
-          value={form.itemLabel}
-          onChange={(e) => setItemLabel(e.target.value)}
-          placeholder={t('forms:items.list.placeholderItem')}
-        />
-        {errors.itemLabel && <p className="text-sm text-red-600">{errors.itemLabel}</p>}
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="sm:col-span-2">
+          <Label className="block text-sm font-medium">{t('label')}</Label>
+          <input
+            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            value={form.itemLabel}
+            onChange={(e) => setItemLabel(e.target.value)}
+            placeholder={t('forms:items.list.placeholderItem')}
+          />
+          {errors.itemLabel && <p className="text-sm text-red-600">{errors.itemLabel}</p>}
+        </div>
+
+        <div>
+          <Label className="block text-sm font-medium">{t('eyeScope')}</Label>
+          <Select
+            options={[
+              {
+                value: EyeScope.double,
+                label: t('forms:items.list.separateEyes'),
+              },
+              {
+                value: EyeScope.single,
+                label: t('forms:items.list.bothEyes'),
+              },
+            ]}
+            defaultValue={EyeScope.double}
+            placeholder={t('select')}
+            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            onChange={(e) => setEyeScope(e)}
+          />
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -214,7 +248,7 @@ export function ItemListForm() {
           variant={'outline'}
           type="button"
           onClick={() => {
-            setForm({ itemLabel: '', values: [{ label: '', type: 'checkbutton' }] });
+            setForm({ itemLabel: '', eyeScope: EyeScope.double, values: [{ label: '', type: 'checkbutton' }] });
             setErrors({});
           }}
         >
