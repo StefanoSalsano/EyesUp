@@ -24,11 +24,6 @@ export class CreateItemDto {
   @IsNotEmpty()
   @IsString()
   @MaxLength(255)
-  code: string;
-
-  @IsNotEmpty()
-  @IsString()
-  @MaxLength(255)
   label: string;
 
   @IsNotEmpty()

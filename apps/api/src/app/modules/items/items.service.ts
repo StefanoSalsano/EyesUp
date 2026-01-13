@@ -37,7 +37,7 @@ export class ItemsService {
       return await this.prisma.prisma.itemDef.create({
         data: {
           templateVersionId: dto.templateVersionId,
-          code: dto.code,
+          code: null,
           label: dto.label,
           seq: dto.seq,
           type: dto.type,
@@ -50,7 +50,7 @@ export class ItemsService {
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new BadRequestException(
-          `Item già esistente: templateVersionId=${dto.templateVersionId} code="${dto.code}"`,
+          `Item già esistente: templateVersionId=${dto.templateVersionId} label="${dto.label}"`,
         );
       }
       throw e;
@@ -135,7 +135,6 @@ export class ItemsService {
       return await this.prisma.prisma.itemDef.update({
         where: { id },
         data: {
-          code: dto.code ?? undefined,
           label: dto.label ?? undefined,
           seq: dto.seq ?? undefined,
           type: dto.type ?? undefined,
@@ -148,7 +147,7 @@ export class ItemsService {
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new BadRequestException(
-          `Conflitto unique: code="${dto.code}" già usato su questo templateVersionId`,
+          `Conflitto unique: label="${dto.label}" già usato su questo templateVersionId`,
         );
       }
       throw e;
@@ -173,7 +172,6 @@ export class ItemsService {
         type: true,
         parentId: true,
         eyeScope: true,
-        code: true,
         label: true,
         seq: true,
         description: true,
@@ -192,7 +190,6 @@ export class ItemsService {
         id: true,
         itemDefId: true,
         legacyId: true,
-        code: true,
         label: true,
         seq: true,
         type: true,

@@ -4,17 +4,14 @@ export interface ValueDefDto {
   id: number;
   itemDefId: number;
   legacyId: number;
-  code: string;
   label: string;
   seq: number;
   type: string;
-
   min: number | null;
   max: number | null;
   interval: number | null;
   dataJson: any | null;
   def: string | null;
-
   dictionaryId: number | null;
 }
 
@@ -24,7 +21,6 @@ export type ItemTreeNodeDto = {
   type: string;
   parentId: number | null;
   eyeScope: EyeScope;
-  code: string;
   label: string;
   seq: number;
   description: string | null;
