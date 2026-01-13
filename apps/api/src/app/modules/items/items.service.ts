@@ -22,7 +22,13 @@ export class ItemsService {
   async create(dto: CreateItemDto) {
     const parentId = dto.parentId ?? null;
 
-    // valida parent (se presente)
+    if (dto.type !== 'father' && (!dto.values || dto.values.length === 0)) {
+      throw new BadRequestException('Gli item non-father devono avere almeno un value');
+    }
+    if (dto.type === 'father' && dto.values?.length) {
+      throw new BadRequestException('Gli item father non devono avere values');
+    }
+
     if (parentId != null) {
       const parent = await this.prisma.prisma.itemDef.findUnique({
         where: { id: parentId },
@@ -35,19 +41,27 @@ export class ItemsService {
       }
     }
 
-    // calcola seq "in fondo" rispetto al gruppo:
-    // - top-level: parentId = null
-    // - children:  parentId = dto.parentId
     const last = await this.prisma.prisma.itemDef.findFirst({
-      where: {
-        templateVersionId: dto.templateVersionId,
-        parentId, // null o id padre
-      },
+      where: { templateVersionId: dto.templateVersionId, parentId },
       orderBy: { seq: 'desc' },
       select: { seq: true },
     });
+    const itemSeq = dto.seq ?? (last?.seq ?? -1) + 1;
 
-    const seq = (last?.seq ?? -1) + 1;
+    const valuesCreate =
+      dto.values?.map((v, i) => ({
+        legacyId: null,
+        code: null,
+        label: v.label,
+        seq: v.seq ?? i + 1,
+        type: v.type,
+        min: v.min ?? null,
+        max: v.max ?? null,
+        interval: v.interval ?? null,
+        dataJson: v.dataJson ?? null,
+        def: v.def ?? null,
+        dictionaryId: v.dictionaryId ?? null,
+      })) ?? [];
 
     try {
       return await this.prisma.prisma.itemDef.create({
@@ -55,13 +69,20 @@ export class ItemsService {
           templateVersionId: dto.templateVersionId,
           code: null,
           label: dto.label,
-          seq,
+          seq: itemSeq,
           type: dto.type,
           eyeScope: dto.eyeScope ?? undefined,
           parentId,
           description: dto.description ?? null,
-          status: dto.status ?? undefined, // default DB
+          status: dto.status ?? undefined,
+
+          ...(valuesCreate.length
+            ? {
+                values: { create: valuesCreate },
+              }
+            : {}),
         },
+        include: { values: true },
       });
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {

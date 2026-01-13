@@ -229,19 +229,18 @@ model ValueDef {
   itemDefId Int     @map("item_def_id")
   itemDef   ItemDef @relation(fields: [itemDefId], references: [id], onDelete: Cascade)
 
-  legacyId Int @unique @map("legacy_id")
+  legacyId Int? @unique @map("legacy_id")
 
-  code  String @db.VarChar(255)
-  label String @db.VarChar(255)
+  code  String? @db.VarChar(255) // ✅ diventa nullable
+  label String  @db.VarChar(255)
   seq   Int
-  type  String @db.VarChar(50)
+  type  String  @db.VarChar(50)
 
   min      Float?
   max      Float?
   interval Float?
   dataJson Json?  @map("data_json")
 
-  // NEW
   def String? @db.VarChar(255) @map("def")
 
   dictionaryId Int?        @map("dictionary_id")
@@ -249,7 +248,7 @@ model ValueDef {
 
   clinicalValues ClinicalValue[]
 
-  @@unique([itemDefId, code])
+  @@unique([itemDefId, code]) // ✅ ok anche con code null (Postgres: più NULL ok)
   @@index([itemDefId, seq])
   @@index([type])
   @@index([dictionaryId])

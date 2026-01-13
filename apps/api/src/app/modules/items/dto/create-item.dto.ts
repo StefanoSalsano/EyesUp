@@ -1,6 +1,47 @@
 import { EyeScope, ItemStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+
+export class CreateValueDefDto {
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(255)
+  label: string;
+
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(50)
+  type: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Type(() => Number)
+  seq?: number;
+
+  @IsOptional() @Type(() => Number) min?: number | null;
+  @IsOptional() @Type(() => Number) max?: number | null;
+  @IsOptional() @Type(() => Number) interval?: number | null;
+
+  @IsOptional() dataJson?: object | null;
+  @IsOptional() @IsString() @MaxLength(255) def?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Type(() => Number)
+  dictionaryId?: number | null;
+}
 
 export class CreateItemDto {
   @IsNotEmpty()
@@ -9,7 +50,6 @@ export class CreateItemDto {
   @Type(() => Number)
   templateVersionId: number;
 
-  // legacy: father | list | picker | text | input (nel CSV: type)
   @IsNotEmpty()
   @IsString()
   @MaxLength(50)
@@ -34,7 +74,7 @@ export class CreateItemDto {
 
   @IsOptional()
   @IsEnum(EyeScope)
-  eyeScope?: EyeScope; // default: single
+  eyeScope?: EyeScope;
 
   @IsOptional()
   @IsString()
@@ -42,5 +82,11 @@ export class CreateItemDto {
 
   @IsOptional()
   @IsEnum(ItemStatus)
-  status?: ItemStatus; // default: ACTIVE
+  status?: ItemStatus;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateValueDefDto)
+  values?: CreateValueDefDto[];
 }
