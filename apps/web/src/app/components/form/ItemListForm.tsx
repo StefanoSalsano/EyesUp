@@ -5,15 +5,23 @@ import Button from '@fe/app/components/ui/button/Button';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
 import { createNewItemApi } from '@fe/app/api/items.api';
-import { EyeScope } from '@eyesup/contracts';
+import { EyeScope, FormMode } from '@eyesup/contracts';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { queryClient } from '@fe/app/api/http/queryClient';
+import { useNavigate } from 'react-router-dom';
 
-export function ItemListForm() {
+interface ItemListFormProps {
+  mode: FormMode;
+}
+
+export function ItemListForm( { mode = 'create' }: ItemListFormProps ) {
   const [form, setForm] = useState<ItemListCreateForm>({
     itemLabel: '',
     eyeScope: EyeScope.double,
     values: [{ label: '', type: 'checkbutton' }],
   });
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const ValueTypeEnum = z.enum(['checkbutton', 'checkbutton_year', 'note']);
 
@@ -126,9 +134,28 @@ export function ItemListForm() {
       })),
     };
 
-    console.log('PAYLOAD:', payload);
+    try {
+      if (mode === 'create') {
+        await createNewItemApi(payload);
+        notifyHelper.success(t('items:add.title'), t('items:add.success'));
+      } else if (mode === 'edit') {
+        // TO DO
+        // await updatePatientApi(payload, formKey);
+        // await queryClient.invalidateQueries({ queryKey: ['patient', formKey] });
+        // notifyHelper.success(t('patients:edit.title'), t('patients:edit.success'));
+      }
+      await queryClient.invalidateQueries({
+        queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
+      });
+      navigate('/items');
+    } catch (e: unknown) {
+      console.error(e);
 
-    await createNewItemApi(payload);
+      const message = e instanceof Error ? e.message : 'Errore inatteso';
+
+      notifyHelper.error(t('items:add.title'), message);
+    }
+
   }
 
   return (

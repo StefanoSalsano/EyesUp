@@ -27,5 +27,21 @@
     "picker": "Picker",
     "input": "Input",
     "father": "Padre"
+  },
+  "add": {
+    "title": "Aggiungi nuovo item",
+    "success": "Item aggiunto",
+    "error": "Impossibile aggiungere item"
+  },
+  "edit": {
+    "title": "Modifica item",
+    "success": "Item modificato",
+    "error": "Impossibile modificare item"
+  },
+  "delete": {
+    "title": "Elimina item",
+    "success": "Item eliminato",
+    "error": "Impossibile cancellare item",
+    "areYouSure": "Sei sicuro di voler eliminare l'item <b>{label}</b>"
   }
 }

@@ -17,6 +17,7 @@ import { removeAttributesNullsHelper } from '@fe/app/helpers/obj.helper';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { EnvelopeIcon } from '@fe/app/icons';
+import { FormMode } from '@eyesup/contracts';
 
 const t = i18n.t.bind(i18n);
 
@@ -43,8 +44,6 @@ export const patientSchema = z.object({
 
 export type PatientFormData = z.infer<typeof patientSchema>;
 
-export type PatientFormMode = 'create' | 'edit';
-
 export function mapPatientToForm(data: PatientResponseDto): Partial<PatientFormData> {
   return {
     surname: data.surname,
@@ -62,11 +61,11 @@ export function mapPatientToForm(data: PatientResponseDto): Partial<PatientFormD
   };
 }
 
-export type PatientFormProps = {
-  mode: PatientFormMode;
+interface PatientFormProps {
+  mode: FormMode;
   initialData?: Partial<PatientFormData>;
   formKey?: string;
-};
+}
 
 export function PatientForm(props: PatientFormProps) {
   const { mode, initialData, formKey } = props;
@@ -148,9 +147,10 @@ export function PatientForm(props: PatientFormProps) {
         notifyHelper.success(t('patients:edit.title'), t('patients:edit.success'));
       }
       navigate('/patients');
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      notifyHelper.error(t('patients:add.title'), e.message);
+      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      notifyHelper.error(t('patients:add.title'), message);
     }
   };
 
