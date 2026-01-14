@@ -18,6 +18,7 @@ import {
 } from '../icons';
 import { useSidebar } from "../context/SidebarContext";
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@fe/app/routes/routes';
 // import SidebarWidget from "./SidebarWidget";
 
 
@@ -88,13 +89,13 @@ const AppSidebar: React.FC = () => {
     {
       icon: <UserIcon />,
       name: t('sideBar:patients'),
-      path: '/patients',
+      path: ROUTES.PATIENTS,
     },
     {
       icon: <ListIcon />,
       name: t('sideBar:items'),
-      path: '/items',
-    }
+      path: ROUTES.ITEMS,
+    },
     // {
     //   icon: <GridIcon />,
     //   name: "Dashboard",

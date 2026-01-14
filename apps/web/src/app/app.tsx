@@ -29,8 +29,9 @@ import { PatientsList } from './pages/Dashboard/Patients/PatientsList';
 import { PatientCreate } from './pages/Dashboard/Patients/PatientCreate';
 import { PatientEdit } from './pages/Dashboard/Patients/PatientEdit';
 import { ROUTES } from './routes/routes';
-import { ItemsList } from './pages/Dashboard/Items/ItemsList';
-import { ItemListCreate } from '@fe/app/pages/Dashboard/Items/create/ItemListCreate';
+import { ItemsList } from './pages/Dashboard/Items/list/ItemsList';
+import { ItemListCreate } from '@fe/app/pages/Dashboard/Items/list/ItemListCreate';
+import { ItemListEdit } from '@fe/app/pages/Dashboard/Items/list/ItemListEdit';
 
 export default function App() {
   return (
@@ -49,12 +50,13 @@ export default function App() {
               <Route index path={ROUTES.PATIENTS} element={<PatientsList />} />
               <Route index path={`${ROUTES.PATIENTS}/create`} element={<PatientCreate />} />
               <Route index path={`${ROUTES.PATIENTS}/edit/:id`} element={<PatientEdit />} />
+              <Route path={ROUTES.ITEMS} element={<ItemsList />} />
+              <Route path={`${ROUTES.ITEMS}/create/list`} element={<ItemListCreate />} />
+              <Route path={`${ROUTES.ITEMS}/edit/list/:id`} element={<ItemListEdit />} />
 
               {/* Others Page */}
               <Route path={ROUTES.PROFILE} element={<UserProfiles />} />
               <Route path={ROUTES.CALENDAR} element={<Calendar />} />
-              <Route path={ROUTES.ITEMS} element={<ItemsList />} />
-              <Route path={`${ROUTES.ITEMS}/create/list`} element={<ItemListCreate />} />
 
               <Route path="/blank" element={<Blank />} />
 

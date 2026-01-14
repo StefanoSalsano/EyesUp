@@ -16,7 +16,7 @@ export function ItemListCreate () {
           </h3>
         </div>
         <div className="space-y-6 p-5 lg:p-6">
-          <ItemListForm />
+          <ItemListForm mode={'create'} />
         </div>
       </div>
     </div>

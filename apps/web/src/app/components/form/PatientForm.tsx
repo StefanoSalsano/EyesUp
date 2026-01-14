@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { PatientEthnicity, PatientGender, PatientResponseDto } from '@eyesup/contracts';
-import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '../../api/patients.api';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,6 +17,8 @@ import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { EnvelopeIcon } from '@fe/app/icons';
 import { FormMode } from '@eyesup/contracts';
+import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '@fe/app/api/patients.api';
+import { ROUTES } from '@fe/app/routes/routes';
 
 const t = i18n.t.bind(i18n);
 
@@ -146,7 +147,7 @@ export function PatientForm(props: PatientFormProps) {
         await queryClient.invalidateQueries({ queryKey: ['patient', formKey] });
         notifyHelper.success(t('patients:edit.title'), t('patients:edit.success'));
       }
-      navigate('/patients');
+      navigate(ROUTES.PATIENTS);
     } catch (e: unknown) {
       console.error(e);
       const message = e instanceof Error ? e.message : 'Errore inatteso';

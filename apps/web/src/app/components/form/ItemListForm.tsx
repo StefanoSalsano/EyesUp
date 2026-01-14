@@ -14,7 +14,7 @@ interface ItemListFormProps {
   mode: FormMode;
 }
 
-export function ItemListForm( { mode = 'create' }: ItemListFormProps ) {
+export function ItemListForm( { mode }: ItemListFormProps ) {
   const [form, setForm] = useState<ItemListCreateForm>({
     itemLabel: '',
     eyeScope: EyeScope.double,

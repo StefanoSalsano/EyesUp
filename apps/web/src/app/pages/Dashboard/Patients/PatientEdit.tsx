@@ -5,13 +5,14 @@ import { getPatientByIdApi } from '@fe/app/api/patients.api';
 import { useTranslation } from 'react-i18next';
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
+import { ROUTES } from '@fe/app/routes/routes';
 
 export function PatientEdit() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  if (!id) navigate('/patients');
+  if (!id) navigate(ROUTES.PATIENTS);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['patient', id],

@@ -2,8 +2,10 @@ import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@fe/app/components/ui/table';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useState } from 'react';
-import { ChevronDownIcon } from '@fe/app/icons';
+import { ChevronDownIcon, PencilIcon, TrashBinIcon } from '@fe/app/icons';
 import classNames from 'classnames';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '@fe/app/routes/routes';
 
 interface ItemListTableProps {
   item: ItemTreeNodeDto;
@@ -16,6 +18,7 @@ export function ItemListTable({ item, isChild = false, isOpen = false }: ItemLis
   const { t } = useTranslation();
   const uid = useId();
   const values = item.values;
+  const navigate = useNavigate();
 
   useEffect(() => {
     setOpen(isOpen);
@@ -33,21 +36,37 @@ export function ItemListTable({ item, isChild = false, isOpen = false }: ItemLis
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        className={` flex w-full items-center justify-between px-5 py-3 text-left ${ isChild ? 'bg-amber-200' : 'bg-brand-200'}`}
+        className={`flex w-full items-center justify-between px-5 py-3 text-left ${isChild ? 'bg-amber-200' : 'bg-brand-200'}`}
         onClick={() => setOpen((v) => !v)}
       >
-        <h2 className="font-semibold">
-          {item.label} - <span className="font-medium">{t('items:types.list')}</span>
-        </h2>
+        <div className="flex items-center space-x-3">
+          <ChevronDownIcon
+            className={classNames('transition-transform duration-300 ease-in-out', {
+              'rotate-360': open,
+              'rotate-270': !open,
+            })}
+          />
+          <h2 className="font-semibold">
+            {item.label} - <span className="font-medium">{t('items:types.list')}</span>
+          </h2>
+        </div>
 
-        <ChevronDownIcon
-          className={classNames('ml-4 transition-transform duration-300 ease-in-out', {
-            'rotate-180': open,
-            'rotate-0': !open,
-          })}
-        />
+        <div className="flex items-center space-x-4" onClick={(e) => e.stopPropagation()}>
+          <PencilIcon
+            className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
+            onClick={() => {
+              navigate(`${ROUTES.ITEMS}/edit/list/${item.id}`);
+            }}
+          />
+
+          <TrashBinIcon
+            className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
+            onClick={() => {
+              // delete
+            }}
+          />
+        </div>
       </button>
-
       <div
         id={panelId}
         className={classNames(
