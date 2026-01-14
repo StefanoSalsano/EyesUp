@@ -192,8 +192,8 @@ model ItemDef {
 
   eyeScope EyeScope @default(single)
 
-  code  String @db.VarChar(255)
-  label String @db.VarChar(255)
+  code  String? @db.VarChar(255)
+  label String  @db.VarChar(255)
   seq   Int
 
   // NEW (CRUD-friendly)

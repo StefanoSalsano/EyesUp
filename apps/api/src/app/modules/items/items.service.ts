@@ -81,7 +81,7 @@ export class ItemsService {
                 values: { create: valuesCreate },
               }
             : {}),
-        },
+        } as Prisma.ItemDefUncheckedCreateInput,
         include: { values: true },
       });
     } catch (e) {
