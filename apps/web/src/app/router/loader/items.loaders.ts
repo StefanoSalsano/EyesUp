@@ -7,10 +7,10 @@ export async function itemEditLoader({ params }: { params: { id?: string } }) {
   const id = params.id;
   if (!id) throw redirect(ROUTES.ITEMS);
 
-  const patient = await queryClient.ensureQueryData({
-    queryKey: ['item', id],
+  const item = await queryClient.ensureQueryData({
+    queryKey: ['itemDef', id],
     queryFn: () => getItemByIdApi(id),
   });
 
-  return { id, patient };
+  return { id, item };
 }

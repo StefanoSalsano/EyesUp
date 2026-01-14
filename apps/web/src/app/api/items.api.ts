@@ -24,3 +24,8 @@ export async function getItemByIdApi(id: string): Promise<ItemTreeResponseDto> {
   const res = await http.get<ItemTreeResponseDto>(`/items/${id}`);
   return res.data;
 }
+
+export async function updateItemApi(id: string, item: object): Promise<ItemTreeResponseDto> {
+  const res = await http.patch<ItemTreeResponseDto>(`/items/${id}`, item);
+  return res.data;
+}

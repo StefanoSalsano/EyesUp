@@ -346,7 +346,7 @@ export function PatientForm(props: PatientFormProps) {
           rows={6}
           value={watch('info')}
           onChange={(value) => setValue('info', value)}
-          placeholder={t('forms:patients.note.placeholder')}
+          placeholder={t('forms:patients.notes.placeholder')}
         />
       </div>
       <div className={'text-end'}>

@@ -151,6 +151,7 @@ export class ItemsService {
     });
     if (!existing) throw new NotFoundException(`Item id=${id} non trovato`);
 
+    // parentId checks
     if (dto.parentId !== undefined) {
       if (dto.parentId === id) throw new BadRequestException('parentId non può essere uguale a id');
 
@@ -169,23 +170,51 @@ export class ItemsService {
     }
 
     try {
-      return await this.prisma.prisma.itemDef.update({
-        where: { id },
-        data: {
-          label: dto.label ?? undefined,
-          seq: dto.seq ?? undefined,
-          type: dto.type ?? undefined,
-          eyeScope: dto.eyeScope ?? undefined,
-          parentId: dto.parentId === undefined ? undefined : (dto.parentId ?? null),
-          description: dto.description === undefined ? undefined : (dto.description ?? null),
-          status: dto.status ?? undefined,
-        },
+      return await this.prisma.prisma.$transaction(async (tx) => {
+        // 1) update item (NO templateVersionId / type in update)
+        await tx.itemDef.update({
+          where: { id },
+          data: {
+            label: dto.label ?? undefined,
+            seq: dto.seq ?? undefined,
+            eyeScope: dto.eyeScope ?? undefined,
+            parentId: dto.parentId === undefined ? undefined : (dto.parentId ?? null),
+            description: dto.description === undefined ? undefined : (dto.description ?? null),
+            status: dto.status ?? undefined,
+          },
+        });
+
+        // 2) values (replace completo se presenti)
+        if (dto.values !== undefined) {
+          await tx.valueDef.deleteMany({ where: { itemDefId: id } });
+
+          if (dto.values.length > 0) {
+            await tx.valueDef.createMany({
+              data: dto.values.map((v, idx) => ({
+                itemDefId: id,
+                label: v.label,
+                type: v.type,
+                seq: v.seq ?? idx,
+                min: v.min ?? null,
+                max: v.max ?? null,
+                interval: v.interval ?? null,
+                dataJson: v.dataJson ?? null,
+                def: v.def ?? null,
+                dictionaryId: v.dictionaryId ?? null,
+              })),
+            });
+          }
+        }
+
+        // 3) return item + values aggiornati
+        return tx.itemDef.findUnique({
+          where: { id },
+          include: { values: { orderBy: { seq: 'asc' } } },
+        });
       });
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
-        throw new BadRequestException(
-          `Conflitto unique: label="${dto.label}" già usato su questo templateVersionId`,
-        );
+        throw new BadRequestException('Conflitto unique durante update item/values');
       }
       throw e;
     }

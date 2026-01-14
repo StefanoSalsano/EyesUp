@@ -2,21 +2,24 @@ import { ItemListForm } from '@fe/app/components/form/ItemListForm';
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
+import { useLoaderData } from 'react-router-dom';
+import { ItemTreeNodeDto } from '@eyesup/contracts';
 
 export function ItemListEdit() {
+  const { id, item } = useLoaderData() as { id: string; item: ItemTreeNodeDto };
   const { t } = useTranslation();
   return (
     <div>
-      <PageMeta title="EyesUP" description={t('items:page.itemList.add')} />
-      <PageBreadcrumb pageTitle={t('items:page.itemList.add')} />
+      <PageMeta title="EyesUP" description={t('items:page.edit.itemList')} />
+      <PageBreadcrumb pageTitle={t('items:page.edit.itemList')} />
       <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div className="border-b p-5 lg:p-6">
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            {t('items:page.itemList.new')}
+            {t('items:page.itemData')}
           </h3>
         </div>
         <div className="space-y-6 p-5 lg:p-6">
-          <ItemListForm mode={'create'} />
+          <ItemListForm mode={'edit'} itemId={id} initialData={item} />
         </div>
       </div>
     </div>

@@ -65,6 +65,10 @@
       "placeholderValue": "Es. Fumatore",
       "bothEyes": "Entrambi gli occhi",
       "separateEyes": "Occhi separati"
+    },
+    "buttons": {
+      "add": "Aggiungi Nuovo Item",
+      "edit": "Modifica Item"
     }
   }
 }

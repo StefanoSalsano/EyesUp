@@ -1,57 +1,106 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
-import { createNewItemApi } from '@fe/app/api/items.api';
-import { EyeScope, FormMode } from '@eyesup/contracts';
+import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
+import { EyeScope, FormMode, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 
+type ValueType = 'checkbutton' | 'checkbutton_year' | 'note';
+
+type ItemListFormState = {
+  itemLabel: string;
+  eyeScope: EyeScope;
+  values: { label: string; type: ValueType }[];
+};
+
 interface ItemListFormProps {
   mode: FormMode;
+  itemId?: string;
+  initialData?: ItemTreeNodeDto;
 }
 
-export function ItemListForm( { mode }: ItemListFormProps ) {
-  const [form, setForm] = useState<ItemListCreateForm>({
-    itemLabel: '',
-    eyeScope: EyeScope.double,
-    values: [{ label: '', type: 'checkbutton' }],
-  });
+export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const ValueTypeEnum = z.enum(['checkbutton', 'checkbutton_year', 'note']);
+  const ValueTypeEnum = useMemo(() => z.enum(['checkbutton', 'checkbutton_year', 'note']), []);
 
-  const ValueSchema = z.object({
-    label: z.string().min(1, t('validation:required')),
-    type: ValueTypeEnum,
-  });
+  const ValueSchema = useMemo(
+    () =>
+      z.object({
+        label: z.string().min(1, t('validation:required')),
+        type: ValueTypeEnum,
+      }),
+    [t, ValueTypeEnum],
+  );
 
-  const ItemListCreateSchema = z.object({
-    itemLabel: z.string().min(1, t('validation:required')),
-    eyeScope: z.string(),
-    values: z.array(ValueSchema).min(1, t('validation:addAlmostOneValue')),
-  });
+  const ItemListSchema = useMemo(
+    () =>
+      z.object({
+        itemLabel: z.string().min(1, t('validation:required')),
+        eyeScope: z.enum(EyeScope),
+        values: z.array(ValueSchema).min(1, t('validation:addAlmostOneValue')),
+      }),
+    [t, ValueSchema],
+  );
 
-  type ItemListCreateForm = z.infer<typeof ItemListCreateSchema>;
   type ValueFieldErrors = Partial<Record<'label' | 'type', string>>;
-
   type FieldErrors = {
     itemLabel?: string;
     valuesRoot?: string;
     values?: ValueFieldErrors[];
   };
 
+  const emptyState: ItemListFormState = {
+    itemLabel: '',
+    eyeScope: EyeScope.double,
+    values: [{ label: '', type: 'checkbutton' }],
+  };
+
+  // ✅ mappa initialData -> form state (edit)
+  function mapItemToState(item: ItemTreeNodeDto): ItemListFormState {
+    return {
+      itemLabel: item?.label ?? '',
+      eyeScope: (item?.eyeScope as EyeScope) ?? EyeScope.double,
+      values:
+        Array.isArray(item?.values) && item.values.length
+          ? item.values
+              .slice()
+              .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+              .map((v: ValueDefDto) => ({
+                label: v.label ?? '',
+                type: (v.type as ValueType) ?? 'checkbutton',
+              }))
+          : [{ label: '', type: 'checkbutton' }],
+    };
+  }
+
+  const [form, setForm] = useState<ItemListFormState>(() => {
+    if (mode === 'edit' && initialData) return mapItemToState(initialData);
+    return emptyState;
+  });
+
   const [errors, setErrors] = useState<FieldErrors>({});
+
+  // ✅ se initialData arriva dopo (o cambia), aggiorna
+  useEffect(() => {
+    if (mode === 'edit' && initialData) {
+      setForm(mapItemToState(initialData));
+      setErrors({});
+    }
+
+  }, [mode, initialData]);
 
   function setItemLabel(v: string) {
     setForm((p) => ({ ...p, itemLabel: v }));
   }
 
-  function setEyeScope(v: string) {
+  function setEyeScope(v: EyeScope) {
     setForm((p) => ({ ...p, eyeScope: v }));
   }
 
@@ -69,15 +118,15 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
     }));
   }
 
-  function updateValue(index: number, patch: Partial<ItemListCreateForm['values'][number]>) {
+  function updateValue(index: number, patch: Partial<ItemListFormState['values'][number]>) {
     setForm((p) => ({
       ...p,
       values: p.values.map((v, i) => (i === index ? { ...v, ...patch } : v)),
     }));
   }
 
-  function validate(current: ItemListCreateForm) {
-    const res = ItemListCreateSchema.safeParse(current);
+  function validate(current: ItemListFormState) {
+    const res = ItemListSchema.safeParse(current);
     if (res.success) {
       setErrors({});
       return { ok: true as const, data: res.data };
@@ -87,13 +136,11 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
     const perValue: ValueFieldErrors[] = [];
 
     for (const issue of res.error.issues) {
-      // itemLabel
       if (issue.path[0] === 'itemLabel') {
         nextErrors.itemLabel = issue.message;
         continue;
       }
 
-      // values errors
       if (issue.path[0] === 'values') {
         if (issue.path.length === 1) {
           nextErrors.valuesRoot = issue.message;
@@ -111,7 +158,6 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
     }
 
     if (perValue.length > 0) nextErrors.values = perValue;
-
     setErrors(nextErrors);
     return { ok: false as const };
   }
@@ -138,24 +184,26 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
       if (mode === 'create') {
         await createNewItemApi(payload);
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
-      } else if (mode === 'edit') {
-        // TO DO
-        // await updatePatientApi(payload, formKey);
-        // await queryClient.invalidateQueries({ queryKey: ['patient', formKey] });
-        // notifyHelper.success(t('patients:edit.title'), t('patients:edit.success'));
+      } else {
+        if (!itemId) throw new Error('Missing itemId for edit');
+        await updateItemApi(itemId, payload);
+        notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
       }
+
       await queryClient.invalidateQueries({
         queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
       });
+
+      if (mode === 'edit' && itemId) {
+        await queryClient.invalidateQueries({ queryKey: ['itemDef', itemId] });
+      }
+
       navigate('/items');
     } catch (e: unknown) {
       console.error(e);
-
       const message = e instanceof Error ? e.message : 'Errore inatteso';
-
-      notifyHelper.error(t('items:add.title'), message);
+      notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
-
   }
 
   return (
@@ -176,19 +224,14 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
           <Label className="block text-sm font-medium">{t('eyeScope')}</Label>
           <Select
             options={[
-              {
-                value: EyeScope.double,
-                label: t('forms:items.list.separateEyes'),
-              },
-              {
-                value: EyeScope.single,
-                label: t('forms:items.list.bothEyes'),
-              },
+              { value: EyeScope.double, label: t('forms:items.list.separateEyes') },
+              { value: EyeScope.single, label: t('forms:items.list.bothEyes') },
             ]}
-            defaultValue={EyeScope.double}
+            // ✅ controllato dallo state
+            defaultValue={form.eyeScope}
             placeholder={t('select')}
             className="w-full rounded-lg border border-gray-300 px-3 py-2"
-            onChange={(e) => setEyeScope(e)}
+            onChange={(e) => setEyeScope(e as EyeScope)}
           />
         </div>
       </div>
@@ -228,27 +271,15 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
                     <Label className="block text-sm font-medium">{t('type')}</Label>
                     <Select
                       options={[
-                        {
-                          value: 'checkbutton',
-                          label: 'checkbutton',
-                        },
-                        {
-                          value: 'checkbutton_year',
-                          label: 'checkbutton_year',
-                        },
-                        {
-                          value: 'note',
-                          label: 'note',
-                        },
+                        { value: 'checkbutton', label: 'checkbutton' },
+                        { value: 'checkbutton_year', label: 'checkbutton_year' },
+                        { value: 'note', label: 'note' },
                       ]}
-                      defaultValue={'checkbutton'}
+                      // ✅ controllato dallo state
+                      defaultValue={v.type}
                       placeholder={t('select')}
                       className="w-full rounded-lg border border-gray-300 px-3 py-2"
-                      onChange={(e) =>
-                        updateValue(index, {
-                          type: e as ItemListCreateForm['values'][number]['type'],
-                        })
-                      }
+                      onChange={(e) => updateValue(index, { type: e as ValueType })}
                     />
                     {ve?.type && <p className="text-sm text-red-600">{ve.type}</p>}
                   </div>
@@ -272,10 +303,10 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
 
       <div className="flex justify-end gap-2">
         <Button
-          variant={'outline'}
+          variant="outline"
           type="button"
           onClick={() => {
-            setForm({ itemLabel: '', eyeScope: EyeScope.double, values: [{ label: '', type: 'checkbutton' }] });
+            setForm(mode === 'edit' && initialData ? mapItemToState(initialData) : emptyState);
             setErrors({});
           }}
         >
@@ -283,11 +314,11 @@ export function ItemListForm( { mode }: ItemListFormProps ) {
         </Button>
 
         <Button
-          variant={'primary'}
+          variant="primary"
           type="submit"
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:opacity-50"
+          className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
         >
-          {t('add')}
+          {mode === 'create' ? t('forms:items.buttons.add') : t('forms:items.buttons.edit')}
         </Button>
       </div>
     </form>
