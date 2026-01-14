@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from 'react';
 import { ChevronDownIcon, PencilIcon, TrashBinIcon } from '@fe/app/icons';
 import classNames from 'classnames';
 import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '@fe/app/routes/routes';
+import { ROUTES } from '@fe/app/router/routes';
 
 interface ItemListTableProps {
   item: ItemTreeNodeDto;

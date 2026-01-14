@@ -18,7 +18,7 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { EnvelopeIcon } from '@fe/app/icons';
 import { FormMode } from '@eyesup/contracts';
 import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '@fe/app/api/patients.api';
-import { ROUTES } from '@fe/app/routes/routes';
+import { ROUTES } from '@fe/app/router/routes';
 
 const t = i18n.t.bind(i18n);
 

@@ -14,7 +14,7 @@ import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import Button from '@fe/app/components/ui/button/Button';
-import { ROUTES } from '@fe/app/routes/routes';
+import { ROUTES } from '@fe/app/router/routes';
 
 export function PatientsList() {
   const { data, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = usePatients();

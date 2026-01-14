@@ -19,3 +19,8 @@ export async function createNewItemApi(item: object): Promise<ItemTreeResponseDt
   const res = await http.post<ItemTreeResponseDto>('/items', item);
   return res.data;
 }
+
+export async function getItemByIdApi(id: string): Promise<ItemTreeResponseDto> {
+  const res = await http.get<ItemTreeResponseDto>(`/items/${id}`);
+  return res.data;
+}

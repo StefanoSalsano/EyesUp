@@ -18,7 +18,7 @@ import {
 } from '../icons';
 import { useSidebar } from "../context/SidebarContext";
 import { useTranslation } from 'react-i18next';
-import { ROUTES } from '@fe/app/routes/routes';
+import { ROUTES } from '@fe/app/router/routes';
 // import SidebarWidget from "./SidebarWidget";
 
 

@@ -9,7 +9,7 @@ import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ListIcon } from '@fe/app/icons';
-import { ROUTES } from '@fe/app/routes/routes';
+import { ROUTES } from '@fe/app/router/routes';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 
 export function ItemsList() {
