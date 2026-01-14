@@ -71,9 +71,6 @@ export function PatientsList() {
 
       // 1) invalida cache → nuova chiamata al BE e lista aggiornata
       await queryClient.invalidateQueries({ queryKey: ['patients', 20] });
-
-      // in alternativa (se la tua usePatients usa chiave diversa):
-      // await queryClient.invalidateQueries({ queryKey: ['patients', 'list'] });
     } catch (e) {
       console.error(e);
       notifyHelper.error(t('error'), t('patients:delete.error'));

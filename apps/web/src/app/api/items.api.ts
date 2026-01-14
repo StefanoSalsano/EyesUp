@@ -29,3 +29,8 @@ export async function updateItemApi(id: string, item: object): Promise<ItemTreeR
   const res = await http.patch<ItemTreeResponseDto>(`/items/${id}`, item);
   return res.data;
 }
+
+export async function deleteItemApi(id: string): Promise<ItemTreeResponseDto> {
+  const res = await http.delete<ItemTreeResponseDto>(`/items/${id}`);
+  return res.data;
+}
