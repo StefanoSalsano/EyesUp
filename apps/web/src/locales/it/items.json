@@ -7,11 +7,13 @@
     "itemData": "Dati Item",
     "add": {
       "list": "Aggiungi Item Lista",
-      "text": "Aggiungi Item Text"
+      "text": "Aggiungi Item Text",
+      "input": "Aggiungi Item Input"
     },
     "edit": {
       "list": "Modifica Item Lista",
-      "text": "Modifica Item Text"
+      "text": "Modifica Item Text",
+      "input": "Modifica Item Input"
     },
     "filters": {
       "label": "Cerca per etichetta"

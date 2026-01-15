@@ -224,8 +224,8 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
           <Label className="block text-sm font-medium">{t('eyeScope')}</Label>
           <Select
             options={[
-              { value: EyeScope.double, label: t('forms:separateEyes') },
-              { value: EyeScope.single, label: t('forms:bothEyes') },
+              { value: EyeScope.double, label: t('forms:items.common.separateEyes') },
+              { value: EyeScope.single, label: t('forms:items.common.bothEyes') },
             ]}
             // ✅ controllato dallo state
             defaultValue={form.eyeScope}
