@@ -203,11 +203,11 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 bg-white">
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-8 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Label className="block text-sm font-medium">{t('label')}</Label>
           <input
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 h-11"
             value={form.itemLabel}
             onChange={(e) => setItemLabel(e.target.value)}
             placeholder={t('forms:items.text.placeholderItem')}
@@ -253,7 +253,7 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
                   <div className="sm:col-span-3">
                     <Label className="block text-sm font-medium">{t('label')}</Label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 h-11"
                       value={v.label}
                       onChange={(e) => updateValue(index, { label: e.target.value })}
                       placeholder={t('forms:items.text.placeholderValue')}
