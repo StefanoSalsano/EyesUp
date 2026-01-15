@@ -6,10 +6,12 @@
     "addCta": "Aggiungi un item",
     "itemData": "Dati Item",
     "add": {
-      "itemList": "Aggiungi Item Lista"
+      "itemList": "Aggiungi Item Lista",
+      "text": "Aggiungi Item Text"
     },
     "edit": {
-      "itemList": "Modifica Item Lista"
+      "itemList": "Modifica Item Lista",
+      "text": "Modifica Item Text"
     },
     "filters": {
       "label": "Cerca per etichetta"

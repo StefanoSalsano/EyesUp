@@ -42,8 +42,8 @@ export function ItemsList() {
     setIsOpen(false);
   }
 
-  const onListClick = () => {
-    navigate(`${ROUTES.ITEMS}/create/list`);
+  const onItemClick = (type: string) => {
+    navigate(`${ROUTES.ITEMS}/create/${type}`);
   };
 
   // ✅ openTables cambia solo quando arrivano i NUOVI dati (no toggle sui placeholder)
@@ -133,10 +133,17 @@ export function ItemsList() {
             >
               <div
                 className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                onClick={onListClick}
+                onClick={() => onItemClick('list')}
               >
                 <ListIcon className={'text-2xl'} />
                 {t('items:types.list')}
+              </div>
+              <div
+                className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                onClick={() => onItemClick('text')}
+              >
+                <ListIcon className={'text-2xl'} />
+                {t('items:types.text')}
               </div>
             </Dropdown>
           </div>

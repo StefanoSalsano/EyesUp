@@ -62,7 +62,7 @@ export default function DatePicker({
           placeholder={placeholder}
           className={`shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/20 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${
             error
-              ? '!border-error-500 !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800'
+              ? 'border-error-500! !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800'
               : ''
           } `}
         />

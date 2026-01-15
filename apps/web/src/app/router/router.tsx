@@ -6,7 +6,7 @@ import { PatientsList } from '@fe/app/pages/Dashboard/Patients/PatientsList';
 import { PatientCreate } from '@fe/app/pages/Dashboard/Patients/PatientCreate';
 import { patientEditLoader } from '@fe/app/router/loader/patients.loaders';
 import { PatientEdit } from '@fe/app/pages/Dashboard/Patients/PatientEdit';
-import { ItemsList } from '@fe/app/pages/Dashboard/Items/list/ItemsList';
+import { ItemsList } from '@fe/app/pages/Dashboard/Items/ItemsList';
 import { ItemListCreate } from '@fe/app/pages/Dashboard/Items/list/ItemListCreate';
 import { ItemListEdit } from '@fe/app/pages/Dashboard/Items/list/ItemListEdit';
 import SignIn from '@fe/app/pages/AuthPages/SignIn';
@@ -15,6 +15,7 @@ import RequestResetPassword from '@fe/app/pages/AuthPages/RequestResetPassword';
 import ResetPassword from '@fe/app/pages/AuthPages/ResetPassword';
 import NotFound from '@fe/app/pages/OtherPage/NotFound';
 import { itemEditLoader } from '@fe/app/router/loader/items.loaders';
+import { ItemTextCreate } from '@fe/app/pages/Dashboard/Items/text/ItemTextCreate';
 
 export const router = createBrowserRouter([
   {
@@ -34,13 +35,15 @@ export const router = createBrowserRouter([
       },
 
       { path: ROUTES.ITEMS, element: <ItemsList /> },
-      { path: `${ROUTES.ITEMS}/create/list`, element: <ItemListCreate /> },
 
+      { path: `${ROUTES.ITEMS}/create/list`, element: <ItemListCreate /> },
       {
         path: `${ROUTES.ITEMS}/edit/list/:id`,
         loader: itemEditLoader,
         element: <ItemListEdit />,
       },
+
+      { path: `${ROUTES.ITEMS}/create/text`, element: <ItemTextCreate /> },
     ],
   },
 

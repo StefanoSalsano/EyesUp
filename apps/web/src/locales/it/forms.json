@@ -1,4 +1,6 @@
 {
+  "bothEyes": "Entrambi gli occhi",
+  "separateEyes": "Occhi separati",
   "patients": {
     "surname": {
       "label": "Cognome",
@@ -62,9 +64,11 @@
   "items": {
     "list": {
       "placeholderItem": "Es. Anamnesi",
-      "placeholderValue": "Es. Fumatore",
-      "bothEyes": "Entrambi gli occhi",
-      "separateEyes": "Occhi separati"
+      "placeholderValue": "Es. Fumatore"
+    },
+    "text": {
+      "placeholderItem": "Es. Anamnesi prossima",
+      "placeholderValue": "Es. Motivo della visita"
     },
     "buttons": {
       "add": "Aggiungi Nuovo Item",

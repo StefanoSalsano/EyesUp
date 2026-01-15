@@ -7,12 +7,12 @@ export function ItemListCreate () {
   const { t } = useTranslation();
   return (
     <div>
-      <PageMeta title="EyesUP" description={t('items:page.itemList.add')} />
-      <PageBreadcrumb pageTitle={t('items:page.itemList.add')} />
+      <PageMeta title="EyesUP" description={t('items:page.add.itemList')} />
+      <PageBreadcrumb pageTitle={t('items:page.add.itemList')} />
       <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div className="border-b p-5 lg:p-6">
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            {t('items:page.itemList.new')}
+            {t('items:page.itemData')}
           </h3>
         </div>
         <div className="space-y-6 p-5 lg:p-6">
