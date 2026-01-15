@@ -50,7 +50,7 @@ export function ItemListTable({ item, isChild = false, isOpen = false }: ItemLis
       navigate(ROUTES.ITEMS);
     } catch (e) {
       console.error(e);
-      notifyHelper.error(t('error'), t('patients:delete.error'));
+      notifyHelper.error(t('error'), t('items:delete.error'));
     }
   };
 

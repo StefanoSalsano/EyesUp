@@ -8,7 +8,7 @@ import Button from '@fe/app/components/ui/button/Button';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ListIcon } from '@fe/app/icons';
+import { DocsIcon, ListIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/router/routes';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 
@@ -142,7 +142,7 @@ export function ItemsList() {
                 className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
                 onClick={() => onItemClick('text')}
               >
-                <ListIcon className={'text-2xl'} />
+                <DocsIcon className={'text-2xl'} />
                 {t('items:types.text')}
               </div>
             </Dropdown>

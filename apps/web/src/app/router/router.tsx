@@ -16,6 +16,7 @@ import ResetPassword from '@fe/app/pages/AuthPages/ResetPassword';
 import NotFound from '@fe/app/pages/OtherPage/NotFound';
 import { itemEditLoader } from '@fe/app/router/loader/items.loaders';
 import { ItemTextCreate } from '@fe/app/pages/Dashboard/Items/text/ItemTextCreate';
+import { ItemTextEdit } from '@fe/app/pages/Dashboard/Items/text/ItemTextEdit';
 
 export const router = createBrowserRouter([
   {
@@ -44,6 +45,11 @@ export const router = createBrowserRouter([
       },
 
       { path: `${ROUTES.ITEMS}/create/text`, element: <ItemTextCreate /> },
+      {
+        path: `${ROUTES.ITEMS}/edit/text/:id`,
+        loader: itemEditLoader,
+        element: <ItemTextEdit />,
+      },
     ],
   },
 
