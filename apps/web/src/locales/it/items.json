@@ -8,12 +8,14 @@
     "add": {
       "list": "Aggiungi Item Lista",
       "text": "Aggiungi Item Text",
-      "input": "Aggiungi Item Input"
+      "input": "Aggiungi Item Input",
+      "picker": "Aggiungi Item Picker"
     },
     "edit": {
       "list": "Modifica Item Lista",
       "text": "Modifica Item Text",
-      "input": "Modifica Item Input"
+      "input": "Modifica Item Input",
+      "picker": "Modifica Item Picker"
     },
     "filters": {
       "label": "Cerca per etichetta"

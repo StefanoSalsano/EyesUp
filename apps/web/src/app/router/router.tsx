@@ -19,6 +19,7 @@ import { ItemTextCreate } from '@fe/app/pages/Dashboard/Items/text/ItemTextCreat
 import { ItemTextEdit } from '@fe/app/pages/Dashboard/Items/text/ItemTextEdit';
 import { ItemInputCreate } from '@fe/app/pages/Dashboard/Items/input/ItemInputCreate';
 import { ItemInputEdit } from '@fe/app/pages/Dashboard/Items/input/ItemInputEdit';
+import { ItemPickerCreate } from '@fe/app/pages/Dashboard/Items/picker/ItemPickerCreate';
 
 export const router = createBrowserRouter([
   {
@@ -59,6 +60,8 @@ export const router = createBrowserRouter([
         loader: itemEditLoader,
         element: <ItemInputEdit />,
       },
+
+      { path: `${ROUTES.ITEMS}/create/picker`, element: <ItemPickerCreate /> },
     ],
   },
 

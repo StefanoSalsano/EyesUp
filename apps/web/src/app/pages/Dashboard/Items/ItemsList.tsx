@@ -8,7 +8,7 @@ import Button from '@fe/app/components/ui/button/Button';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DocsIcon, ListIcon, PaperPlaneIcon } from '@fe/app/icons';
+import { DocsIcon, ListIcon, PaperPlaneIcon, TableIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/router/routes';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 
@@ -131,27 +131,36 @@ export function ItemsList() {
               onClose={closeDropdown}
               className="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
             >
-              <div
-                className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                onClick={() => onItemClick('list')}
-              >
-                <ListIcon className={'text-2xl'} />
-                {t('items:types.list')}
-              </div>
-              <div
-                className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                onClick={() => onItemClick('text')}
-              >
-                <DocsIcon className={'text-2xl'} />
-                {t('items:types.text')}
-              </div>
-              <div
-                className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                onClick={() => onItemClick('input')}
-              >
-                <PaperPlaneIcon className={'text-2xl'} />
-                {t('items:types.input')}
-              </div>
+              <ul>
+                <li
+                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  onClick={() => onItemClick('list')}
+                >
+                  <ListIcon className={'text-2xl'} />
+                  {t('items:types.list')}
+                </li>
+                <li
+                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  onClick={() => onItemClick('text')}
+                >
+                  <DocsIcon className={'text-2xl'} />
+                  {t('items:types.text')}
+                </li>
+                <li
+                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  onClick={() => onItemClick('input')}
+                >
+                  <PaperPlaneIcon className={'text-2xl'} />
+                  {t('items:types.input')}
+                </li>
+                <li
+                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  onClick={() => onItemClick('picker')}
+                >
+                  <TableIcon className={'text-2xl'} />
+                  {t('items:types.picker')}
+                </li>
+              </ul>
             </Dropdown>
           </div>
         </div>
