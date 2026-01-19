@@ -76,6 +76,10 @@
       "placeholderItem": "Es. Lunghezza assiale",
       "placeholderValue": "Es. Lunghezza"
     },
+    "picker": {
+      "placeholderItem": "Es. BCVA per lontano",
+      "placeholderValue": "Es. Logmar"
+    },
     "buttons": {
       "add": "Aggiungi Nuovo Item",
       "edit": "Modifica Item"

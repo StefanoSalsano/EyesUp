@@ -18,7 +18,10 @@ type PickerExtra = { key: 'extra1' | 'extra2'; label: string; type: ExtraType };
 type PickerRow = {
   key: string; // es "0.0"
   cols: string[]; // max 4
-  extras: Partial<Record<'extra1' | 'extra2', string | number>>;
+  extras?: {
+    extra1?: string | number;
+    extra2?: string | number;
+  };
 };
 
 type PickerConfig = {
@@ -47,16 +50,13 @@ type ItemPickerFormState = {
   values: Array<PickerValueState | NoteValueState>;
 };
 
-type ConfigErrorKey = 'min' | 'max' | 'interval' | 'columns' | 'extras';
-const CONFIG_KEYS: ConfigErrorKey[] = ['min', 'max', 'interval', 'columns', 'extras'];
-
-
 interface ItemPickerFormProps {
   mode: FormMode;
   itemId?: string;
   initialData?: ItemTreeNodeDto;
 }
 
+/** ---- helpers ---- */
 function decimalPlaces(n: number) {
   const s = String(n);
   const i = s.indexOf('.');
@@ -98,10 +98,34 @@ function emptyPickerConfig(): PickerConfig {
   };
 }
 
+/** draft per input numerici (per modificare liberamente) */
+type PickerNumberDraft = { min: string; max: string; interval: string };
+function getDraft(
+  index: number,
+  cfg: { min: number; max: number; interval: number },
+  drafts: Record<number, PickerNumberDraft>,
+) {
+  return (
+    drafts[index] ?? {
+      min: String(cfg.min),
+      max: String(cfg.max),
+      interval: String(cfg.interval),
+    }
+  );
+}
+
+/** error keys */
+type ConfigErrorKey = 'min' | 'max' | 'interval' | 'columns' | 'extras';
+const CONFIG_KEYS: ConfigErrorKey[] = ['min', 'max', 'interval', 'columns', 'extras'];
+function isConfigErrorKey(x: unknown): x is ConfigErrorKey {
+  return typeof x === 'string' && CONFIG_KEYS.includes(x as ConfigErrorKey);
+}
+
 export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
+  /** ---- ZOD ---- */
   const ValueTypeEnum = useMemo(() => z.enum(['picker', 'note']), []);
   const ExtraTypeEnum = useMemo(() => z.enum(['string', 'number']), []);
 
@@ -130,7 +154,12 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           z.object({
             key: z.string().min(1),
             cols: z.array(z.string()).max(4),
-            extras: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+            extras: z
+              .object({
+                extra1: z.union([z.string(), z.number()]).optional(),
+                extra2: z.union([z.string(), z.number()]).optional(),
+              })
+              .optional(),
           }),
         ),
       }),
@@ -163,8 +192,9 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     [t, ValueSchema],
   );
 
+  /** ---- errors ---- */
   type ValueFieldErrors = Partial<Record<'label' | 'type', string>> & {
-    config?: Partial<Record<'min' | 'max' | 'interval' | 'columns' | 'extras', string>>;
+    config?: Partial<Record<ConfigErrorKey, string>>;
   };
   type FieldErrors = {
     itemLabel?: string;
@@ -172,6 +202,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     values?: ValueFieldErrors[];
   };
 
+  /** ---- initial ---- */
   const emptyState: ItemPickerFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
@@ -194,17 +225,14 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
               .slice()
               .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
               .map((v: ValueDefDto) => {
-                const vt = (v.type as ValueType) ?? 'picker';
+                const vt = ((v.type as ValueType) ?? 'picker') as ValueType;
                 if (vt === 'note') return { label: v.label ?? '', type: 'note' as const };
 
                 const min = normalizeNumber(v.min);
                 const max = normalizeNumber(v.max);
                 const interval = normalizeNumber(v.interval) || 1;
 
-                // dataJson: Record<string, string> (pipe separated)
                 const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
-
-                // metaJson: { columns, extras, rows } (se lo hai già lato BE)
                 const metaJson = (v as any).metaJson as
                   | {
                       columns?: string[];
@@ -213,9 +241,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                     }
                   | undefined;
 
-                const columns = (
-                  metaJson?.columns?.length ? metaJson.columns : (v.label ?? '').split('|')
-                ).filter(Boolean);
+                const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
+                const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
+                  Boolean,
+                );
                 const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
 
                 const extras = (metaJson?.extras ?? []).slice(0, 2);
@@ -223,6 +252,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                 const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
 
                 const rows: PickerRow[] = keys
+                  .slice()
                   .sort((a, b) => Number(a) - Number(b))
                   .map((k) => {
                     const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
@@ -231,9 +261,13 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                     return {
                       key: k,
                       cols,
-                      extras: {
-                        ...(typeof exRow === 'object' && exRow ? exRow : {}),
-                      },
+                      extras:
+                        typeof exRow === 'object' && exRow
+                          ? {
+                              extra1: exRow.extra1,
+                              extra2: exRow.extra2,
+                            }
+                          : {},
                     };
                   });
 
@@ -247,20 +281,24 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     };
   }
 
+  /** ---- state ---- */
   const [form, setForm] = useState<ItemPickerFormState>(() => {
     if (mode === 'edit' && initialData) return mapItemToState(initialData);
     return emptyState;
   });
 
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [drafts, setDrafts] = useState<Record<number, PickerNumberDraft>>({});
 
   useEffect(() => {
     if (mode === 'edit' && initialData) {
       setForm(mapItemToState(initialData));
       setErrors({});
+      setDrafts({});
     }
   }, [mode, initialData]);
 
+  /** ---- setters ---- */
   function setItemLabel(v: string) {
     setForm((p) => ({ ...p, itemLabel: v }));
   }
@@ -286,6 +324,11 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       ...p,
       values: p.values.filter((_, i) => i !== index),
     }));
+    setDrafts((p) => {
+      const next = { ...p };
+      delete next[index];
+      return next;
+    });
   }
 
   function updateValue(index: number, patch: Partial<ItemPickerFormState['values'][number]>) {
@@ -319,18 +362,16 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           const old = oldByKey.get(k);
           const cols = old?.cols ? [...old.cols] : [];
           while (cols.length < columns.length) cols.push('');
-          const nextExtras: PickerRow['extras'] = {};
+
+          const nextExtras: PickerRow['extras'] = old?.extras ? { ...old.extras } : {};
+
+          // normalizza extras secondo type
           for (const ex of extras) {
-            const val = old?.extras?.[ex.key];
-            nextExtras[ex.key] =
-              ex.type === 'number'
-                ? typeof val === 'number'
-                  ? val
-                  : normalizeNumber(val)
-                : typeof val === 'string'
-                  ? val
-                  : '';
+            const raw = (nextExtras as any)?.[ex.key];
+            (nextExtras as any)[ex.key] =
+              ex.type === 'number' ? normalizeNumber(raw) : typeof raw === 'string' ? raw : '';
           }
+
           return { key: k, cols: cols.slice(0, 4), extras: nextExtras };
         });
 
@@ -360,6 +401,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           nextErrors.valuesRoot = issue.message;
           continue;
         }
+
         const idx = issue.path[1];
         const key = issue.path[2];
 
@@ -374,7 +416,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
             perValue[idx].config = perValue[idx].config ?? {};
             const ck = issue.path[3];
             if (isConfigErrorKey(ck)) {
-              perValue[idx].config[ck] = issue.message;
+              perValue[idx].config![ck] = issue.message;
             }
           }
         }
@@ -408,13 +450,22 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         for (const r of v.config.rows) {
           dataJson[r.key] = (r.cols ?? []).slice(0, v.config.columns.length).join('|');
 
-          const extrasObj: Record<string, any> = {};
-          for (const ex of v.config.extras) {
-            const raw = r.extras?.[ex.key];
-            extrasObj[ex.key] =
-              ex.type === 'number' ? normalizeNumber(raw) : typeof raw === 'string' ? raw : '';
+          if (v.config.extras.length) {
+            metaRows[r.key] = {
+              extra1:
+                v.config.extras.find((x) => x.key === 'extra1')?.type === 'number'
+                  ? normalizeNumber(r.extras?.extra1)
+                  : typeof r.extras?.extra1 === 'string'
+                    ? r.extras.extra1
+                    : '',
+              extra2:
+                v.config.extras.find((x) => x.key === 'extra2')?.type === 'number'
+                  ? normalizeNumber(r.extras?.extra2)
+                  : typeof r.extras?.extra2 === 'string'
+                    ? r.extras.extra2
+                    : '',
+            };
           }
-          if (v.config.extras.length) metaRows[r.key] = extrasObj;
         }
 
         const metaJson =
@@ -439,34 +490,32 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       }),
     };
 
-    try {
-      if (mode === 'create') {
-        await createNewItemApi(payload as any);
-        notifyHelper.success(t('items:add.title'), t('items:add.success'));
-      } else {
-        if (!itemId) throw new Error('Missing itemId for edit');
-        await updateItemApi(itemId, payload as any);
-        notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
-      }
+    console.log('Sono il picker', payload);
 
-      await queryClient.invalidateQueries({
-        queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
-      });
-
-      if (mode === 'edit' && itemId) {
-        await queryClient.invalidateQueries({ queryKey: ['itemDef', itemId] });
-      }
-
-      navigate('/items');
-    } catch (e: unknown) {
-      console.error(e);
-      const message = e instanceof Error ? e.message : 'Errore inatteso';
-      notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
-    }
-  }
-
-  function isConfigErrorKey(x: unknown): x is ConfigErrorKey {
-    return typeof x === 'string' && CONFIG_KEYS.includes(x as ConfigErrorKey);
+    // try {
+    //   if (mode === 'create') {
+    //     await createNewItemApi(payload as any);
+    //     notifyHelper.success(t('items:add.title'), t('items:add.success'));
+    //   } else {
+    //     if (!itemId) throw new Error('Missing itemId for edit');
+    //     await updateItemApi(itemId, payload as any);
+    //     notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
+    //   }
+    //
+    //   await queryClient.invalidateQueries({
+    //     queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
+    //   });
+    //
+    //   if (mode === 'edit' && itemId) {
+    //     await queryClient.invalidateQueries({ queryKey: ['itemDef', itemId] });
+    //   }
+    //
+    //   navigate('/items');
+    // } catch (e: unknown) {
+    //   console.error(e);
+    //   const message = e instanceof Error ? e.message : 'Errore inatteso';
+    //   notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
+    // }
   }
 
   return (
@@ -552,12 +601,19 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                       onChange={(e) => {
                         const next = e as ValueType;
                         if (next === v.type) return;
+
                         updateValue(
                           index,
                           next === 'note'
                             ? ({ type: 'note' } as any)
                             : ({ type: 'picker', config: emptyPickerConfig() } as any),
                         );
+
+                        setDrafts((p) => {
+                          const nextDrafts = { ...p };
+                          delete nextDrafts[index];
+                          return nextDrafts;
+                        });
                       }}
                     />
                     {ve?.type && <p className="text-sm text-red-600">{ve.type}</p>}
@@ -566,43 +622,83 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
                 {v.type === 'picker' && (
                   <div className="mt-4 space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <div>
-                        <Label className="block text-sm font-medium">min</Label>
-                        <input
-                          className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
-                          value={v.config.min}
-                          onChange={(e) =>
-                            updatePickerConfig(index, { min: normalizeNumber(e.target.value) })
-                          }
-                          onBlur={() => regenPickerRows(index)}
-                        />
-                      </div>
-                      <div>
-                        <Label className="block text-sm font-medium">max</Label>
-                        <input
-                          className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
-                          value={v.config.max}
-                          onChange={(e) =>
-                            updatePickerConfig(index, { max: normalizeNumber(e.target.value) })
-                          }
-                          onBlur={() => regenPickerRows(index)}
-                        />
-                      </div>
-                      <div>
-                        <Label className="block text-sm font-medium">interval</Label>
-                        <input
-                          className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
-                          value={v.config.interval}
-                          onChange={(e) =>
-                            updatePickerConfig(index, {
-                              interval: Math.max(0.0001, normalizeNumber(e.target.value)),
-                            })
-                          }
-                          onBlur={() => regenPickerRows(index)}
-                        />
-                      </div>
-                    </div>
+                    {(() => {
+                      const draft = getDraft(index, v.config, drafts);
+
+                      return (
+                        <div className="grid gap-4 sm:grid-cols-3">
+                          <div>
+                            <Label className="block text-sm font-medium">min</Label>
+                            <input
+                              className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
+                              value={draft.min}
+                              onChange={(e) =>
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [index]: { ...draft, min: e.target.value },
+                                }))
+                              }
+                              onBlur={() => {
+                                const min = normalizeNumber(draft.min);
+                                updatePickerConfig(index, { min });
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [index]: { ...draft, min: String(min) },
+                                }));
+                                regenPickerRows(index);
+                              }}
+                            />
+                          </div>
+
+                          <div>
+                            <Label className="block text-sm font-medium">max</Label>
+                            <input
+                              className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
+                              value={draft.max}
+                              onChange={(e) =>
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [index]: { ...draft, max: e.target.value },
+                                }))
+                              }
+                              onBlur={() => {
+                                const max = normalizeNumber(draft.max);
+                                updatePickerConfig(index, { max });
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [index]: { ...draft, max: String(max) },
+                                }));
+                                regenPickerRows(index);
+                              }}
+                            />
+                          </div>
+
+                          <div>
+                            <Label className="block text-sm font-medium">{t('interval')}</Label>
+                            <input
+                              className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
+                              value={draft.interval}
+                              onChange={(e) =>
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [index]: { ...draft, interval: e.target.value },
+                                }))
+                              }
+                              onBlur={() => {
+                                const parsed = normalizeNumber(draft.interval);
+                                const interval = Math.max(0.0001, parsed || v.config.interval || 0.1);
+                                updatePickerConfig(index, { interval });
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [index]: { ...draft, interval: String(interval) },
+                                }));
+                                regenPickerRows(index);
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <div className="rounded-lg border border-gray-100 p-3">
                       <div className="mb-2 flex items-center justify-between">
@@ -616,7 +712,6 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               updatePickerConfig(index, {
                                 columns: [...v.config.columns, `COL ${v.config.columns.length + 1}`],
                               });
-                              // allinea righe
                               setForm((p) => ({
                                 ...p,
                                 values: p.values.map((vv, ii) => {
@@ -667,6 +762,20 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                 const next = v.config.columns.slice();
                                 next[ci] = e.target.value;
                                 updatePickerConfig(index, { columns: next });
+
+                                // allinea cols righe alla nuova lunghezza
+                                setForm((p) => ({
+                                  ...p,
+                                  values: p.values.map((vv, ii) => {
+                                    if (ii !== index || vv.type !== 'picker') return vv;
+                                    const nextRows = vv.config.rows.map((r) => {
+                                      const cols = (r.cols ?? []).slice(0, 4);
+                                      while (cols.length < next.length) cols.push('');
+                                      return { ...r, cols: cols.slice(0, 4) };
+                                    });
+                                    return { ...vv, config: { ...vv.config, rows: nextRows } };
+                                  }),
+                                }));
                               }}
                             />
                           </div>
@@ -700,10 +809,23 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                   },
                                 ],
                               });
+                              // inizializza extras su righe
+                              setForm((p) => ({
+                                ...p,
+                                values: p.values.map((vv, ii) => {
+                                  if (ii !== index || vv.type !== 'picker') return vv;
+                                  const nextRows = vv.config.rows.map((r) => ({
+                                    ...r,
+                                    extras: { ...(r.extras ?? {}), [nextKey]: '' },
+                                  }));
+                                  return { ...vv, config: { ...vv.config, rows: nextRows } };
+                                }),
+                              }));
                             }}
                           >
                             + extra
                           </button>
+
                           <button
                             type="button"
                             className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50"
@@ -759,17 +881,18 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                   className="w-full rounded-lg border border-gray-300 px-3 py-2"
                                   onChange={(e) => {
                                     const nextType = e as ExtraType;
+
                                     const next = v.config.extras.slice();
                                     next[ei] = { ...next[ei], type: nextType };
                                     updatePickerConfig(index, { extras: next });
 
-                                    // normalizza valori già inseriti
+                                    // normalizza righe
                                     setForm((p) => ({
                                       ...p,
                                       values: p.values.map((vv, ii) => {
                                         if (ii !== index || vv.type !== 'picker') return vv;
                                         const nextRows = vv.config.rows.map((r) => {
-                                          const raw = r.extras?.[ex.key];
+                                          const raw = (r.extras as any)?.[ex.key];
                                           const val =
                                             nextType === 'number'
                                               ? normalizeNumber(raw)
@@ -854,8 +977,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                       className="h-10 w-full rounded-lg border border-gray-300 px-3 py-2"
                                       value={
                                         ex.type === 'number'
-                                          ? String(r.extras?.[ex.key] ?? 0)
-                                          : String(r.extras?.[ex.key] ?? '')
+                                          ? String((r.extras as any)?.[ex.key] ?? 0)
+                                          : String((r.extras as any)?.[ex.key] ?? '')
                                       }
                                       onChange={(e) => {
                                         const val =
@@ -912,6 +1035,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           onClick={() => {
             setForm(mode === 'edit' && initialData ? mapItemToState(initialData) : emptyState);
             setErrors({});
+            setDrafts({});
           }}
         >
           {t('reset')}

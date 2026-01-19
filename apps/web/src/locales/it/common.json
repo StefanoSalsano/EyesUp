@@ -18,5 +18,9 @@
   "type": "Tipo",
   "select": "Scegli",
   "add": "Aggiungi",
-  "eyeScope": "Lato di applicazione"
+  "eyeScope": "Lato di applicazione",
+  "min": "Minimo",
+  "max": "Massimo",
+  "interval": "Intervallo",
+  "columns": "Colonne"
 }
