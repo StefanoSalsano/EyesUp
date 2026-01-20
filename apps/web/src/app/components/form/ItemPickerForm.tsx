@@ -89,7 +89,7 @@ function emptyPickerConfig(): PickerConfig {
     min: 0,
     max: 1,
     interval: 0.1,
-    columns: ['LOGMAR'],
+    columns: ['Label colonna 1'],
     extras: [],
     rows: buildKeys(0, 1, 0.1).map((k) => ({
       key: k,
@@ -713,7 +713,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                     <div className="rounded-lg border border-gray-100 p-3">
                       <div className="mb-2 flex items-center justify-between">
                         <div className="text-sm font-semibold">
-                          {t('columns')} <span className={'lowercase font-light'}>({t('max')} 4)</span>
+                          {t('columns')} <span className={'font-light lowercase'}>({t('max')} 4)</span>
                         </div>
                         <div className="flex gap-2">
                           <button
@@ -722,7 +722,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                             disabled={v.config.columns.length >= 4}
                             onClick={() => {
                               updatePickerConfig(index, {
-                                columns: [...v.config.columns, `LABEL ${v.config.columns.length + 1}`],
+                                columns: [...v.config.columns, `Label colonna ${v.config.columns.length + 1}`],
                               });
                               setForm((p) => ({
                                 ...p,
@@ -803,7 +803,13 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
                     <div className="rounded-lg border border-gray-100 p-3">
                       <div className="mb-2 flex items-center justify-between">
-                        <div className="text-sm font-semibold">Extra fields (optional, max 2)</div>
+                        <div className="text-sm font-semibold">
+                          {t('forms:items.picker.extraFields')}
+                          <span className={'font-light lowercase'}>
+                            {' '}
+                            ({t('optional')}, {t('max')} 2)
+                          </span>
+                        </div>
                         <div className="flex gap-2">
                           <button
                             type="button"
@@ -818,7 +824,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                   ...v.config.extras,
                                   {
                                     key: nextKey,
-                                    label: nextKey === 'extra1' ? 'Extra 1' : 'Extra 2',
+                                    label: nextKey === 'extra1' ? 'Label extra 1' : 'Label extra 2',
                                     type: 'string',
                                   },
                                 ],
@@ -837,7 +843,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               }));
                             }}
                           >
-                            + extra
+                            {t('forms:items.picker.addExtraFields')}
                           </button>
 
                           <button
@@ -861,7 +867,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               }));
                             }}
                           >
-                            - extra
+                            {t('forms:items.picker.removeExtraFields')}
                           </button>
                         </div>
                       </div>
@@ -869,13 +875,14 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                       <div className="grid gap-3 sm:grid-cols-2">
                         {v.config.extras.map((ex, ei) => (
                           <div key={ex.key} className="rounded-lg border border-gray-200 p-3">
-                            <div className="mb-2 text-xs text-gray-500">{ex.key}</div>
+                            <div className="mb-2 text-xs text-gray-500">{`${t('extra')} ${ei + 1}`}</div>
                             <div className="grid gap-3 sm:grid-cols-2">
                               <div>
-                                <Label className="block text-xs font-medium">label</Label>
+                                <Label className="block text-xs font-medium">{t('label')}</Label>
                                 <input
                                   className="h-10 w-full rounded-lg border border-gray-300 px-3 py-2"
                                   value={ex.label}
+                                  placeholder={t('forms:items.picker.placeholderExtra')}
                                   onChange={(e) => {
                                     const next = v.config.extras.slice();
                                     next[ei] = { ...next[ei], label: e.target.value };
@@ -884,7 +891,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                 />
                               </div>
                               <div>
-                                <Label className="block text-xs font-medium">type</Label>
+                                <Label className="block text-xs font-medium">{t('type')}</Label>
                                 <Select
                                   options={[
                                     { value: 'string', label: 'string' },
@@ -929,21 +936,21 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
                     <div className="rounded-lg border border-gray-100 p-3">
                       <div className="mb-2 flex items-center justify-between">
-                        <div className="text-sm font-semibold">Rows</div>
-                        <button
-                          type="button"
-                          className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
-                          onClick={() => regenPickerRows(index)}
-                        >
-                          Rigenera
-                        </button>
+                        <div className="text-sm font-semibold">{t('rows')}</div>
+                        {/*<button*/}
+                        {/*  type="button"*/}
+                        {/*  className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"*/}
+                        {/*  onClick={() => regenPickerRows(index)}*/}
+                        {/*>*/}
+                        {/*  {t('regenerates')}*/}
+                        {/*</button>*/}
                       </div>
 
                       <div className="overflow-auto rounded-lg border border-gray-200">
                         <table className="min-w-full text-sm">
                           <thead className="bg-gray-50">
                             <tr>
-                              <th className="px-3 py-2 text-left font-semibold">key</th>
+                              <th className="px-3 py-2 text-left font-semibold">Key</th>
                               {v.config.columns.map((c, ci) => (
                                 <th key={ci} className="px-3 py-2 text-left font-semibold">
                                   {c}

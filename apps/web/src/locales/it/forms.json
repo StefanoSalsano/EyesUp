@@ -79,10 +79,14 @@
     "picker": {
       "placeholderItem": "Es. BCVA per lontano",
       "placeholderValue": "Es. Logmar",
+      "placeholderExtra": "Es. Score",
       "addPicker": "Aggiungi picker",
       "addNote": "Aggiungi nota",
       "addCol": "Aggiungi colonna",
-      "removeCol": "Rimuovi colonna"
+      "removeCol": "Rimuovi colonna",
+      "extraFields": "Campi extra",
+      "addExtraFields": "Aggiungi campo extra",
+      "removeExtraFields": "Rimuovi campo extra"
     },
     "buttons": {
       "add": "Aggiungi Nuovo Item",

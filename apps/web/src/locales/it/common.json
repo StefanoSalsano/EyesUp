@@ -23,5 +23,9 @@
   "max": "Massimo",
   "interval": "Intervallo",
   "columns": "Colonne",
-  "column": "Colonna"
+  "column": "Colonna",
+  "optional": "Opzionale",
+  "extra": "Extra",
+  "rows": "Righe",
+  "regenerates": "Rigenera"
 }
