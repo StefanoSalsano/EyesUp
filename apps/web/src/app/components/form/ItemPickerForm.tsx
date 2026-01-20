@@ -9,6 +9,7 @@ import { EyeScope, FormMode, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contra
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
+import Form from '@fe/app/components/form/Form';
 
 type ValueType = 'picker' | 'note';
 type ExtraType = 'string' | 'number';
@@ -96,6 +97,14 @@ function emptyPickerConfig(): PickerConfig {
       extras: {},
     })),
   };
+}
+
+function createPickerLabel( s: string[] ): string {
+  let label = ''
+  for (let i = 0; i < s.length; i++) {
+    label += s[i] + (i !== (s.length - 1) ? '|' : '');
+  }
+  return label;
 }
 
 /** draft per input numerici (per modificare liberamente) */
@@ -208,7 +217,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     eyeScope: EyeScope.double,
     values: [
       {
-        label: 'LOGMAR|LETTERE|DECIMALE|SNELLEN',
+        label: '',
         type: 'picker',
         config: emptyPickerConfig(),
       },
@@ -519,7 +528,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 bg-white">
+    <Form onSubmit={onSubmit} className="space-y-4 bg-white">
       <div className="grid gap-8 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Label className="block text-sm font-medium">{t('label')}</Label>
@@ -556,14 +565,14 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
               onClick={() => addValue('picker')}
               className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
             >
-              + picker
+              {t('forms:items.picker.addPicker')}
             </button>
             <button
               type="button"
               onClick={() => addValue('note')}
               className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
             >
-              + note
+              {t('forms:items.picker.addNote')}
             </button>
           </div>
         </div>
@@ -580,8 +589,9 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                   <div className="sm:col-span-2">
                     <Label className="block text-sm font-medium">{t('label')}</Label>
                     <input
-                      className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
-                      value={v.label}
+                      className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
+                      value={ v.type === 'note' ? v.label : createPickerLabel(v.config.columns)}
+                      disabled={v.type === 'picker'}
                       onChange={(e) => updateValue(index, { label: e.target.value } as any)}
                       placeholder={t('forms:items.picker.placeholderValue')}
                     />
@@ -605,8 +615,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         updateValue(
                           index,
                           next === 'note'
-                            ? ({ type: 'note' } as any)
-                            : ({ type: 'picker', config: emptyPickerConfig() } as any),
+                            ? ({ type: 'note' } as object)
+                            : ({ type: 'picker', config: emptyPickerConfig() } as object),
                         );
 
                         setDrafts((p) => {
@@ -628,7 +638,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                       return (
                         <div className="grid gap-4 sm:grid-cols-3">
                           <div>
-                            <Label className="block text-sm font-medium">min</Label>
+                            <Label className="block text-sm font-medium">{t('min')}</Label>
                             <input
                               className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
                               value={draft.min}
@@ -651,7 +661,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                           </div>
 
                           <div>
-                            <Label className="block text-sm font-medium">max</Label>
+                            <Label className="block text-sm font-medium">{t('max')}</Label>
                             <input
                               className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
                               value={draft.max}
@@ -1049,6 +1059,6 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           {mode === 'create' ? t('forms:items.buttons.add') : t('forms:items.buttons.edit')}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

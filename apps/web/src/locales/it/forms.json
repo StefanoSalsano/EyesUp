@@ -78,7 +78,9 @@
     },
     "picker": {
       "placeholderItem": "Es. BCVA per lontano",
-      "placeholderValue": "Es. Logmar"
+      "placeholderValue": "Es. Logmar",
+      "addPicker": "Aggiungi picker",
+      "addNote": "Aggiungi nota"
     },
     "buttons": {
       "add": "Aggiungi Nuovo Item",
