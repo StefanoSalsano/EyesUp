@@ -80,7 +80,9 @@
       "placeholderItem": "Es. BCVA per lontano",
       "placeholderValue": "Es. Logmar",
       "addPicker": "Aggiungi picker",
-      "addNote": "Aggiungi nota"
+      "addNote": "Aggiungi nota",
+      "addCol": "Aggiungi colonna",
+      "removeCol": "Rimuovi colonna"
     },
     "buttons": {
       "add": "Aggiungi Nuovo Item",

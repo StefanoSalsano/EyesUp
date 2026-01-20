@@ -590,7 +590,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                     <Label className="block text-sm font-medium">{t('label')}</Label>
                     <input
                       className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
-                      value={ v.type === 'note' ? v.label : createPickerLabel(v.config.columns)}
+                      value={v.type === 'note' ? v.label : createPickerLabel(v.config.columns)}
                       disabled={v.type === 'picker'}
                       onChange={(e) => updateValue(index, { label: e.target.value } as any)}
                       placeholder={t('forms:items.picker.placeholderValue')}
@@ -712,7 +712,9 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
                     <div className="rounded-lg border border-gray-100 p-3">
                       <div className="mb-2 flex items-center justify-between">
-                        <div className="text-sm font-semibold">Columns (max 4)</div>
+                        <div className="text-sm font-semibold">
+                          {t('columns')} <span className={'lowercase font-light'}>({t('max')} 4)</span>
+                        </div>
                         <div className="flex gap-2">
                           <button
                             type="button"
@@ -720,7 +722,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                             disabled={v.config.columns.length >= 4}
                             onClick={() => {
                               updatePickerConfig(index, {
-                                columns: [...v.config.columns, `COL ${v.config.columns.length + 1}`],
+                                columns: [...v.config.columns, `LABEL ${v.config.columns.length + 1}`],
                               });
                               setForm((p) => ({
                                 ...p,
@@ -735,7 +737,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               }));
                             }}
                           >
-                            + col
+                            {t('forms:items.picker.addCol')}
                           </button>
                           <button
                             type="button"
@@ -756,7 +758,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               }));
                             }}
                           >
-                            - col
+                            {t('forms:items.picker.removeCol')}
                           </button>
                         </div>
                       </div>
@@ -764,7 +766,9 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                       <div className="grid gap-3 sm:grid-cols-4">
                         {v.config.columns.map((c, ci) => (
                           <div key={ci}>
-                            <Label className="block text-xs font-medium">col {ci + 1}</Label>
+                            <Label className="block text-xs font-medium">
+                              {t('column')} {ci + 1}
+                            </Label>
                             <input
                               className="h-10 w-full rounded-lg border border-gray-300 px-3 py-2"
                               value={c}

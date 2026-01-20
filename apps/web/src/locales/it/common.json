@@ -22,5 +22,6 @@
   "min": "Minimo",
   "max": "Massimo",
   "interval": "Intervallo",
-  "columns": "Colonne"
+  "columns": "Colonne",
+  "column": "Colonna"
 }
