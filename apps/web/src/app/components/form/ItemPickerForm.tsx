@@ -93,7 +93,7 @@ function emptyPickerConfig(): PickerConfig {
     extras: [],
     rows: buildKeys(0, 1, 0.1).map((k) => ({
       key: k,
-      cols: [''],
+      cols: [k],
       extras: {},
     })),
   };
