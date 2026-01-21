@@ -440,7 +440,14 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    const res = validate(form);
+    const normalized: ItemPickerFormState = {
+      ...form,
+      values: form.values.map((v) =>
+        v.type === 'picker' ? { ...v, label: createPickerLabel(v.config.columns) } : v,
+      ),
+    };
+
+    const res = validate(normalized);
     if (!res.ok) return;
 
     const payload = {
