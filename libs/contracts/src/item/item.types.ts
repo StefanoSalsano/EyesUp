@@ -11,6 +11,7 @@ export interface ValueDefDto {
   max: number | null;
   interval: number | null;
   dataJson: any | null;
+  metaJson: any | null;
   def: string | null;
   dictionaryId: number | null;
 }

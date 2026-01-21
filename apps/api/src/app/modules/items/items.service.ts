@@ -263,6 +263,7 @@ export class ItemsService {
         max: true,
         interval: true,
         dataJson: true,
+        metaJson: true,
         def: true,
         dictionaryId: true,
       },
