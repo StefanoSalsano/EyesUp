@@ -51,6 +51,6 @@
     "title": "Elimina item",
     "success": "Item eliminato",
     "error": "Impossibile cancellare item",
-    "areYouSure": "Sei sicuro di voler eliminare l'item <b>{{label}}</b>"
+    "areYouSure": "Sei sicuro di voler eliminare l'item <b>{{label}}</b>?"
   }
 }
