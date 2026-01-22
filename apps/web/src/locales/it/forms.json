@@ -81,6 +81,8 @@
       "placeholderValue": "Es. Logmar",
       "placeholderExtra": "Es. Score",
       "addPicker": "Aggiungi picker",
+      "addPickerSimple": "Aggiungi picker semplice",
+      "addPickerAdvanced": "Aggiungi picker avanzato",
       "addNote": "Aggiungi nota",
       "addCol": "Aggiungi colonna",
       "removeCol": "Rimuovi colonna",
