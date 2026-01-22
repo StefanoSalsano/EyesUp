@@ -1,28 +1,3 @@
-// try {
-//   if (mode === 'create') {
-//     await createNewItemApi(payload as any);
-//     notifyHelper.success(t('items:add.title'), t('items:add.success'));
-//   } else {
-//     if (!itemId) throw new Error('Missing itemId for edit');
-//     await updateItemApi(itemId, payload as any);
-//     notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
-//   }
-//
-//   await queryClient.invalidateQueries({
-//     queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
-//   });
-//
-//   if (mode === 'edit' && itemId) {
-//     await queryClient.invalidateQueries({ queryKey: ['itemDef', itemId] });
-//   }
-//
-//   navigate('/items');
-// } catch (e: unknown) {
-//   console.error(e);
-//   const message = e instanceof Error ? e.message : 'Errore inatteso';
-//   notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
-// }
-
 import React, { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +12,10 @@ import { ValueCard } from '@fe/app/components/form/items/picker/components/Value
 import { RowsTable } from '@fe/app/components/form/items/picker/components/RowsTable';
 import { ColumnsEditor } from '@fe/app/components/form/items/picker/components/ColumnsEditor';
 import { ExtrasEditor } from '@fe/app/components/form/items/picker/components/ExtrasEditor';
+import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { queryClient } from '@fe/app/api/http/queryClient';
+import { useNavigate } from 'react-router-dom';
 
 type ValueType = 'picker_simple' | 'picker_advanced' | 'note';
 type ExtraType = 'string' | 'number';
@@ -208,6 +187,7 @@ function isConfigErrorKey(x: unknown): x is ConfigErrorKey {
 
 export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   /** ---- ZOD ---- */
   const ExtraTypeEnum = useMemo(() => z.enum(['string', 'number']), []);
@@ -702,6 +682,31 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     };
 
     console.log('Sono il picker', payload);
+
+    try {
+      if (mode === 'create') {
+        await createNewItemApi(payload as object);
+        notifyHelper.success(t('items:add.title'), t('items:add.success'));
+      } else {
+        if (!itemId) throw new Error('Missing itemId for edit');
+        await updateItemApi(itemId, payload as object);
+        notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
+      }
+
+      await queryClient.invalidateQueries({
+        queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
+      });
+
+      if (mode === 'edit' && itemId) {
+        await queryClient.invalidateQueries({ queryKey: ['itemDef', itemId] });
+      }
+
+      navigate('/items');
+    } catch (e: unknown) {
+      console.error(e);
+      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
+    }
   }
 
   const bcva = isBcvaItemLabel(form.itemLabel);

@@ -34,6 +34,7 @@ export class CreateValueDefDto {
   @IsOptional() @Type(() => Number) interval?: number | null;
 
   @IsOptional() dataJson?: object | null;
+  @IsOptional() metaJson?: object | null;
   @IsOptional() @IsString() @MaxLength(255) def?: string | null;
 
   @IsOptional()
