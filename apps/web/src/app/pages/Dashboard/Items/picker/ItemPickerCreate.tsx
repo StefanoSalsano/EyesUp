@@ -1,7 +1,7 @@
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
-import { ItemPickerForm } from '@fe/app/components/form/ItemPickerForm';
+import { ItemPickerForm } from '@fe/app/components/form/items/picker/ItemPickerForm';
 
 export function ItemPickerCreate() {
   const { t } = useTranslation();

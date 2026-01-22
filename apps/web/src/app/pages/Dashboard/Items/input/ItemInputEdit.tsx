@@ -3,7 +3,7 @@ import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
 import { useLoaderData } from 'react-router-dom';
 import { ItemTreeNodeDto } from '@eyesup/contracts';
-import { ItemInputForm } from '@fe/app/components/form/ItemInputForm';
+import { ItemInputForm } from '@fe/app/components/form/items/ItemInputForm';
 
 export function ItemInputEdit() {
   const { id, item } = useLoaderData() as { id: string; item: ItemTreeNodeDto };

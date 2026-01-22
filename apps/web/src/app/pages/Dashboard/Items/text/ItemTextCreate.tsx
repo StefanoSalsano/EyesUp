@@ -1,7 +1,7 @@
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
-import { ItemTextForm } from '@fe/app/components/form/ItemTextForm';
+import { ItemTextForm } from '@fe/app/components/form/items/ItemTextForm';
 
 export function ItemTextCreate() {
   const { t } = useTranslation();
