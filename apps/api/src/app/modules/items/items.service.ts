@@ -59,6 +59,7 @@ export class ItemsService {
         max: v.max ?? null,
         interval: v.interval ?? null,
         dataJson: v.dataJson ?? null,
+        metaJson: v.metaJson ?? null,
         def: v.def ?? null,
         dictionaryId: v.dictionaryId ?? null,
       })) ?? [];
