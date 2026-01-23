@@ -5,7 +5,7 @@ import Button from '@fe/app/components/ui/button/Button';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
-import { EyeScope, FormMode, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
+import { EyeScope, FormMode, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
@@ -186,7 +186,9 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
       } else {
         if (!itemId) throw new Error('Missing itemId for edit');
-        await updateItemApi(itemId, payload);
+        const updated: ItemTreeResponseDto = await updateItemApi(itemId, payload);
+        //aggiorno la cache
+        queryClient.setQueryData(['itemDef', itemId], updated);
         notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
       }
 

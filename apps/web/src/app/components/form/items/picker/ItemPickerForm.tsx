@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
-import { EyeScope, FormMode, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
+import { EyeScope, FormMode, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@eyesup/contracts';
 import Form from '@fe/app/components/form/Form';
 
 import { PickerSimpleSection } from '@fe/app/components/form/items/picker/components/PickerSimpleSection';
@@ -680,26 +680,21 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         };
       }),
     };
-
-    console.log('Sono il picker', payload);
-
     try {
       if (mode === 'create') {
         await createNewItemApi(payload as object);
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
       } else {
         if (!itemId) throw new Error('Missing itemId for edit');
-        await updateItemApi(itemId, payload as object);
+        const updated: ItemTreeResponseDto = await updateItemApi(itemId, payload as object);
+        //aggiorno la cache
+        queryClient.setQueryData(['itemDef', itemId], updated);
         notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
       }
 
       await queryClient.invalidateQueries({
         queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
       });
-
-      if (mode === 'edit' && itemId) {
-        await queryClient.invalidateQueries({ queryKey: ['itemDef', itemId] });
-      }
 
       navigate('/items');
     } catch (e: unknown) {
