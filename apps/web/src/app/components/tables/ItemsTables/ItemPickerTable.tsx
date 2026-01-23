@@ -80,7 +80,7 @@ export function ItemPickerTable({ item, isChild = false, isOpen = false }: ItemP
             <PencilIcon
               className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
               onClick={() => {
-                navigate(`${ROUTES.ITEMS}/edit/input/${item.id}`);
+                navigate(`${ROUTES.ITEMS}/edit/picker/${item.id}`);
               }}
             />
 
