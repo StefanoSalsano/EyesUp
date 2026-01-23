@@ -1,7 +1,7 @@
 import React from 'react';
 import { ItemTreeNodeDto } from '@eyesup/contracts';
-import { TableRowChild } from '@fe/app/components/tables/ItemsTable/TableRowChild';
-import { FatherAccordion } from '@fe/app/components/tables/ItemsTable/FatherAccordion';
+import { FatherAccordion } from '@fe/app/components/tables/ItemsTables/FatherAccordion';
+import { TableRowChild } from '@fe/app/components/tables/ItemsTables/TableRowChild';
 
 type Props = {
   item: ItemTreeNodeDto;

@@ -3,7 +3,7 @@ import { ItemTreeNodeDto } from '@eyesup/contracts';
 import { ChevronDownIcon } from '@fe/app/icons';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { ItemRowRecursive } from '@fe/app/components/tables/ItemsTable/ItemRowRecursive';
+import { ItemRowRecursive } from '@fe/app/components/tables/ItemsTables/ItemRowRecursive';
 
 type Props = {
   item: ItemTreeNodeDto;

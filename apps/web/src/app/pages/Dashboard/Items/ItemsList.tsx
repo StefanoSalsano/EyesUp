@@ -1,7 +1,6 @@
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
-import ItemsTables from '@fe/app/components/tables/ItemsTable/ItemsTables';
 import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
 import Button from '@fe/app/components/ui/button/Button';
@@ -11,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { DocsIcon, ListIcon, PaperPlaneIcon, TableIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/router/routes';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
+import ItemsTables from '@fe/app/components/tables/ItemsTables/ItemsTables';
 
 export function ItemsList() {
   const [isOpen, setIsOpen] = useState(false);

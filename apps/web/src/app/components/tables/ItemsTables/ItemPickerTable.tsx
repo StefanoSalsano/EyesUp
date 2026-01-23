@@ -77,12 +77,12 @@ export function ItemPickerTable({ item, isChild = false, isOpen = false }: ItemP
             </span>
           </div>
           <div className="flex items-center space-x-4" onClick={(e) => e.stopPropagation()}>
-            {/*<PencilIcon*/}
-            {/*  className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"*/}
-            {/*  onClick={() => {*/}
-            {/*    navigate(`${ROUTES.ITEMS}/edit/input/${item.id}`);*/}
-            {/*  }}*/}
-            {/*/>*/}
+            <PencilIcon
+              className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
+              onClick={() => {
+                navigate(`${ROUTES.ITEMS}/edit/input/${item.id}`);
+              }}
+            />
 
             <TrashBinIcon
               className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"

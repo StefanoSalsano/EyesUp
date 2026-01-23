@@ -1,9 +1,9 @@
 import { ItemTreeNodeDto } from '@eyesup/contracts';
-import { ItemPickerTable } from '@fe/app/components/tables/ItemsTable/ItemPickerTable';
-import { ItemInputTable } from '@fe/app/components/tables/ItemsTable/ItemInputTable';
-import { ItemListTable } from '@fe/app/components/tables/ItemsTable/ItemListTable';
-import { ItemTextTable } from '@fe/app/components/tables/ItemsTable/ItemTextTable';
-import { FatherAccordion } from '@fe/app/components/tables/ItemsTable/FatherAccordion';
+import { FatherAccordion } from '@fe/app/components/tables/ItemsTables/FatherAccordion';
+import { ItemListTable } from '@fe/app/components/tables/ItemsTables/ItemListTable';
+import { ItemTextTable } from '@fe/app/components/tables/ItemsTables/ItemTextTable';
+import { ItemPickerTable } from '@fe/app/components/tables/ItemsTables/ItemPickerTable';
+import { ItemInputTable } from '@fe/app/components/tables/ItemsTables/ItemInputTable';
 
 interface ItemTableProps {
   items: ItemTreeNodeDto[];
