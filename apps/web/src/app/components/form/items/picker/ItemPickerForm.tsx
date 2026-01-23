@@ -247,12 +247,12 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           if (cfg.extras.length) {
             cfg.rows.forEach((r, ri) => {
               cfg.extras.forEach((ex) => {
-                const raw = (r.extras as any)?.[ex.key];
+                const raw = (r.extras)?.[ex.key];
 
                 if (ex.type === 'string') {
                   if (typeof raw !== 'string' || !raw.trim()) {
                     ctx.addIssue({
-                      code: z.ZodIssueCode.custom,
+                      code: 'custom',
                       message: t('validation:required'),
                       path: ['rows', ri, 'extras', ex.key],
                     });
@@ -260,7 +260,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                 } else {
                   if (typeof raw !== 'number' || !Number.isFinite(raw)) {
                     ctx.addIssue({
-                      code: z.ZodIssueCode.custom,
+                      code: 'custom',
                       message: t('validation:required'),
                       path: ['rows', ri, 'extras', ex.key],
                     });
@@ -355,7 +355,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
               .slice()
               .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
               .map((v: ValueDefDto) => {
-                const vtRaw = ((v.type as any) ?? 'picker') as string;
+                const vtRaw = (v.type ?? 'picker') as string;
                 if (vtRaw === 'note') return { label: v.label ?? '', type: 'note' as const };
 
                 // legacy "picker" => advanced
@@ -364,7 +364,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                 const interval = normalizeNumber(v.interval) || 1;
 
                 const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
-                const metaJson = (v as any).metaJson as
+                const metaJson = v.metaJson as
                   | {
                       columns?: string[];
                       extras?: PickerExtra[];
