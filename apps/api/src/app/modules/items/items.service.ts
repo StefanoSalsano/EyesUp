@@ -17,7 +17,7 @@ import { GetItemTreeQueryDto } from './dto/get-item-tree.query.dto';
 
 @Injectable()
 export class ItemsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async create(dto: CreateItemDto) {
     const parentId = dto.parentId ?? null;
@@ -79,8 +79,8 @@ export class ItemsService {
 
           ...(valuesCreate.length
             ? {
-                values: { create: valuesCreate },
-              }
+              values: { create: valuesCreate },
+            }
             : {}),
         } as Prisma.ItemDefUncheckedCreateInput,
         include: { values: true },
@@ -309,26 +309,42 @@ export class ItemsService {
     };
     sortRec(roots);
 
-    // ✅ FILTER (label) su items/sub-items/values, mantenendo gli antenati
-    const term = query.label?.trim();
-    if (term) {
-      const needle = term.toLowerCase();
+    // ✅ FILTER (itemLabel AND valueLabel)
+    const itemLabel = query.itemLabel?.trim();
+    const valueLabel = query.valueLabel?.trim();
 
-      const matches = (s?: string | null) => (s ?? '').toLowerCase().includes(needle);
+    if (itemLabel || valueLabel) {
+      const itemNeedle = itemLabel?.toLowerCase();
+      const valueNeedle = valueLabel?.toLowerCase();
 
       const filterNodeRec = (node: ItemTreeNodeDto): ItemTreeNodeDto | null => {
         const filteredChildren = node.children
           .map(filterNodeRec)
           .filter((x): x is ItemTreeNodeDto => x !== null);
 
-        const filteredValues = node.values.filter((v) => matches(v.label));
+        const itemMatchesSelf = itemNeedle ? node.label.toLowerCase().includes(itemNeedle) : true;
+        const filteredValues = valueNeedle
+          ? node.values.filter((v) => v.label.toLowerCase().includes(valueNeedle))
+          : node.values;
 
-        const selfMatch = matches(node.label);
-        const keep = selfMatch || filteredChildren.length > 0 || filteredValues.length > 0;
+        let keep = true;
+
+        if (itemNeedle && valueNeedle) {
+          // AND logico: deve soddisfare il filtro item (o avere figli che lo fanno) 
+          // E il filtro value (o avere figli che lo fanno)
+          const satisfiesItem = itemMatchesSelf || filteredChildren.length > 0;
+          const satisfiesValue = filteredValues.length > 0 || filteredChildren.length > 0;
+          keep = satisfiesItem && satisfiesValue;
+        } else if (itemNeedle) {
+          // Solo filtro item
+          keep = itemMatchesSelf || filteredChildren.length > 0;
+        } else if (valueNeedle) {
+          // Solo filtro value
+          keep = filteredValues.length > 0 || filteredChildren.length > 0;
+        }
 
         if (!keep) return null;
 
-        // mantieni struttura, ma con children/values filtrati
         return {
           ...node,
           children: filteredChildren,
@@ -336,7 +352,9 @@ export class ItemsService {
         };
       };
 
-      const filteredRoots = roots.map(filterNodeRec).filter((x): x is ItemTreeNodeDto => x !== null);
+      const filteredRoots = roots
+        .map(filterNodeRec)
+        .filter((x): x is ItemTreeNodeDto => x !== null);
 
       return { templateVersionId, items: filteredRoots };
     }

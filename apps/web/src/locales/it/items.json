@@ -18,7 +18,8 @@
       "picker": "Modifica Item Picker"
     },
     "filters": {
-      "label": "Cerca per etichetta"
+      "itemLabel": "Cerca Item",
+      "valueLabel": "Cerca Valore"
     },
     "tableHeaders": {
       "label": "Etichetta",

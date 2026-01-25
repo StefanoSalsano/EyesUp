@@ -15,22 +15,34 @@ import ItemsTables from '@fe/app/components/tables/ItemsTables/ItemsTables';
 export function ItemsList() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const [filterLabel, setFilterLabel] = useState('');
-  const [debouncedLabel, setDebouncedLabel] = useState('');
+  const [itemFilter, setItemFilter] = useState('');
+  const [valueFilter, setValueFilter] = useState('');
+  const [debouncedItem, setDebouncedItem] = useState('');
+  const [debouncedValue, setDebouncedValue] = useState('');
 
   // ✅ filtro attivo solo dalla 3a lettera
-  const effectiveLabel = useMemo(() => {
-    const v = filterLabel.trim();
-    return v.length >= 3 ? v : '';
-  }, [filterLabel]);
+  const effectiveFilters = useMemo(() => {
+    const i = itemFilter.trim();
+    const v = valueFilter.trim();
+    return {
+      itemLabel: i.length >= 3 ? i : '',
+      valueLabel: v.length >= 3 ? v : '',
+    };
+  }, [itemFilter, valueFilter]);
 
-  // ✅ debounce: se arriva "anam" entro il tempo, "ana" non parte
+  // ✅ debounce
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedLabel(effectiveLabel), 400);
+    const t = setTimeout(() => {
+      setDebouncedItem(effectiveFilters.itemLabel);
+      setDebouncedValue(effectiveFilters.valueLabel);
+    }, 400);
     return () => clearTimeout(t);
-  }, [effectiveLabel]);
+  }, [effectiveFilters]);
 
-  const { data, error, isLoading, isFetching, refetch } = useItemTree(1, debouncedLabel);
+  const { data, error, isLoading, isFetching, refetch } = useItemTree(1, {
+    itemLabel: debouncedItem,
+    valueLabel: debouncedValue,
+  });
 
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -48,7 +60,7 @@ export function ItemsList() {
 
   // ✅ openTables cambia solo quando arrivano i NUOVI dati (no toggle sui placeholder)
   const openTablesRef = useRef(false);
-  const wantOpenTables = debouncedLabel.trim().length > 2; // coerente con la query eseguita
+  const wantOpenTables = debouncedItem.trim().length > 2 || debouncedValue.trim().length > 2;
   if (!isFetching) {
     openTablesRef.current = wantOpenTables;
   }
@@ -60,42 +72,71 @@ export function ItemsList() {
       <PageBreadcrumb pageTitle={t('items:page.label')} />
 
       <div className="space-y-6">
-        <div className="mb-10 flex justify-between">
-          <div className="hidden lg:block">
-            <div className="relative bg-white">
-              <button className="absolute top-1/2 left-4 -translate-y-1/2" type="button">
-                {/* icona */}
-                <svg
-                  className="fill-gray-500 dark:fill-gray-400"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z"
-                    fill=""
-                  />
-                </svg>
-              </button>
+        <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row lg:block">
+            <div className="flex flex-wrap gap-3">
+              {/* --- Filtro Item --- */}
+              <div className="relative bg-white">
+                <button className="absolute top-1/2 left-4 -translate-y-1/2" type="button">
+                  <svg
+                    className="fill-gray-500 dark:fill-gray-400"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                      d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z"
+                    />
+                  </svg>
+                </button>
+                <input
+                  type="text"
+                  value={itemFilter}
+                  onChange={(e) => setItemFilter(e.target.value)}
+                  placeholder={t('items:page.filters.itemLabel')}
+                  className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-10 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden sm:w-[220px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                />
+              </div>
 
-              <input
-                type="text"
-                value={filterLabel}
-                onChange={(e) => setFilterLabel(e.target.value)}
-                placeholder={t('items:page.filters.label')}
-                className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
-              />
+              {/* --- Filtro Value --- */}
+              <div className="relative bg-white">
+                <button className="absolute top-1/2 left-4 -translate-y-1/2" type="button">
+                  <svg
+                    className="fill-gray-500 dark:fill-gray-400"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                      d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z"
+                    />
+                  </svg>
+                </button>
+                <input
+                  type="text"
+                  value={valueFilter}
+                  onChange={(e) => setValueFilter(e.target.value)}
+                  placeholder={t('items:page.filters.valueLabel')}
+                  className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-10 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden sm:w-[220px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                />
+              </div>
 
-              {/* ✅ feedback leggero senza smontare nulla */}
-              {(isFetching || effectiveLabel !== debouncedLabel) && (
-                <div className="absolute top-1/2 right-4 -translate-y-1/2 text-xs text-gray-400">
-                  <SpinnerOne size={20} />
-                </div>
-              )}
+              {/* ✅ feedback */}
+              {(isFetching ||
+                itemFilter !== debouncedItem ||
+                valueFilter !== debouncedValue) && (
+                  <div className="flex items-center text-xs text-gray-400">
+                    <SpinnerOne size={20} />
+                  </div>
+                )}
             </div>
           </div>
 
@@ -107,9 +148,8 @@ export function ItemsList() {
             >
               <span className="text-theme-sm mr-1 block font-medium">{t('items:page.addCta')}</span>
               <svg
-                className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${
-                  isOpen ? 'rotate-180' : ''
-                }`}
+                className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${isOpen ? 'rotate-180' : ''
+                  }`}
                 width="18"
                 height="20"
                 viewBox="0 0 18 20"
