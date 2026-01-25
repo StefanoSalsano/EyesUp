@@ -7,6 +7,11 @@
 [Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
 or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
 
+## Project Documentation
+
+Detailed project documentation, including architecture, data models, and guidelines, can be found in the [docs/](./docs/) directory.
+Start with [docs/AI_HANDOFF.md](./docs/AI_HANDOFF.md) for an overview.
+
 ## Run tasks
 
 To run tasks with Nx use:
