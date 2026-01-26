@@ -186,6 +186,88 @@ function isConfigErrorKey(x: unknown): x is ConfigErrorKey {
   return typeof x === 'string' && CONFIG_KEYS.includes(x as ConfigErrorKey);
 }
 
+/** ---- initial ---- */
+const EMPTY_STATE: ItemPickerFormState = {
+  itemLabel: '',
+  eyeScope: EyeScope.double,
+  values: [
+    {
+      label: '',
+      type: 'picker_advanced',
+      config: emptyPickerConfig(),
+    },
+  ],
+};
+
+function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
+  const itemLabel = item?.label ?? '';
+  const bcva = isBcvaItemLabel(itemLabel);
+
+  return {
+    itemLabel,
+    eyeScope: (item?.eyeScope as EyeScope) ?? EyeScope.double,
+    values:
+      Array.isArray(item?.values) && item.values.length
+        ? item.values
+          .slice()
+          .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+          .map((v: ValueDefDto) => {
+            const vtRaw = (v.type ?? 'picker') as string;
+            if (vtRaw === 'note') return { label: v.label ?? '', type: 'note' as const };
+
+            // legacy "picker" => advanced
+            const min = normalizeNumber(v.min);
+            const max = normalizeNumber(v.max);
+            const interval = normalizeNumber(v.interval) || 1;
+
+            const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
+            const metaJson = v.metaJson as
+              | {
+                columns?: string[];
+                extras?: PickerExtra[];
+                rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
+              }
+              | undefined;
+
+            const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
+            const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
+              Boolean,
+            );
+            const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
+
+            const extras = (metaJson?.extras ?? []).slice(0, 2);
+
+            const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
+
+            const rows: PickerRow[] = keys
+              .slice()
+              .sort((a, b) => Number(a) - Number(b))
+              .map((k) => {
+                const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
+                while (cols.length < safeColumns.length) cols.push('');
+                const exRow = (metaJson?.rows?.[k] as { extra1?: string | number; extra2?: string | number } | undefined) ?? {};
+                return {
+                  key: k,
+                  cols,
+                  extras:
+                    typeof exRow === 'object' && exRow
+                      ? { extra1: exRow.extra1, extra2: exRow.extra2 }
+                      : {},
+                };
+              });
+
+            const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
+
+            return {
+              label: v.label ?? '',
+              type: 'picker_advanced' as const,
+              config: bcva ? applyBcvaToConfig(cfg) : cfg,
+            };
+          })
+        : EMPTY_STATE.values,
+  };
+}
+
 export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -330,92 +412,9 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     values?: ValueFieldErrors[];
   };
 
-  /** ---- initial ---- */
-  const emptyState: ItemPickerFormState = {
-    itemLabel: '',
-    eyeScope: EyeScope.double,
-    values: [
-      {
-        label: '',
-        type: 'picker_advanced',
-        config: emptyPickerConfig(),
-      },
-    ],
-  };
-
-  function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
-    const itemLabel = item?.label ?? '';
-    const bcva = isBcvaItemLabel(itemLabel);
-
-    return {
-      itemLabel,
-      eyeScope: (item?.eyeScope as EyeScope) ?? EyeScope.double,
-      values:
-        Array.isArray(item?.values) && item.values.length
-          ? item.values
-            .slice()
-            .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
-            .map((v: ValueDefDto) => {
-              const vtRaw = (v.type ?? 'picker') as string;
-              if (vtRaw === 'note') return { label: v.label ?? '', type: 'note' as const };
-
-              // legacy "picker" => advanced
-              const min = normalizeNumber(v.min);
-              const max = normalizeNumber(v.max);
-              const interval = normalizeNumber(v.interval) || 1;
-
-              const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
-              const metaJson = v.metaJson as
-                | {
-                  columns?: string[];
-                  extras?: PickerExtra[];
-                  rows?: Record<string, any>;
-                }
-                | undefined;
-
-              const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
-              const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
-                Boolean,
-              );
-              const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
-
-              const extras = (metaJson?.extras ?? []).slice(0, 2);
-
-              const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
-
-              const rows: PickerRow[] = keys
-                .slice()
-                .sort((a, b) => Number(a) - Number(b))
-                .map((k) => {
-                  const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
-                  while (cols.length < safeColumns.length) cols.push('');
-                  const exRow = metaJson?.rows?.[k] ?? {};
-                  return {
-                    key: k,
-                    cols,
-                    extras:
-                      typeof exRow === 'object' && exRow
-                        ? { extra1: exRow.extra1, extra2: exRow.extra2 }
-                        : {},
-                  };
-                });
-
-              const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
-
-              return {
-                label: v.label ?? '',
-                type: 'picker_advanced' as const,
-                config: bcva ? applyBcvaToConfig(cfg) : cfg,
-              };
-            })
-          : emptyState.values,
-    };
-  }
-
-  /** ---- state ---- */
   const [form, setForm] = useState<ItemPickerFormState>(() => {
     if (mode === 'edit' && initialData) return mapItemToState(initialData);
-    return emptyState;
+    return EMPTY_STATE;
   });
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -485,7 +484,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
   function updateValue(index: number, patch: Partial<ItemPickerFormState['values'][number]>) {
     setForm((p) => ({
       ...p,
-      values: p.values.map((v, i) => (i === index ? ({ ...v, ...patch } as any) : v)),
+      values: p.values.map((v, i) => (i === index ? ({ ...v, ...patch } as typeof v) : v)),
     }));
   }
 
@@ -628,7 +627,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
         // ADVANCED
         const dataJson: Record<string, string> = {};
-        const metaRows: Record<string, any> = {};
+        const metaRows: Record<string, { extra1?: string | number; extra2?: string | number }> = {};
 
         for (const r of v.config.rows) {
           dataJson[r.key] = (r.cols ?? []).slice(0, v.config.columns.length).join('|');
@@ -793,12 +792,13 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         interval: v.config.interval,
                       });
                     } else {
+                      const sv = v as PickerSimpleValueState;
                       updateValue(index, {
                         type: 'picker_simple',
                         label: currentLabel,
-                        min: (v as any).min ?? 0,
-                        max: (v as any).max ?? 1,
-                        interval: (v as any).interval ?? 0.1,
+                        min: sv.min ?? 0,
+                        max: sv.max ?? 1,
+                        interval: sv.interval ?? 0.1,
                       });
                     }
                   } else {
@@ -1055,7 +1055,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               if (ii !== index || vv.type !== 'picker_advanced') return vv;
                               const vva = vv as PickerAdvancedValueState;
                               const nextRows = vva.config.rows.map((r) => {
-                                const raw = (r.extras as any)?.[ex.key];
+                                const raw = r.extras?.[ex.key as keyof NonNullable<PickerRow['extras']>];
                                 const val =
                                   nextType === 'number'
                                     ? normalizeNumber(raw)
@@ -1164,7 +1164,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           type="button"
           size="sm"
           onClick={() => {
-            setForm(mode === 'edit' && initialData ? mapItemToState(initialData) : emptyState);
+            setForm(mode === 'edit' && initialData ? mapItemToState(initialData) : EMPTY_STATE);
             setErrors({});
             setDrafts({});
           }}
