@@ -516,6 +516,9 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           const cols = old?.cols ? [...old.cols] : [];
           while (cols.length < columns.length) cols.push('');
 
+          // Sync first column with key
+          cols[0] = k;
+
           const nextExtras: PickerRow['extras'] = old?.extras ? { ...old.extras } : {};
 
           for (const ex of extras) {
@@ -1081,6 +1084,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                           rows={v.config.rows}
                           bcvaDisableExtras={bcva}
                           onChangeCol={(ri, ci, value) => {
+                            if (ci === 0) return; // safety: column 0 is read-only key
                             setForm((p) => ({
                               ...p,
                               values: p.values.map((vv, ii) => {
