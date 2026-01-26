@@ -714,8 +714,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           <span className="h-1 w-4 rounded-full bg-brand-500"></span>
           {t('forms:items.common.generalInfo')}
         </h3>
-        <div className="grid gap-6 sm:grid-cols-3">
-          <div className="sm:col-span-2">
+        <div className="grid gap-6 md:grid-cols-12">
+          <div className="md:col-span-8 lg:col-span-9">
             <Label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">
               {t('label')}
             </Label>
@@ -727,8 +727,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
             />
             {errors.itemLabel && <p className="mt-1 text-xs text-red-500">{errors.itemLabel}</p>}
           </div>
-
-          <div>
+          <div className="md:col-span-4 lg:col-span-3">
             <Label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">
               {t('eyeScope')}
             </Label>
@@ -753,32 +752,6 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
             <span className="h-1 w-4 rounded-full bg-brand-500"></span>
             {t('forms:items.picker.valueDefinitions')}
           </h3>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => addValue('picker_advanced')}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 active:scale-95 dark:border-gray-800 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10"
-            >
-              <PlusIcon className="h-5 w-5 shrink-0" />
-              {t('forms:items.picker.addPickerAdvanced')}
-            </button>
-            <button
-              type="button"
-              onClick={() => addValue('picker_simple')}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 active:scale-95 dark:border-gray-800 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10"
-            >
-              <PlusIcon className="h-5 w-5 shrink-0" />
-              {t('forms:items.picker.addPickerSimple')}
-            </button>
-            <button
-              type="button"
-              onClick={() => addValue('note')}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 active:scale-95 dark:border-gray-800 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10"
-            >
-              <PlusIcon className="h-5 w-5 shrink-0" />
-              {t('forms:items.picker.addNote')}
-            </button>
-          </div>
         </div>
 
         {errors.valuesRoot && <p className="text-sm text-red-600">{errors.valuesRoot}</p>}
@@ -1155,6 +1128,33 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
               />
             );
           })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 py-4">
+          <button
+            type="button"
+            onClick={() => addValue('picker_advanced')}
+            className="flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 shadow-sm transition-all hover:border-brand-300 hover:bg-white hover:text-brand-600 active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
+          >
+            <PlusIcon className="h-5 w-5 shrink-0" />
+            {t('forms:items.picker.addPickerAdvanced')}
+          </button>
+          <button
+            type="button"
+            onClick={() => addValue('picker_simple')}
+            className="flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 shadow-sm transition-all hover:border-brand-300 hover:bg-white hover:text-brand-600 active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
+          >
+            <PlusIcon className="h-5 w-5 shrink-0" />
+            {t('forms:items.picker.addPickerSimple')}
+          </button>
+          <button
+            type="button"
+            onClick={() => addValue('note')}
+            className="flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 shadow-sm transition-all hover:border-brand-300 hover:bg-white hover:text-brand-600 active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
+          >
+            <PlusIcon className="h-5 w-5 shrink-0" />
+            {t('forms:items.picker.addNote')}
+          </button>
         </div>
       </div>
 

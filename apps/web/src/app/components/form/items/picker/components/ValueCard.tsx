@@ -66,8 +66,8 @@ export function ValueCard({
       </div>
 
       <div className={'p-5'}>
-        <div className="grid gap-6 sm:grid-cols-3">
-          <div className="sm:col-span-2">
+        <div className="grid gap-6 md:grid-cols-12">
+          <div className="md:col-span-8 lg:col-span-9">
             <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
               {t('label')}
             </Label>
@@ -81,7 +81,7 @@ export function ValueCard({
             {labelError && <p className="mt-1 text-xs text-red-500">{labelError}</p>}
           </div>
 
-          <div>
+          <div className="md:col-span-4 lg:col-span-3">
             <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
               {t('type')}
             </Label>

@@ -32,8 +32,8 @@ export function RowsTable({
   onChangeExtra,
 }: RowsTableProps) {
   return (
-    <div className="relative overflow-hidden rounded-xl border  shadow-inner dark:border-gray-800">
-      <div>
+    <div className="relative overflow-x-auto rounded-xl border shadow-inner dark:border-gray-800">
+      <div className="min-w-[700px]">
         <table className="min-w-full border-separate border-spacing-0 text-sm">
           <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-sm dark:bg-gray-900/95">
             <tr>
