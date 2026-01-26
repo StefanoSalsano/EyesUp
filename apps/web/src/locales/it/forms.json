@@ -62,7 +62,8 @@
   "items": {
     "common": {
       "bothEyes": "Entrambi gli occhi",
-      "separateEyes": "Occhi separati"
+      "separateEyes": "Occhi separati",
+      "generalInfo": "Informazioni item"
     },
     "list": {
       "placeholderItem": "Es. Anamnesi",
@@ -100,7 +101,6 @@
         "number": "Numero"
       },
       "configLabel": "Configurazione Valori",
-      "generalInfo": "Informazioni Generali",
       "valueDefinitions": "Definizioni Valori"
     },
     "buttons": {

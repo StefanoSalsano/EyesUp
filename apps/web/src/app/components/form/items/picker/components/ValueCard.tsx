@@ -47,59 +47,67 @@ export function ValueCard({
   const { t } = useTranslation();
 
   return (
-    <div className="relative rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-white/5">
-      <div className="mb-4 flex items-center justify-between border-b border-gray-50 pb-3 dark:border-gray-800">
-        <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-          {t('forms:items.picker.valueIndex', { index: index + 1 })}
-        </h4>
-        <button
-          type="button"
-          onClick={onRemove}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-400 transition-colors hover:border-red-100 hover:bg-red-50 hover:text-red-500 disabled:opacity-30 dark:border-gray-700 dark:hover:bg-red-500/10"
-          disabled={disableRemove}
-          title={t('remove')}
-        >
-          <TrashBinIcon className="h-5 w-5" />
-        </button>
-      </div>
-
-      <div className="grid gap-6 sm:grid-cols-3">
-        <div className="sm:col-span-2">
-          <Label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">
-            {t('label')}
-          </Label>
-          <input
-            className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
-            value={isAdvanced ? (computedLabelForAdvanced ?? '') : valueLabel}
-            disabled={isAdvanced}
-            onChange={(e) => onChangeLabel(e.target.value)}
-            placeholder={t('forms:items.picker.placeholderValue')}
-          />
-          {labelError && <p className="mt-1 text-xs text-red-500">{labelError}</p>}
-        </div>
-
-        <div>
-          <Label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">
-            {t('type')}
-          </Label>
-          <Select
-            options={[
-              { value: 'picker_simple', label: t('forms:items.picker.types.simple') },
-              { value: 'picker_advanced', label: t('forms:items.picker.types.advanced') },
-              { value: 'note', label: t('forms:items.picker.types.note') },
-            ]}
-            defaultValue={type}
-            placeholder={t('select')}
-            className="w-full"
-            onChange={(e) => onChangeType(e as ValueType)}
-          />
-          {typeError && <p className="mt-1 text-xs text-red-500">{typeError}</p>}
+    <div className="relative rounded-2xl border border-gray-100 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-white/5">
+      <div className={'rounded-t-2xl p-5 pb-0 border-b border-gray-200 dark:border-gray-800 bg-brand-200'}>
+        <div className="flex items-center justify-between  pb-3">
+          <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+            {t('forms:items.picker.valueIndex', { index: index + 1 })}
+          </h4>
+          <button
+            type="button"
+            onClick={onRemove}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-black text-black bg-gray-50 transition-colors enabled:hover:border-red-100 enabled:hover:bg-red-50 enabled:hover:text-red-500 disabled:opacity-30 dark:border-gray-700 enabled:dark:hover:bg-red-500/10"
+            disabled={disableRemove}
+            title={t('remove')}
+          >
+            <TrashBinIcon className="h-5 w-5" />
+          </button>
         </div>
       </div>
 
-      <div className="mt-4">
-        {isSimple && <div className="rounded-xl bg-gray-50/50 p-4 dark:bg-white/5">{simpleSection}</div>}
-        {isAdvanced && <div className="rounded-xl bg-gray-50/50 p-4 dark:bg-white/5">{advancedSection}</div>}
+      <div className={'p-5'}>
+        <div className="grid gap-6 sm:grid-cols-3">
+          <div className="sm:col-span-2">
+            <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
+              {t('label')}
+            </Label>
+            <input
+              className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
+              value={isAdvanced ? (computedLabelForAdvanced ?? '') : valueLabel}
+              disabled={isAdvanced}
+              onChange={(e) => onChangeLabel(e.target.value)}
+              placeholder={t('forms:items.picker.placeholderValue')}
+            />
+            {labelError && <p className="mt-1 text-xs text-red-500">{labelError}</p>}
+          </div>
+
+          <div>
+            <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
+              {t('type')}
+            </Label>
+            <Select
+              options={[
+                { value: 'picker_simple', label: t('forms:items.picker.types.simple') },
+                { value: 'picker_advanced', label: t('forms:items.picker.types.advanced') },
+                { value: 'note', label: t('forms:items.picker.types.note') },
+              ]}
+              defaultValue={type}
+              placeholder={t('select')}
+              className="w-full"
+              onChange={(e) => onChangeType(e as ValueType)}
+            />
+            {typeError && <p className="mt-1 text-xs text-red-500">{typeError}</p>}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          {isSimple &&
+            <div>{simpleSection}</div>
+          }
+          {isAdvanced && (
+            <div>{advancedSection}</div>
+          )}
+        </div>
       </div>
     </div>
   );

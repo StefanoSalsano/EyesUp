@@ -25,7 +25,7 @@ export function ColumnsEditor({
   const { t } = useTranslation();
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/5">
+    <div className="rounded-2xl border bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/5">
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col">
           <span className="text-xs font-bold uppercase tracking-widest text-gray-400">

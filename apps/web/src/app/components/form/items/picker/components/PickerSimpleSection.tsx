@@ -40,7 +40,7 @@ export function PickerSimpleSection({
       <div className="grid gap-5 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <Label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
-            {t('forms:items.tableHeaders.min')}
+            {t('min')}
           </Label>
           <input
             className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
@@ -56,7 +56,7 @@ export function PickerSimpleSection({
 
         <div className="flex flex-col gap-1.5">
           <Label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
-            {t('forms:items.tableHeaders.max')}
+            {t('max')}
           </Label>
           <input
             className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
@@ -72,7 +72,7 @@ export function PickerSimpleSection({
 
         <div className="flex flex-col gap-1.5">
           <Label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
-            {t('forms:items.tableHeaders.interval')}
+            {t('interval')}
           </Label>
           <input
             className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"

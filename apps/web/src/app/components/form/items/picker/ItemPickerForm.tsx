@@ -520,8 +520,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           const nextExtras: PickerRow['extras'] = old?.extras ? { ...old.extras } : {};
 
           for (const ex of extras) {
-            const raw = (nextExtras as any)?.[ex.key];
-            (nextExtras as any)[ex.key] =
+            const raw = nextExtras?.[ex.key];
+            nextExtras[ex.key] =
               ex.type === 'number' ? normalizeNumber(raw) : typeof raw === 'string' ? raw : '';
           }
 
@@ -573,12 +573,12 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
             // errors classici config: min/max/interval/columns/extras
             if (isConfigErrorKey(ck)) {
-              perValue[idx].config![ck] = issue.message;
+              perValue[idx].config[ck] = issue.message;
             }
 
             // errors da superRefine su rows -> metti un errore aggregato visibile sotto la tabella
             if (ck === 'rows') {
-              perValue[idx].config!.rows = t('validation:required');
+              perValue[idx].config.rows = t('validation:required');
             }
           }
         }
@@ -609,7 +609,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       type: 'picker',
       label: res.data.itemLabel,
       eyeScope: res.data.eyeScope,
-      values: res.data.values.map((v: any, seq: number) => {
+      values: res.data.values.map((v, seq: number) => {
         if (v.type === 'note') {
           return { seq, label: v.label, type: 'note' };
         }
@@ -631,19 +631,18 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         const metaRows: Record<string, any> = {};
 
         for (const r of v.config.rows) {
-          const rowStr = (r.cols ?? []).slice(0, v.config.columns.length).join('|');
-          dataJson[r.key] = rowStr;
+          dataJson[r.key] = (r.cols ?? []).slice(0, v.config.columns.length).join('|');
 
           if (v.config.extras.length) {
             metaRows[r.key] = {
               extra1:
-                v.config.extras.find((x: any) => x.key === 'extra1')?.type === 'number'
+                v.config.extras.find(x => x.key === 'extra1')?.type === 'number'
                   ? normalizeNumber(r.extras?.extra1)
                   : typeof r.extras?.extra1 === 'string'
                     ? r.extras.extra1
                     : '',
               extra2:
-                v.config.extras.find((x: any) => x.key === 'extra2')?.type === 'number'
+                v.config.extras.find(x => x.key === 'extra2')?.type === 'number'
                   ? normalizeNumber(r.extras?.extra2)
                   : typeof r.extras?.extra2 === 'string'
                     ? r.extras.extra2
@@ -710,10 +709,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
   return (
     <Form onSubmit={onSubmit} className="space-y-8 bg-white dark:bg-transparent">
       {/* --- SEZIONE INFORMAZIONI GENERALI --- */}
-      <div className="rounded-2xl border border-gray-100 bg-gray-50/30 p-6 dark:border-gray-800 dark:bg-white/3">
+      <div className="flex flex-col">
         <h3 className="mb-5 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gray-400">
           <span className="h-1 w-4 rounded-full bg-brand-500"></span>
-          {t('forms:items.picker.generalInfo')}
+          {t('forms:items.common.generalInfo')}
         </h3>
         <div className="grid gap-6 sm:grid-cols-3">
           <div className="sm:col-span-2">
@@ -748,7 +747,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       </div>
 
       {/* --- SEZIONE DEFINIZIONI VALORI --- */}
-      <div className="space-y-6">
+      <div className="space-y-6 mt-15">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gray-400">
             <span className="h-1 w-4 rounded-full bg-brand-500"></span>
@@ -802,7 +801,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                 }
                 labelError={ve?.label}
                 typeError={ve?.type}
-                onChangeLabel={(next) => updateValue(index, { label: next } as any)}
+                onChangeLabel={(next) => updateValue(index, { label: next })}
                 onChangeType={(next) => {
                   if (next === v.type) return;
 
@@ -810,7 +809,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                     v.type === 'picker_advanced' ? createPickerLabel(v.config.columns) : v.label;
 
                   if (next === 'note') {
-                    updateValue(index, { type: 'note', label: currentLabel } as any);
+                    updateValue(index, { type: 'note', label: currentLabel });
                   } else if (next === 'picker_simple') {
                     if (v.type === 'picker_advanced') {
                       updateValue(index, {
@@ -819,7 +818,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         min: v.config.min,
                         max: v.config.max,
                         interval: v.config.interval,
-                      } as any);
+                      });
                     } else {
                       updateValue(index, {
                         type: 'picker_simple',
@@ -827,7 +826,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         min: (v as any).min ?? 0,
                         max: (v as any).max ?? 1,
                         interval: (v as any).interval ?? 0.1,
-                      } as any);
+                      });
                     }
                   } else {
                     const cfg = v.type === 'picker_advanced' ? v.config : emptyPickerConfig();
@@ -835,7 +834,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                       type: 'picker_advanced',
                       label: currentLabel,
                       config: bcva ? applyBcvaToConfig(cfg) : cfg,
-                    } as any);
+                    });
                   }
 
                   setDrafts((p) => {
@@ -853,7 +852,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                       max={v.max}
                       interval={v.interval}
                       normalizeNumber={normalizeNumber}
-                      onChange={(patch) => updateValue(index, patch as any)}
+                      onChange={(patch) => updateValue(index, patch)}
                     />
                   ) : null
                 }
@@ -864,7 +863,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         const draft = getDraft(index, v.config, drafts);
 
                         return (
-                          <div className="rounded-xl bg-white p-5 shadow-sm dark:bg-white/5">
+                          <div className="rounded-xl border bg-white p-5 shadow-sm dark:bg-white/5">
                             <div className="mb-4 flex items-center justify-between">
                               <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
                                 {t('forms:items.picker.configLabel')}
@@ -873,7 +872,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                             <div className="grid gap-5 sm:grid-cols-3">
                               <div className="flex flex-col gap-1.5">
                                 <Label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                                  {t('forms:items.tableHeaders.min')}
+                                  {t('min')}
                                 </Label>
                                 <input
                                   className="dark:bg-dark-900 focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
@@ -898,7 +897,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
                               <div className="flex flex-col gap-1.5">
                                 <Label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                                  {t('forms:items.tableHeaders.max')}
+                                  {t('max')}
                                 </Label>
                                 <input
                                   className="dark:bg-dark-900 focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
@@ -923,7 +922,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
 
                               <div className="flex flex-col gap-1.5">
                                 <Label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                                  {t('forms:items.tableHeaders.interval')}
+                                  {t('interval')}
                                 </Label>
                                 <input
                                   className="dark:bg-dark-900 focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
@@ -1056,7 +1055,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               const vva = vv as PickerAdvancedValueState;
                               const nextRows = vva.config.rows.map((r) => {
                                 const ex = { ...(r.extras ?? {}) };
-                                delete (ex as any)[removed.key];
+                                delete ex[removed.key];
                                 return { ...r, extras: ex };
                               });
                               return { ...vva, config: { ...vva.config, rows: nextRows } };
@@ -1098,7 +1097,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         }}
                       />
 
-                      <div className="rounded-lg border border-gray-100 p-3">
+                      <div className="rounded-lg border p-3 shadow-sm">
                         <div className="mb-2 flex items-center justify-between">
                           <div className="text-sm font-semibold">{t('rows')}</div>
                         </div>
