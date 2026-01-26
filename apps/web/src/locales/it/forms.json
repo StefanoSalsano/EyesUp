@@ -88,7 +88,20 @@
       "removeCol": "Rimuovi colonna",
       "extraFields": "Campi extra",
       "addExtraFields": "Aggiungi campo extra",
-      "removeExtraFields": "Rimuovi campo extra"
+      "removeExtraFields": "Rimuovi campo extra",
+      "valueIndex": "Valore #{{index}}",
+      "types": {
+        "simple": "Picker Semplice",
+        "advanced": "Picker Avanzato",
+        "note": "Nota"
+      },
+      "extraTypes": {
+        "string": "Testo",
+        "number": "Numero"
+      },
+      "configLabel": "Configurazione Valori",
+      "generalInfo": "Informazioni Generali",
+      "valueDefinitions": "Definizioni Valori"
     },
     "buttons": {
       "add": "Aggiungi Nuovo Item",
