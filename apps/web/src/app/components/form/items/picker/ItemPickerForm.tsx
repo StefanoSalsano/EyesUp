@@ -708,14 +708,14 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
   return (
     <Form onSubmit={onSubmit} className="space-y-8 bg-white dark:bg-transparent">
       {/* --- SEZIONE INFORMAZIONI GENERALI --- */}
-      <div className="flex flex-col">
-        <h3 className="mb-5 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gray-400">
-          <span className="h-1 w-4 rounded-full bg-brand-500"></span>
+      <div className="flex flex-col p-5 lg:p-6">
+        <h3 className="mb-5 flex items-center gap-2 text-sm font-bold tracking-widest text-gray-400 uppercase">
+          <span className="bg-brand-500 h-1 w-4 rounded-full"></span>
           {t('forms:items.common.generalInfo')}
         </h3>
         <div className="grid gap-6 md:grid-cols-12">
           <div className="md:col-span-8 lg:col-span-9">
-            <Label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">
+            <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
               {t('label')}
             </Label>
             <input
@@ -727,7 +727,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
             {errors.itemLabel && <p className="mt-1 text-xs text-red-500">{errors.itemLabel}</p>}
           </div>
           <div className="md:col-span-4 lg:col-span-3">
-            <Label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">
+            <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
               {t('eyeScope')}
             </Label>
             <Select
@@ -745,10 +745,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       </div>
 
       {/* --- SEZIONE DEFINIZIONI VALORI --- */}
-      <div className="space-y-6 mt-15">
+      <div className="space-y-6 p-5 lg:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gray-400">
-            <span className="h-1 w-4 rounded-full bg-brand-500"></span>
+          <h3 className="flex items-center gap-2 text-sm font-bold tracking-widest text-gray-400 uppercase">
+            <span className="bg-brand-500 h-1 w-4 rounded-full"></span>
             {t('forms:items.picker.valueDefinitions')}
           </h3>
         </div>
@@ -838,13 +838,13 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         return (
                           <div className="rounded-xl border bg-white p-5 shadow-sm dark:bg-white/5">
                             <div className="mb-4 flex items-center justify-between">
-                              <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
+                              <span className="text-xs font-bold tracking-widest text-gray-400 uppercase">
                                 {t('forms:items.picker.configLabel')}
                               </span>
                             </div>
                             <div className="grid gap-5 sm:grid-cols-3">
                               <div className="flex flex-col gap-1.5">
-                                <Label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                <Label className="block text-[10px] font-bold tracking-wider text-gray-400 uppercase">
                                   {t('min')}
                                 </Label>
                                 <input
@@ -869,7 +869,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               </div>
 
                               <div className="flex flex-col gap-1.5">
-                                <Label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                <Label className="block text-[10px] font-bold tracking-wider text-gray-400 uppercase">
                                   {t('max')}
                                 </Label>
                                 <input
@@ -894,7 +894,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                               </div>
 
                               <div className="flex flex-col gap-1.5">
-                                <Label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                <Label className="block text-[10px] font-bold tracking-wider text-gray-400 uppercase">
                                   {t('interval')}
                                 </Label>
                                 <input
@@ -1134,7 +1134,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           <button
             type="button"
             onClick={() => addValue('picker_advanced')}
-            className="flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 shadow-sm transition-all hover:border-brand-300 hover:bg-white hover:text-brand-600 active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
+            className="hover:border-brand-300 hover:text-brand-600 dark:hover:border-brand-500 dark:hover:text-brand-400 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold tracking-wider text-gray-600 uppercase shadow-sm transition-all hover:bg-white active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
           >
             <PlusIcon className="h-5 w-5 shrink-0" />
             {t('forms:items.picker.addPickerAdvanced')}
@@ -1142,7 +1142,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           <button
             type="button"
             onClick={() => addValue('picker_simple')}
-            className="flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 shadow-sm transition-all hover:border-brand-300 hover:bg-white hover:text-brand-600 active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
+            className="hover:border-brand-300 hover:text-brand-600 dark:hover:border-brand-500 dark:hover:text-brand-400 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold tracking-wider text-gray-600 uppercase shadow-sm transition-all hover:bg-white active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
           >
             <PlusIcon className="h-5 w-5 shrink-0" />
             {t('forms:items.picker.addPickerSimple')}
@@ -1150,7 +1150,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           <button
             type="button"
             onClick={() => addValue('note')}
-            className="flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 shadow-sm transition-all hover:border-brand-300 hover:bg-white hover:text-brand-600 active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
+            className="hover:border-brand-300 hover:text-brand-600 dark:hover:border-brand-500 dark:hover:text-brand-400 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold tracking-wider text-gray-600 uppercase shadow-sm transition-all hover:bg-white active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
           >
             <PlusIcon className="h-5 w-5 shrink-0" />
             {t('forms:items.picker.addNote')}
@@ -1158,27 +1158,25 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         </div>
       </div>
 
-      <div className="mt-10 flex items-center justify-end gap-3 border-t border-gray-100 pt-8 dark:border-gray-800">
-        <Button
-          variant="outline"
-          type="button"
-          size="sm"
-          onClick={() => {
-            setForm(mode === 'edit' && initialData ? mapItemToState(initialData) : EMPTY_STATE);
-            setErrors({});
-            setDrafts({});
-          }}
-        >
-          {t('reset')}
-        </Button>
+      <div className="mt-10 flex items-center justify-end gap-3 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex gap-3 p-5 lg:p-6">
+          <Button
+            variant="outline"
+            type="button"
+            size="sm"
+            onClick={() => {
+              setForm(mode === 'edit' && initialData ? mapItemToState(initialData) : EMPTY_STATE);
+              setErrors({});
+              setDrafts({});
+            }}
+          >
+            {t('reset')}
+          </Button>
 
-        <Button
-          variant="primary"
-          type="submit"
-          size="sm"
-        >
-          {mode === 'create' ? t('forms:items.buttons.add') : t('forms:items.buttons.edit')}
-        </Button>
+          <Button variant="primary" type="submit" size="sm">
+            {mode === 'create' ? t('forms:items.buttons.add') : t('forms:items.buttons.edit')}
+          </Button>
+        </div>
       </div>
     </Form>
   );
