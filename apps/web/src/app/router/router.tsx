@@ -21,6 +21,8 @@ import { ItemInputCreate } from '@fe/app/pages/Dashboard/Items/input/ItemInputCr
 import { ItemInputEdit } from '@fe/app/pages/Dashboard/Items/input/ItemInputEdit';
 import { ItemPickerCreate } from '@fe/app/pages/Dashboard/Items/picker/ItemPickerCreate';
 import { ItemPickerEdit } from '@fe/app/pages/Dashboard/Items/picker/ItemPickerEdit';
+import { ItemFatherCreate } from '@fe/app/pages/Dashboard/Items/father/ItemFatherCreate';
+import { ItemFatherEdit } from '@fe/app/pages/Dashboard/Items/father/ItemFatherEdit';
 
 export const router = createBrowserRouter([
   {
@@ -63,9 +65,17 @@ export const router = createBrowserRouter([
       },
 
       { path: `${ROUTES.ITEMS}/create/picker`, element: <ItemPickerCreate /> },
-      { path: `${ROUTES.ITEMS}/edit/picker/:id`,
+      {
+        path: `${ROUTES.ITEMS}/edit/picker/:id`,
         loader: itemEditLoader,
         element: <ItemPickerEdit />
+      },
+
+      { path: `${ROUTES.ITEMS}/create/father`, element: <ItemFatherCreate /> },
+      {
+        path: `${ROUTES.ITEMS}/edit/father/:id`,
+        loader: itemEditLoader,
+        element: <ItemFatherEdit />
       },
     ],
   },

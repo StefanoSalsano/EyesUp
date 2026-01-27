@@ -103,6 +103,9 @@
       "configLabel": "Configurazione Valori",
       "valueDefinitions": "Definizioni Valori"
     },
+    "father": {
+      "placeholderItem": "Es. Segmento Anteriore"
+    },
     "buttons": {
       "add": "Aggiungi Nuovo Item",
       "edit": "Modifica Item"

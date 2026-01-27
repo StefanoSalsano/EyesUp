@@ -9,13 +9,15 @@
       "list": "Aggiungi Item Lista",
       "text": "Aggiungi Item Text",
       "input": "Aggiungi Item Input",
-      "picker": "Aggiungi Item Picker"
+      "picker": "Aggiungi Item Picker",
+      "father": "Aggiungi Item Padre"
     },
     "edit": {
       "list": "Modifica Item Lista",
       "text": "Modifica Item Text",
       "input": "Modifica Item Input",
-      "picker": "Modifica Item Picker"
+      "picker": "Modifica Item Picker",
+      "father": "Modifica Item Padre"
     },
     "filters": {
       "itemLabel": "Cerca Item",

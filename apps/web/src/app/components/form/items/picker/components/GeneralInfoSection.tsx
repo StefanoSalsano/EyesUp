@@ -10,6 +10,7 @@ interface GeneralInfoSectionProps {
     setItemLabel: (v: string) => void;
     setEyeScope: (v: EyeScope) => void;
     error?: string;
+    placeholder?: string;
 }
 
 export function GeneralInfoSection({
@@ -18,6 +19,7 @@ export function GeneralInfoSection({
     setItemLabel,
     setEyeScope,
     error,
+    placeholder,
 }: GeneralInfoSectionProps) {
     const { t } = useTranslation();
 
@@ -36,7 +38,7 @@ export function GeneralInfoSection({
                         className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
                         value={itemLabel}
                         onChange={(e) => setItemLabel(e.target.value)}
-                        placeholder={t('forms:items.picker.placeholderItem')}
+                        placeholder={placeholder ?? t('forms:items.picker.placeholderItem')}
                     />
                     {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
                 </div>

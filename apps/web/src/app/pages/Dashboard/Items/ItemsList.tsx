@@ -130,13 +130,11 @@ export function ItemsList() {
               </div>
 
               {/* ✅ feedback */}
-              {(isFetching ||
-                itemFilter !== debouncedItem ||
-                valueFilter !== debouncedValue) && (
-                  <div className="flex items-center text-xs text-gray-400">
-                    <SpinnerOne size={20} />
-                  </div>
-                )}
+              {(isFetching || itemFilter !== debouncedItem || valueFilter !== debouncedValue) && (
+                <div className="flex items-center text-xs text-gray-400">
+                  <SpinnerOne size={20} />
+                </div>
+              )}
             </div>
           </div>
 
@@ -148,8 +146,9 @@ export function ItemsList() {
             >
               <span className="text-theme-sm mr-1 block font-medium">{t('items:page.addCta')}</span>
               <svg
-                className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${isOpen ? 'rotate-180' : ''
-                  }`}
+                className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${
+                  isOpen ? 'rotate-180' : ''
+                }`}
                 width="18"
                 height="20"
                 viewBox="0 0 18 20"
@@ -199,6 +198,13 @@ export function ItemsList() {
                 >
                   <TableIcon className={'text-2xl'} />
                   {t('items:types.picker')}
+                </li>
+                <li
+                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  onClick={() => onItemClick('father')}
+                >
+                  <TableIcon className={'text-2xl'} />
+                  {t('items:types.father')}
                 </li>
               </ul>
             </Dropdown>
