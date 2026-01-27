@@ -15,6 +15,7 @@ import { ChildItemCard } from './components/ChildItemCard';
 import { FatherItemActions } from './components/FatherItemActions';
 
 const EMPTY_STATE: ItemFatherFormState = {
+    templateVersionId: 1,
     itemLabel: '',
     eyeScope: EyeScope.single,
     children: [],
@@ -26,6 +27,8 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
 
     function mapItemToState(item: ItemTreeNodeDto): ItemFatherFormState {
         return {
+            id: item.id,
+            templateVersionId: item.templateVersionId ?? 1,
             itemLabel: item?.label ?? '',
             eyeScope: EyeScope.single,
             children: (item?.children ?? []).map((child) => ({
@@ -181,17 +184,21 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         if (!res.ok) return;
 
         const payload = {
-            templateVersionId: 1,
+            ...initialData,
+            templateVersionId: form.templateVersionId,
             type: 'father',
             label: res.data.itemLabel,
-            eyeScope: EyeScope.single,
+            eyeScope: res.data.eyeScope,
             values: [],
-            children: res.data.children.map((child, seq) => ({
+            children: (form.children ?? []).map((child, seq) => ({
+                id: child.id,
+                templateVersionId: form.templateVersionId,
                 seq,
                 type: child.type,
                 label: child.label,
                 eyeScope: child.eyeScope,
-                values: child.values.map((v, vSeq) => ({
+                values: (child.values ?? []).map((v, vSeq) => ({
+                    id: v.id,
                     seq: vSeq,
                     label: v.label,
                     type: v.type

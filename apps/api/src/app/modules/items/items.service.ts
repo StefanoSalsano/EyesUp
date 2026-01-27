@@ -64,6 +64,30 @@ export class ItemsService {
         dictionaryId: v.dictionaryId ?? null,
       })) ?? [];
 
+    const childrenData = (dto.children ?? []).map((child, i) => ({
+      templateVersionId: dto.templateVersionId,
+      label: child.label,
+      type: child.type,
+      seq: child.seq ?? i + 1,
+      eyeScope: child.eyeScope ?? undefined,
+      description: child.description ?? null,
+      status: child.status ?? undefined,
+      values: {
+        create: child.values?.map((v, vi) => ({
+          label: v.label,
+          type: v.type,
+          seq: v.seq ?? vi + 1,
+          min: v.min ?? null,
+          max: v.max ?? null,
+          interval: v.interval ?? null,
+          dataJson: v.dataJson ?? null,
+          metaJson: v.metaJson ?? null,
+          def: v.def ?? null,
+          dictionaryId: v.dictionaryId ?? null,
+        })) ?? []
+      }
+    }));
+
     try {
       return await this.prisma.prisma.itemDef.create({
         data: {
@@ -77,13 +101,10 @@ export class ItemsService {
           description: dto.description ?? null,
           status: dto.status ?? undefined,
 
-          ...(valuesCreate.length
-            ? {
-              values: { create: valuesCreate },
-            }
-            : {}),
+          ...(valuesCreate.length ? { values: { create: valuesCreate } } : {}),
+          ...(childrenData.length ? { children: { create: childrenData } } : {}),
         } as Prisma.ItemDefUncheckedCreateInput,
-        include: { values: true },
+        include: { values: true, children: { include: { values: true } } },
       });
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -195,11 +216,12 @@ export class ItemsService {
                 itemDefId: id,
                 label: v.label,
                 type: v.type,
-                seq: v.seq ?? idx,
+                seq: v.seq ?? idx + 1,
                 min: v.min ?? null,
                 max: v.max ?? null,
                 interval: v.interval ?? null,
-                dataJson: v.dataJson ?? null,
+                dataJson: v.dataJson ? (v.dataJson) : null,
+                metaJson: v.metaJson ? (v.metaJson) : null,
                 def: v.def ?? null,
                 dictionaryId: v.dictionaryId ?? null,
               })),
@@ -207,15 +229,52 @@ export class ItemsService {
           }
         }
 
-        // 3) return item + values aggiornati
+        // 3) children (replace completo come per i values)
+        if (dto.children !== undefined) {
+          await tx.itemDef.deleteMany({ where: { parentId: id } });
+
+          for (const [idx, child] of dto.children.entries()) {
+            await tx.itemDef.create({
+              data: {
+                templateVersionId: existing.templateVersionId,
+                label: child.label,
+                type: child.type,
+                seq: child.seq ?? idx + 1,
+                eyeScope: child.eyeScope ?? undefined,
+                parentId: id,
+                description: child.description ?? null,
+                status: child.status ?? undefined,
+                values: {
+                  create: child.values?.map((v, vi) => ({
+                    label: v.label,
+                    type: v.type,
+                    seq: v.seq ?? vi + 1,
+                    min: v.min ?? null,
+                    max: v.max ?? null,
+                    interval: v.interval ?? null,
+                    dataJson: v.dataJson ? (v.dataJson) : null,
+                    metaJson: v.metaJson ? (v.metaJson) : null,
+                    def: v.def ?? null,
+                    dictionaryId: v.dictionaryId ?? null,
+                  })) ?? []
+                }
+              } as Prisma.ItemDefUncheckedCreateInput
+            });
+          }
+        }
+
+        // 4) return item + values + children aggiornati
         return tx.itemDef.findUnique({
           where: { id },
-          include: { values: { orderBy: { seq: 'asc' } } },
+          include: {
+            values: { orderBy: { seq: 'asc' } },
+            children: { include: { values: { orderBy: { seq: 'asc' } } }, orderBy: { seq: 'asc' } }
+          },
         });
       });
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
-        throw new BadRequestException('Conflitto unique durante update item/values');
+        throw new BadRequestException('Conflitto unique durante update item/values/children');
       }
       throw e;
     }
@@ -330,7 +389,7 @@ export class ItemsService {
         let keep = true;
 
         if (itemNeedle && valueNeedle) {
-          // AND logico: deve soddisfare il filtro item (o avere figli che lo fanno) 
+          // AND logico: deve soddisfare il filtro item (o avere figli che lo fanno)
           // E il filtro value (o avere figli che lo fanno)
           const satisfiesItem = itemMatchesSelf || filteredChildren.length > 0;
           const satisfiesValue = filteredValues.length > 0 || filteredChildren.length > 0;

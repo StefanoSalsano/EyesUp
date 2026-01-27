@@ -18,6 +18,8 @@ export type ChildItemState = {
 };
 
 export type ItemFatherFormState = {
+    id?: number;
+    templateVersionId: number;
     itemLabel: string;
     eyeScope: EyeScope;
     children: ChildItemState[];
