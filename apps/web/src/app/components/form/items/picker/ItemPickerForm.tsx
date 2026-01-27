@@ -12,7 +12,7 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 
 // New UI Components
-import { GeneralInfoSection } from './components/GeneralInfoSection';
+import { GeneralInfoSection } from '../GeneralInfoSection';
 import { ValueAdvancedConfig } from './components/ValueAdvancedConfig';
 import { PickerValueActions } from './components/PickerValueActions';
 import { FormFooter } from './components/FormFooter';
