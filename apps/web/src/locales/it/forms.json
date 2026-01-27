@@ -101,10 +101,18 @@
         "number": "Numero"
       },
       "configLabel": "Configurazione Valori",
-      "valueDefinitions": "Definizioni Valori"
+      "valueDefinitions": "Definizioni Valori",
+      "children": "Sotto-Item (Children)",
+      "addChild": "Aggiungi Sotto-Item"
     },
     "father": {
-      "placeholderItem": "Es. Segmento Anteriore"
+      "placeholderItem": "Es. Segmento Anteriore",
+      "addList": "Aggiungi Lista",
+      "addText": "Aggiungi Testo",
+      "addInput": "Aggiungi Input",
+      "addPicker": "Aggiungi Picker",
+      "addValue": "Aggiungi Valore",
+      "values": "Valori"
     },
     "buttons": {
       "add": "Aggiungi Nuovo Item",

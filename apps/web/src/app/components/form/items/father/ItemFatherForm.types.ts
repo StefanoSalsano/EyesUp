@@ -1,8 +1,26 @@
 import { EyeScope, FormMode, ItemTreeNodeDto } from '@eyesup/contracts';
 
+export type ChildItemType = 'list' | 'text' | 'input' | 'picker';
+export type ItemValueType = 'checkbutton' | 'checkbutton_year' | 'checkbutton_text' | 'note';
+
+export type ItemValueState = {
+    id?: number;
+    label: string;
+    type: ItemValueType;
+};
+
+export type ChildItemState = {
+    id?: number;
+    label: string;
+    type: ChildItemType;
+    eyeScope: EyeScope;
+    values: ItemValueState[];
+};
+
 export type ItemFatherFormState = {
     itemLabel: string;
     eyeScope: EyeScope;
+    children: ChildItemState[];
 };
 
 export interface ItemFatherFormProps {
@@ -11,6 +29,14 @@ export interface ItemFatherFormProps {
     initialData?: ItemTreeNodeDto;
 }
 
+export type ValueError = { label?: string; type?: string };
+export type ChildError = {
+    label?: string;
+    values?: Record<number, ValueError>;
+};
+
 export type FieldErrors = {
     itemLabel?: string;
+    childrenRoot?: string;
+    children?: Record<number, ChildError>;
 };

@@ -11,6 +11,7 @@ interface GeneralInfoSectionProps {
     setEyeScope: (v: EyeScope) => void;
     error?: string;
     placeholder?: string;
+    hideEyeScope?: boolean;
 }
 
 export function GeneralInfoSection({
@@ -20,6 +21,7 @@ export function GeneralInfoSection({
     setEyeScope,
     error,
     placeholder,
+    hideEyeScope = false,
 }: GeneralInfoSectionProps) {
     const { t } = useTranslation();
 
@@ -30,7 +32,7 @@ export function GeneralInfoSection({
                 {t('forms:items.common.generalInfo')}
             </h3>
             <div className="grid gap-6 md:grid-cols-12">
-                <div className="md:col-span-8 lg:col-span-9">
+                <div className={hideEyeScope ? "md:col-span-12" : "md:col-span-8 lg:col-span-9"}>
                     <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
                         {t('label')}
                     </Label>
@@ -42,21 +44,23 @@ export function GeneralInfoSection({
                     />
                     {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
                 </div>
-                <div className="md:col-span-4 lg:col-span-3">
-                    <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
-                        {t('eyeScope')}
-                    </Label>
-                    <Select
-                        options={[
-                            { value: EyeScope.double, label: t('forms:items.common.separateEyes') },
-                            { value: EyeScope.single, label: t('forms:items.common.bothEyes') },
-                        ]}
-                        defaultValue={eyeScope}
-                        placeholder={t('select')}
-                        className="w-full"
-                        onChange={(e) => setEyeScope(e as EyeScope)}
-                    />
-                </div>
+                {!hideEyeScope && (
+                    <div className="md:col-span-4 lg:col-span-3">
+                        <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
+                            {t('eyeScope')}
+                        </Label>
+                        <Select
+                            options={[
+                                { value: EyeScope.double, label: t('forms:items.common.separateEyes') },
+                                { value: EyeScope.single, label: t('forms:items.common.bothEyes') },
+                            ]}
+                            defaultValue={eyeScope}
+                            placeholder={t('select')}
+                            className="w-full"
+                            onChange={(e) => setEyeScope(e as EyeScope)}
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );
