@@ -158,7 +158,10 @@ export class ItemsService {
     const item = await this.prisma.prisma.itemDef.findUnique({
       where: { id },
       include: {
-        children: { orderBy: [{ seq: 'asc' }, { id: 'asc' }] },
+        children: {
+          include: { values: { orderBy: [{ seq: 'asc' }, { id: 'asc' }] } },
+          orderBy: [{ seq: 'asc' }, { id: 'asc' }],
+        },
         values: { orderBy: [{ seq: 'asc' }, { id: 'asc' }] },
       },
     });
