@@ -292,18 +292,18 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
               </div>
             );
           })}
-        </div>
-      </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-3 py-4">
-        <button
-          type="button"
-          onClick={addValue}
-          className="hover:border-brand-300 hover:text-brand-600 dark:hover:border-brand-500 dark:hover:text-brand-400 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold tracking-wider text-gray-600 uppercase shadow-sm transition-all hover:bg-white active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
-        >
-          <PlusIcon className="h-5 w-5 shrink-0" />
-          {t('addValue')}
-        </button>
+          <div className="flex flex-wrap items-center justify-center gap-3 py-4">
+            <button
+              type="button"
+              onClick={addValue}
+              className="hover:border-brand-300 hover:text-brand-600 dark:hover:border-brand-500 dark:hover:text-brand-400 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold tracking-wider text-gray-600 uppercase shadow-sm transition-all hover:bg-white active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
+            >
+              <PlusIcon className="h-5 w-5 shrink-0" />
+              {t('addValue')}
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="flex justify-end gap-3 border-t p-5 lg:p-6">
