@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
-import Label from '@fe/app/components/form/Label';
-import Select from '@fe/app/components/form/Select';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
 import { EyeScope, FormMode, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
@@ -11,14 +9,30 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 import Form from '@fe/app/components/form/Form';
 import { GeneralInfoSection } from '@fe/app/components/form/items/GeneralInfoSection';
-import { PlusIcon, TrashBinIcon } from '@fe/app/icons';
+import { PlusIcon } from '@fe/app/icons';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { SortableValueCard } from './SortableValueCard';
 
-type ValueType = 'checkbutton' | 'checkbutton_year' | 'note';
+type ValueType = 'checkbutton' | 'checkbutton_year' | 'checkbutton_text' | 'note';
 
 type ItemListFormState = {
   itemLabel: string;
   eyeScope: EyeScope;
-  values: { label: string; type: ValueType }[];
+  values: { id: string; label: string; type: ValueType }[];
 };
 
 interface ItemListFormProps {
@@ -31,7 +45,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const ValueTypeEnum = useMemo(() => z.enum(['checkbutton', 'checkbutton_year', 'note']), []);
+  const ValueTypeEnum = useMemo(() => z.enum(['checkbutton', 'checkbutton_year', 'checkbutton_text', 'note']), []);
 
   const ValueSchema = useMemo(
     () =>
@@ -62,7 +76,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const emptyState: ItemListFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
-    values: [{ label: '', type: 'checkbutton' }],
+    values: [{ id: crypto.randomUUID(), label: '', type: 'checkbutton' }],
   };
 
   // ✅ mappa initialData -> form state (edit)
@@ -76,10 +90,11 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
             .slice()
             .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
             .map((v: ValueDefDto) => ({
+              id: crypto.randomUUID(),
               label: v.label ?? '',
               type: (v.type as ValueType) ?? 'checkbutton',
             }))
-          : [{ label: '', type: 'checkbutton' }],
+          : [{ id: crypto.randomUUID(), label: '', type: 'checkbutton' }],
     };
   }
 
@@ -110,7 +125,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   function addValue() {
     setForm((p) => ({
       ...p,
-      values: [...p.values, { label: '', type: 'checkbutton' }],
+      values: [...p.values, { id: crypto.randomUUID(), label: '', type: 'checkbutton' }],
     }));
   }
 
@@ -126,6 +141,29 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
       ...p,
       values: p.values.map((v, i) => (i === index ? { ...v, ...patch } : v)),
     }));
+  }
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      setForm((p) => {
+        const oldIndex = p.values.findIndex((v) => v.id === active.id);
+        const newIndex = p.values.findIndex((v) => v.id === over.id);
+
+        return {
+          ...p,
+          values: arrayMove(p.values, oldIndex, newIndex),
+        };
+      });
+    }
   }
 
   function validate(current: ItemListFormState) {
@@ -234,66 +272,35 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         {errors.valuesRoot && <p className="text-sm text-red-600">{errors.valuesRoot}</p>}
 
         <div className="space-y-3">
-          {form.values.map((v, index) => {
-            const ve = errors.values?.[index];
-            return (
-              <div
-                key={index}
-                className="relative rounded-2xl border border-gray-100 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-white/5"
-              >
-                <div className="bg-brand-200 rounded-t-2xl border-b border-gray-200 p-5 pb-0 dark:border-gray-800">
-                  <div className="flex items-center justify-between pb-3">
-                    <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                      {t('forms:items.common.valueIndex', { index: index + 1 })}
-                    </h4>
-                    <button
-                      type="button"
-                      onClick={() => removeValue(index)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-black bg-gray-50 text-black transition-colors enabled:hover:border-red-100 enabled:hover:bg-red-50 enabled:hover:text-red-500 disabled:opacity-30 dark:border-gray-700 enabled:dark:hover:bg-red-500/10"
-                      disabled={form.values.length === 1}
-                      title={t('remove')}
-                    >
-                      <TrashBinIcon className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
-                <div className="p-5">
-                  <div className="grid gap-6 md:grid-cols-12">
-                    <div className="md:col-span-8 lg:col-span-9">
-                      <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
-                        {t('label')}
-                      </Label>
-                      <input
-                        className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
-                        value={v.label}
-                        onChange={(e) => updateValue(index, { label: e.target.value })}
-                        placeholder={t('forms:items.list.placeholderValue')}
-                      />
-                      {ve?.label && <p className="text-sm text-red-600">{ve.label}</p>}
-                    </div>
-
-                    <div className="md:col-span-4 lg:col-span-3">
-                      <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
-                        {t('type')}
-                      </Label>
-                      <Select
-                        options={[
-                          { value: 'checkbutton', label: 'checkbutton' },
-                          { value: 'checkbutton_year', label: 'checkbutton_year' },
-                          { value: 'note', label: 'note' },
-                        ]}
-                        defaultValue={v.type}
-                        placeholder={t('select')}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2"
-                        onChange={(e) => updateValue(index, { type: e as ValueType })}
-                      />
-                      {ve?.type && <p className="text-sm text-red-600">{ve.type}</p>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={form.values.map((v) => v.id)} strategy={verticalListSortingStrategy}>
+              {form.values.map((v, index) => {
+                const ve = errors.values?.[index];
+                return (
+                  <SortableValueCard
+                    key={v.id}
+                    id={v.id}
+                    index={index}
+                    value={v}
+                    error={ve}
+                    removeValue={removeValue}
+                    updateValue={updateValue}
+                    disabledRemove={form.values.length === 1}
+                    valueTypes={[
+                      { value: 'checkbutton', label: 'checkbutton' },
+                      { value: 'checkbutton_year', label: 'checkbutton_year' },
+                      { value: 'checkbutton_text', label: 'checkbutton_text' },
+                      { value: 'note', label: 'note' },
+                    ]}
+                  />
+                );
+              })}
+            </SortableContext>
+          </DndContext>
 
           <div className="flex flex-wrap items-center justify-center gap-3 py-4">
             <button
