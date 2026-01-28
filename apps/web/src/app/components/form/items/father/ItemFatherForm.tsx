@@ -63,11 +63,11 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         () =>
             z.object({
                 itemLabel: z.string().min(1, t('validation:required')),
-                eyeScope: z.nativeEnum(EyeScope),
+                eyeScope: z.enum(EyeScope),
                 children: z.array(z.object({
                     label: z.string().min(1, t('validation:required')),
                     type: z.string(),
-                    eyeScope: z.nativeEnum(EyeScope),
+                    eyeScope: z.enum(EyeScope),
                     values: z.array(z.object({
                         label: z.string().min(1, t('validation:required')),
                         type: z.string()

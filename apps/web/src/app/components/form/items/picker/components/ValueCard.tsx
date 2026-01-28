@@ -51,7 +51,7 @@ export function ValueCard({
       <div className={'rounded-t-2xl p-5 pb-0 border-b border-gray-200 dark:border-gray-800 bg-brand-200'}>
         <div className="flex items-center justify-between  pb-3">
           <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-            {t('forms:items.picker.valueIndex', { index: index + 1 })}
+            {t('forms:items.common.valueIndex', { index: index + 1 })}
           </h4>
           <button
             type="button"

@@ -673,7 +673,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="flex items-center gap-2 text-sm font-bold tracking-widest text-gray-400 uppercase">
             <span className="bg-brand-500 h-1 w-4 rounded-full"></span>
-            {t('forms:items.picker.valueDefinitions')}
+            {t('forms:items.common.valueDefinitions')}
           </h3>
         </div>
 

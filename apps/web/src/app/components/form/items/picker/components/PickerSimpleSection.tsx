@@ -34,7 +34,7 @@ export function PickerSimpleSection({
     <div className="space-y-4">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-          {t('forms:items.picker.configLabel')}
+          {t('forms:items.common.configLabel')}
         </span>
       </div>
       <div className="grid gap-5 sm:grid-cols-3">

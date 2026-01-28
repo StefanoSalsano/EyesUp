@@ -63,7 +63,10 @@
     "common": {
       "bothEyes": "Entrambi gli occhi",
       "separateEyes": "Occhi separati",
-      "generalInfo": "Informazioni item"
+      "generalInfo": "Informazioni item",
+      "configLabel": "Configurazione Valori",
+      "valueDefinitions": "Definizioni Valori",
+      "valueIndex": "Valore #{{index}}"
     },
     "list": {
       "placeholderItem": "Es. Anamnesi",
@@ -90,7 +93,6 @@
       "extraFields": "Campi extra",
       "addExtraFields": "Aggiungi campo extra",
       "removeExtraFields": "Rimuovi campo extra",
-      "valueIndex": "Valore #{{index}}",
       "types": {
         "simple": "Picker Semplice",
         "advanced": "Picker Avanzato",
@@ -99,11 +101,7 @@
       "extraTypes": {
         "string": "Testo",
         "number": "Numero"
-      },
-      "configLabel": "Configurazione Valori",
-      "valueDefinitions": "Definizioni Valori",
-      "children": "Sotto-Item (Children)",
-      "addChild": "Aggiungi Sotto-Item"
+      }
     },
     "father": {
       "placeholderItem": "Es. Segmento Anteriore",

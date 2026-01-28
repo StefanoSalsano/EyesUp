@@ -59,7 +59,7 @@ export function ValueAdvancedConfig({
             <div className="rounded-xl border bg-white p-5 shadow-sm dark:bg-white/5">
                 <div className="mb-4 flex items-center justify-between">
                     <span className="text-xs font-bold tracking-widest text-gray-400 uppercase">
-                        {t('forms:items.picker.configLabel')}
+                        {t('forms:items.common.configLabel')}
                     </span>
                 </div>
                 <div className="grid gap-5 sm:grid-cols-3">

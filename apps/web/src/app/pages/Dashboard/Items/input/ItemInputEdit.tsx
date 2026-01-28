@@ -18,7 +18,7 @@ export function ItemInputEdit() {
             {t('items:page.itemData')}
           </h3>
         </div>
-        <div className="space-y-6 p-5 lg:p-6">
+        <div className="space-y-6">
           <ItemInputForm mode={'edit'} itemId={id} initialData={item} />
         </div>
       </div>
