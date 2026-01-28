@@ -90,4 +90,10 @@ export class CreateItemDto {
   @ValidateNested({ each: true })
   @Type(() => CreateValueDefDto)
   values?: CreateValueDefDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateItemDto)
+  children?: CreateItemDto[];
 }

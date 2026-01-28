@@ -15,7 +15,7 @@ export function ItemTextCreate() {
             {t('items:page.itemData')}
           </h3>
         </div>
-        <div className="space-y-6 p-5 lg:p-6">
+        <div className="space-y-6">
           <ItemTextForm mode={'create'} />
         </div>
       </div>

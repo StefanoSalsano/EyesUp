@@ -17,7 +17,7 @@ import { GetItemTreeQueryDto } from './dto/get-item-tree.query.dto';
 
 @Injectable()
 export class ItemsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async create(dto: CreateItemDto) {
     const parentId = dto.parentId ?? null;
@@ -64,6 +64,30 @@ export class ItemsService {
         dictionaryId: v.dictionaryId ?? null,
       })) ?? [];
 
+    const childrenData = (dto.children ?? []).map((child, i) => ({
+      templateVersionId: dto.templateVersionId,
+      label: child.label,
+      type: child.type,
+      seq: child.seq ?? i + 1,
+      eyeScope: child.eyeScope ?? undefined,
+      description: child.description ?? null,
+      status: child.status ?? undefined,
+      values: {
+        create: child.values?.map((v, vi) => ({
+          label: v.label,
+          type: v.type,
+          seq: v.seq ?? vi + 1,
+          min: v.min ?? null,
+          max: v.max ?? null,
+          interval: v.interval ?? null,
+          dataJson: v.dataJson ?? null,
+          metaJson: v.metaJson ?? null,
+          def: v.def ?? null,
+          dictionaryId: v.dictionaryId ?? null,
+        })) ?? []
+      }
+    }));
+
     try {
       return await this.prisma.prisma.itemDef.create({
         data: {
@@ -77,13 +101,10 @@ export class ItemsService {
           description: dto.description ?? null,
           status: dto.status ?? undefined,
 
-          ...(valuesCreate.length
-            ? {
-                values: { create: valuesCreate },
-              }
-            : {}),
+          ...(valuesCreate.length ? { values: { create: valuesCreate } } : {}),
+          ...(childrenData.length ? { children: { create: childrenData } } : {}),
         } as Prisma.ItemDefUncheckedCreateInput,
-        include: { values: true },
+        include: { values: true, children: { include: { values: true } } },
       });
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -137,7 +158,10 @@ export class ItemsService {
     const item = await this.prisma.prisma.itemDef.findUnique({
       where: { id },
       include: {
-        children: { orderBy: [{ seq: 'asc' }, { id: 'asc' }] },
+        children: {
+          include: { values: { orderBy: [{ seq: 'asc' }, { id: 'asc' }] } },
+          orderBy: [{ seq: 'asc' }, { id: 'asc' }],
+        },
         values: { orderBy: [{ seq: 'asc' }, { id: 'asc' }] },
       },
     });
@@ -195,11 +219,12 @@ export class ItemsService {
                 itemDefId: id,
                 label: v.label,
                 type: v.type,
-                seq: v.seq ?? idx,
+                seq: v.seq ?? idx + 1,
                 min: v.min ?? null,
                 max: v.max ?? null,
                 interval: v.interval ?? null,
-                dataJson: v.dataJson ?? null,
+                dataJson: v.dataJson ? (v.dataJson) : null,
+                metaJson: v.metaJson ? (v.metaJson) : null,
                 def: v.def ?? null,
                 dictionaryId: v.dictionaryId ?? null,
               })),
@@ -207,15 +232,52 @@ export class ItemsService {
           }
         }
 
-        // 3) return item + values aggiornati
+        // 3) children (replace completo come per i values)
+        if (dto.children !== undefined) {
+          await tx.itemDef.deleteMany({ where: { parentId: id } });
+
+          for (const [idx, child] of dto.children.entries()) {
+            await tx.itemDef.create({
+              data: {
+                templateVersionId: existing.templateVersionId,
+                label: child.label,
+                type: child.type,
+                seq: child.seq ?? idx + 1,
+                eyeScope: child.eyeScope ?? undefined,
+                parentId: id,
+                description: child.description ?? null,
+                status: child.status ?? undefined,
+                values: {
+                  create: child.values?.map((v, vi) => ({
+                    label: v.label,
+                    type: v.type,
+                    seq: v.seq ?? vi + 1,
+                    min: v.min ?? null,
+                    max: v.max ?? null,
+                    interval: v.interval ?? null,
+                    dataJson: v.dataJson ? (v.dataJson) : null,
+                    metaJson: v.metaJson ? (v.metaJson) : null,
+                    def: v.def ?? null,
+                    dictionaryId: v.dictionaryId ?? null,
+                  })) ?? []
+                }
+              } as Prisma.ItemDefUncheckedCreateInput
+            });
+          }
+        }
+
+        // 4) return item + values + children aggiornati
         return tx.itemDef.findUnique({
           where: { id },
-          include: { values: { orderBy: { seq: 'asc' } } },
+          include: {
+            values: { orderBy: { seq: 'asc' } },
+            children: { include: { values: { orderBy: { seq: 'asc' } } }, orderBy: { seq: 'asc' } }
+          },
         });
       });
     } catch (e) {
       if (e instanceof PrismaClientKnownRequestError && e.code === 'P2002') {
-        throw new BadRequestException('Conflitto unique durante update item/values');
+        throw new BadRequestException('Conflitto unique durante update item/values/children');
       }
       throw e;
     }
@@ -309,26 +371,42 @@ export class ItemsService {
     };
     sortRec(roots);
 
-    // ✅ FILTER (label) su items/sub-items/values, mantenendo gli antenati
-    const term = query.label?.trim();
-    if (term) {
-      const needle = term.toLowerCase();
+    // ✅ FILTER (itemLabel AND valueLabel)
+    const itemLabel = query.itemLabel?.trim();
+    const valueLabel = query.valueLabel?.trim();
 
-      const matches = (s?: string | null) => (s ?? '').toLowerCase().includes(needle);
+    if (itemLabel || valueLabel) {
+      const itemNeedle = itemLabel?.toLowerCase();
+      const valueNeedle = valueLabel?.toLowerCase();
 
       const filterNodeRec = (node: ItemTreeNodeDto): ItemTreeNodeDto | null => {
         const filteredChildren = node.children
           .map(filterNodeRec)
           .filter((x): x is ItemTreeNodeDto => x !== null);
 
-        const filteredValues = node.values.filter((v) => matches(v.label));
+        const itemMatchesSelf = itemNeedle ? node.label.toLowerCase().includes(itemNeedle) : true;
+        const filteredValues = valueNeedle
+          ? node.values.filter((v) => v.label.toLowerCase().includes(valueNeedle))
+          : node.values;
 
-        const selfMatch = matches(node.label);
-        const keep = selfMatch || filteredChildren.length > 0 || filteredValues.length > 0;
+        let keep = true;
+
+        if (itemNeedle && valueNeedle) {
+          // AND logico: deve soddisfare il filtro item (o avere figli che lo fanno)
+          // E il filtro value (o avere figli che lo fanno)
+          const satisfiesItem = itemMatchesSelf || filteredChildren.length > 0;
+          const satisfiesValue = filteredValues.length > 0 || filteredChildren.length > 0;
+          keep = satisfiesItem && satisfiesValue;
+        } else if (itemNeedle) {
+          // Solo filtro item
+          keep = itemMatchesSelf || filteredChildren.length > 0;
+        } else if (valueNeedle) {
+          // Solo filtro value
+          keep = filteredValues.length > 0 || filteredChildren.length > 0;
+        }
 
         if (!keep) return null;
 
-        // mantieni struttura, ma con children/values filtrati
         return {
           ...node,
           children: filteredChildren,
@@ -336,7 +414,9 @@ export class ItemsService {
         };
       };
 
-      const filteredRoots = roots.map(filterNodeRec).filter((x): x is ItemTreeNodeDto => x !== null);
+      const filteredRoots = roots
+        .map(filterNodeRec)
+        .filter((x): x is ItemTreeNodeDto => x !== null);
 
       return { templateVersionId, items: filteredRoots };
     }

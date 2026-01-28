@@ -8,5 +8,9 @@ export class GetItemTreeQueryDto {
 
   @IsOptional()
   @IsString()
-  label?: string;
+  itemLabel?: string;
+
+  @IsOptional()
+  @IsString()
+  valueLabel?: string;
 }

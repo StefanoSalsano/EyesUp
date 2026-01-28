@@ -1,0 +1,79 @@
+import { EyeScope, FormMode, ItemTreeNodeDto } from '@eyesup/contracts';
+
+export type ValueType = 'picker_simple' | 'picker_advanced' | 'note';
+export type ExtraType = 'string' | 'number';
+
+export type PickerExtra = {
+    key: 'extra1' | 'extra2';
+    label: string;
+    type: ExtraType
+};
+
+export type PickerRow = {
+    key: string;
+    cols: string[];
+    extras?: {
+        extra1?: string | number;
+        extra2?: string | number;
+    };
+};
+
+export type PickerConfig = {
+    min: number;
+    max: number;
+    interval: number;
+    columns: string[];
+    extras: PickerExtra[];
+    rows: PickerRow[];
+};
+
+export type PickerAdvancedValueState = {
+    label: string;
+    type: 'picker_advanced';
+    config: PickerConfig;
+};
+
+export type PickerSimpleValueState = {
+    label: string;
+    type: 'picker_simple';
+    min: number;
+    max: number;
+    interval: number;
+};
+
+export type NoteValueState = {
+    label: string;
+    type: 'note';
+};
+
+export type ItemPickerFormValueState = PickerAdvancedValueState | PickerSimpleValueState | NoteValueState;
+
+export type ItemPickerFormState = {
+    itemLabel: string;
+    eyeScope: EyeScope;
+    values: ItemPickerFormValueState[];
+};
+
+export interface ItemPickerFormProps {
+    mode: FormMode;
+    itemId?: string;
+    initialData?: ItemTreeNodeDto;
+}
+
+export type PickerNumberDraft = {
+    min: string;
+    max: string;
+    interval: string
+};
+
+export type ConfigErrorKey = 'min' | 'max' | 'interval' | 'columns' | 'extras' | 'rows';
+
+export type ValueFieldErrors = Partial<Record<'label' | 'type', string>> & {
+    config?: Partial<Record<ConfigErrorKey, string>>;
+};
+
+export type FieldErrors = {
+    itemLabel?: string;
+    valuesRoot?: string;
+    values?: ValueFieldErrors[];
+};
