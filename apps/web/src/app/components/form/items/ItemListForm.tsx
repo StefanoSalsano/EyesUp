@@ -8,7 +8,7 @@ import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 import Form from '@fe/app/components/form/Form';
-import { GeneralInfoSection } from '@fe/app/components/form/items/GeneralInfoSection';
+import { GeneralInfoSection } from '@fe/app/components/form/items/components/GeneralInfoSection';
 import { PlusIcon } from '@fe/app/icons';
 import {
   DndContext,
@@ -25,7 +25,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { SortableValueCard } from './SortableValueCard';
+import { SortableValueCard } from './components/SortableValueCard';
 
 type ValueType = 'checkbutton' | 'checkbutton_year' | 'checkbutton_text' | 'note';
 

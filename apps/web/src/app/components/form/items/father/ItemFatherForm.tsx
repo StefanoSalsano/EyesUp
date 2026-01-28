@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { EyeScope, ItemTreeNodeDto, ItemTreeResponseDto } from '@eyesup/contracts';
 import Form from '@fe/app/components/form/Form';
 
-import { GeneralInfoSection } from '../GeneralInfoSection';
+import { GeneralInfoSection } from '../components/GeneralInfoSection';
 import { FormFooter } from '../picker/components/FormFooter';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
