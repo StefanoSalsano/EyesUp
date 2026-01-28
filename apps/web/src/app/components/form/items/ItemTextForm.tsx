@@ -3,12 +3,14 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
 import Label from '@fe/app/components/form/Label';
-import Select from '@fe/app/components/form/Select';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
 import { EyeScope, FormMode, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
+import Form from '@fe/app/components/form/Form';
+import { GeneralInfoSection } from '@fe/app/components/form/items/GeneralInfoSection';
+import { PlusIcon, TrashBinIcon } from '@fe/app/icons';
 
 type ValueType = 'text';
 
@@ -67,12 +69,12 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
       values:
         Array.isArray(item?.values) && item.values.length
           ? item.values
-              .slice()
-              .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
-              .map((v: ValueDefDto) => ({
-                label: v.label ?? '',
-                type: 'text' as const, // 🔒 fisso
-              }))
+            .slice()
+            .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+            .map((v: ValueDefDto) => ({
+              label: v.label ?? '',
+              type: 'text' as const, // 🔒 fisso
+            }))
           : [{ label: '', type: 'text' }],
     };
   }
@@ -200,44 +202,23 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 bg-white">
-      <div className="grid gap-8 sm:grid-cols-3">
-        <div className="sm:col-span-2">
-          <Label className="block text-sm font-medium">{t('label')}</Label>
-          <input
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 h-11"
-            value={form.itemLabel}
-            onChange={(e) => setItemLabel(e.target.value)}
-            placeholder={t('forms:items.text.placeholderItem')}
-          />
-          {errors.itemLabel && <p className="text-sm text-red-600">{errors.itemLabel}</p>}
-        </div>
+    <Form onSubmit={onSubmit} className="space-y-8 bg-white dark:bg-transparent">
+      {/* --- SEZIONE INFORMAZIONI GENERALI --- */}
+      <GeneralInfoSection
+        itemLabel={form.itemLabel}
+        eyeScope={form.eyeScope}
+        setItemLabel={setItemLabel}
+        setEyeScope={setEyeScope}
+        error={errors.itemLabel}
+      />
 
-        <div>
-          <Label className="block text-sm font-medium">{t('eyeScope')}</Label>
-          <Select
-            options={[
-              { value: EyeScope.double, label: t('forms:items.common.separateEyes') },
-              { value: EyeScope.single, label: t('forms:items.common.bothEyes') },
-            ]}
-            defaultValue={form.eyeScope}
-            placeholder={t('select')}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
-            onChange={(e) => setEyeScope(e as EyeScope)}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold">{t('values')}</h3>
-          <button
-            type="button"
-            onClick={addValue}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
-          >
-            {t('addValue')}
-          </button>
+      {/* --- SEZIONE DEFINIZIONI VALORI --- */}
+      <div className="space-y-6 p-5 lg:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="flex items-center gap-2 text-sm font-bold tracking-widest text-gray-400 uppercase">
+            <span className="bg-brand-500 h-1 w-4 rounded-full"></span>
+            {t('forms:items.common.valueDefinitions')}
+          </h3>
         </div>
 
         {errors.valuesRoot && <p className="text-sm text-red-600">{errors.valuesRoot}</p>}
@@ -246,37 +227,60 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
           {form.values.map((v, index) => {
             const ve = errors.values?.[index];
             return (
-              <div key={index} className="rounded-lg border border-gray-200 p-3">
-                <div className="grid gap-2 sm:grid-cols-3">
-                  <div className="sm:col-span-3">
-                    <Label className="block text-sm font-medium">{t('label')}</Label>
-                    <input
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 h-11"
-                      value={v.label}
-                      onChange={(e) => updateValue(index, { label: e.target.value })}
-                      placeholder={t('forms:items.text.placeholderValue')}
-                    />
-                    {ve?.label && <p className="text-sm text-red-600">{ve.label}</p>}
+              <div
+                key={index}
+                className="relative rounded-2xl border border-gray-100 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-white/5"
+              >
+                <div className="bg-brand-200 rounded-t-2xl border-b border-gray-200 p-5 pb-0 dark:border-gray-800">
+                  <div className="flex items-center justify-between pb-3">
+                    <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                      {t('forms:items.common.valueIndex', { index: index + 1 })}
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => removeValue(index)}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-black bg-gray-50 text-black transition-colors enabled:hover:border-red-100 enabled:hover:bg-red-50 enabled:hover:text-red-500 disabled:opacity-30 dark:border-gray-700 enabled:dark:hover:bg-red-500/10"
+                      disabled={form.values.length === 1}
+                      title={t('remove')}
+                    >
+                      <TrashBinIcon className="h-5 w-5" />
+                    </button>
                   </div>
                 </div>
-
-                <div className="mt-3 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => removeValue(index)}
-                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50"
-                    disabled={form.values.length === 1}
-                  >
-                    {t('remove')}
-                  </button>
+                <div className="p-5">
+                  <div className="grid gap-6 md:grid-cols-12">
+                    <div className="md:col-span-12 lg:col-span-12">
+                      <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
+                        {t('label')}
+                      </Label>
+                      <input
+                        className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
+                        value={v.label}
+                        onChange={(e) => updateValue(index, { label: e.target.value })}
+                        placeholder={t('forms:items.text.placeholderValue')}
+                      />
+                      {ve?.label && <p className="text-sm text-red-600">{ve.label}</p>}
+                    </div>
+                  </div>
                 </div>
               </div>
             );
           })}
+
+          <div className="flex flex-wrap items-center justify-center gap-3 py-4">
+            <button
+              type="button"
+              onClick={addValue}
+              className="hover:border-brand-300 hover:text-brand-600 dark:hover:border-brand-500 dark:hover:text-brand-400 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 px-5 py-3 text-xs font-bold tracking-wider text-gray-600 uppercase shadow-sm transition-all hover:bg-white active:scale-95 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
+            >
+              <PlusIcon className="h-5 w-5 shrink-0" />
+              {t('addValue')}
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-3 border-t p-5 lg:p-6">
         <Button
           variant="outline"
           type="button"
@@ -296,6 +300,6 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
           {mode === 'create' ? t('forms:items.buttons.add') : t('forms:items.buttons.edit')}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }
