@@ -5,7 +5,6 @@ import { EyeScope, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@ey
 import Form from '@fe/app/components/form/Form';
 
 import { PickerSimpleSection } from '@fe/app/components/form/items/picker/components/PickerSimpleSection';
-import { ValueCard } from '@fe/app/components/form/items/picker/components/ValueCard';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
@@ -16,6 +15,23 @@ import { GeneralInfoSection } from '../components/GeneralInfoSection';
 import { ValueAdvancedConfig } from './components/ValueAdvancedConfig';
 import { PickerValueActions } from './components/PickerValueActions';
 import { FormFooter } from './components/FormFooter';
+import { SortablePickerValueCard } from './components/SortablePickerValueCard';
+
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 
 import {
   ValueType,
@@ -149,6 +165,7 @@ const EMPTY_STATE: ItemPickerFormState = {
   eyeScope: EyeScope.double,
   values: [
     {
+      id: crypto.randomUUID(),
       label: '',
       type: 'picker_advanced',
       config: emptyPickerConfig(),
@@ -170,7 +187,7 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
           .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
           .map((v: ValueDefDto) => {
             const vtRaw = (v.type ?? 'picker') as string;
-            if (vtRaw === 'note') return { label: v.label ?? '', type: 'note' as const };
+            if (vtRaw === 'note') return { id: crypto.randomUUID(), label: v.label ?? '', type: 'note' as const };
 
             // legacy "picker" => advanced
             const min = normalizeNumber(v.min);
@@ -216,6 +233,7 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
             const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
 
             return {
+              id: crypto.randomUUID(),
               label: v.label ?? '',
               type: 'picker_advanced' as const,
               config: bcva ? applyBcvaToConfig(cfg) : cfg,
@@ -404,10 +422,11 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       values: [
         ...p.values,
         type === 'note'
-          ? { label: '', type: 'note' }
+          ? { id: crypto.randomUUID(), label: '', type: 'note' }
           : type === 'picker_simple'
-            ? { label: '', type: 'picker_simple', min: 0, max: 1, interval: 0.1 }
+            ? { id: crypto.randomUUID(), label: '', type: 'picker_simple', min: 0, max: 1, interval: 0.1 }
             : {
+              id: crypto.randomUUID(),
               label: '',
               type: 'picker_advanced',
               config: isBcvaItemLabel(p.itemLabel)
@@ -435,6 +454,29 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       ...p,
       values: p.values.map((v, i) => (i === index ? ({ ...v, ...patch } as typeof v) : v)),
     }));
+  }
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      setForm((p) => {
+        const oldIndex = p.values.findIndex((v) => v.id === active.id);
+        const newIndex = p.values.findIndex((v) => v.id === over.id);
+
+        return {
+          ...p,
+          values: arrayMove(p.values, oldIndex, newIndex),
+        };
+      });
+    }
   }
 
   function updatePickerConfig(index: number, patch: Partial<PickerConfig>) {
@@ -680,273 +722,282 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         {errors.valuesRoot && <p className="text-sm text-red-600">{errors.valuesRoot}</p>}
 
         <div className="space-y-3">
-          {form.values.map((v, index) => {
-            const ve = errors.values?.[index];
-            const typeValue = v.type as ValueType;
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={form.values.map((v) => v.id)} strategy={verticalListSortingStrategy}>
+              {form.values.map((v, index) => {
+                const ve = errors.values?.[index];
+                const typeValue = v.type as ValueType;
 
-            return (
-              <ValueCard
-                key={index}
-                index={index}
-                valueLabel={v.label}
-                type={typeValue}
-                isAdvanced={v.type === 'picker_advanced'}
-                isSimple={v.type === 'picker_simple'}
-                computedLabelForAdvanced={
-                  v.type === 'picker_advanced' ? createPickerLabel(v.config.columns) : undefined
-                }
-                labelError={ve?.label}
-                typeError={ve?.type}
-                onChangeLabel={(next) => updateValue(index, { label: next })}
-                onChangeType={(next) => {
-                  if (next === v.type) return;
-
-                  const currentLabel =
-                    v.type === 'picker_advanced' ? createPickerLabel(v.config.columns) : v.label;
-
-                  if (next === 'note') {
-                    updateValue(index, { type: 'note', label: currentLabel });
-                  } else if (next === 'picker_simple') {
-                    if (v.type === 'picker_advanced') {
-                      updateValue(index, {
-                        type: 'picker_simple',
-                        label: currentLabel,
-                        min: v.config.min,
-                        max: v.config.max,
-                        interval: v.config.interval,
-                      });
-                    } else {
-                      const sv = v as PickerSimpleValueState;
-                      updateValue(index, {
-                        type: 'picker_simple',
-                        label: currentLabel,
-                        min: sv.min ?? 0,
-                        max: sv.max ?? 1,
-                        interval: sv.interval ?? 0.1,
-                      });
+                return (
+                  <SortablePickerValueCard
+                    key={v.id}
+                    id={v.id}
+                    index={index}
+                    valueLabel={v.label}
+                    type={typeValue}
+                    isAdvanced={v.type === 'picker_advanced'}
+                    isSimple={v.type === 'picker_simple'}
+                    computedLabelForAdvanced={
+                      v.type === 'picker_advanced' ? createPickerLabel(v.config.columns) : undefined
                     }
-                  } else {
-                    const cfg = v.type === 'picker_advanced' ? v.config : emptyPickerConfig();
-                    updateValue(index, {
-                      type: 'picker_advanced',
-                      label: currentLabel,
-                      config: bcva ? applyBcvaToConfig(cfg) : cfg,
-                    });
-                  }
+                    labelError={ve?.label}
+                    typeError={ve?.type}
+                    onChangeLabel={(next) => updateValue(index, { label: next })}
+                    onChangeType={(next) => {
+                      if (next === v.type) return;
 
-                  setDrafts((p) => {
-                    const nextDrafts = { ...p };
-                    delete nextDrafts[index];
-                    return nextDrafts;
-                  });
-                }}
-                onRemove={() => removeValue(index)}
-                disableRemove={form.values.length === 1}
-                simpleSection={
-                  v.type === 'picker_simple' ? (
-                    <PickerSimpleSection
-                      min={v.min}
-                      max={v.max}
-                      interval={v.interval}
-                      normalizeNumber={normalizeNumber}
-                      onChange={(patch) => updateValue(index, patch)}
-                    />
-                  ) : null
-                }
-                advancedSection={
-                  v.type === 'picker_advanced' ? (
-                    <ValueAdvancedConfig
-                      index={index}
-                      config={v.config}
-                      bcva={bcva}
-                      draft={getDraft(index, v.config, drafts)}
-                      errors={ve}
-                      setDrafts={setDrafts}
-                      updatePickerConfig={updatePickerConfig}
-                      regenPickerRows={regenPickerRows}
-                      normalizeNumber={normalizeNumber}
-                      onAddColumn={() => {
-                        updatePickerConfig(index, {
-                          columns: [...v.config.columns, `Label colonna ${v.config.columns.length + 1}`],
+                      const currentLabel =
+                        v.type === 'picker_advanced' ? createPickerLabel(v.config.columns) : v.label;
+
+                      if (next === 'note') {
+                        updateValue(index, { type: 'note', label: currentLabel });
+                      } else if (next === 'picker_simple') {
+                        if (v.type === 'picker_advanced') {
+                          updateValue(index, {
+                            type: 'picker_simple',
+                            label: currentLabel,
+                            min: v.config.min,
+                            max: v.config.max,
+                            interval: v.config.interval,
+                          });
+                        } else {
+                          const sv = v as PickerSimpleValueState;
+                          updateValue(index, {
+                            type: 'picker_simple',
+                            label: currentLabel,
+                            min: sv.min ?? 0,
+                            max: sv.max ?? 1,
+                            interval: sv.interval ?? 0.1,
+                          });
+                        }
+                      } else {
+                        const cfg = v.type === 'picker_advanced' ? v.config : emptyPickerConfig();
+                        updateValue(index, {
+                          type: 'picker_advanced',
+                          label: currentLabel,
+                          config: bcva ? applyBcvaToConfig(cfg) : cfg,
                         });
+                      }
 
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((r) => ({
-                              ...r,
-                              cols: [...(r.cols ?? []), ''].slice(0, 4),
+                      setDrafts((p) => {
+                        const nextDrafts = { ...p };
+                        delete nextDrafts[index];
+                        return nextDrafts;
+                      });
+                    }}
+                    onRemove={() => removeValue(index)}
+                    disableRemove={form.values.length === 1}
+                    simpleSection={
+                      v.type === 'picker_simple' ? (
+                        <PickerSimpleSection
+                          min={v.min}
+                          max={v.max}
+                          interval={v.interval}
+                          normalizeNumber={normalizeNumber}
+                          onChange={(patch) => updateValue(index, patch)}
+                        />
+                      ) : null
+                    }
+                    advancedSection={
+                      v.type === 'picker_advanced' ? (
+                        <ValueAdvancedConfig
+                          index={index}
+                          config={v.config}
+                          bcva={bcva}
+                          draft={getDraft(index, v.config, drafts)}
+                          errors={ve}
+                          setDrafts={setDrafts}
+                          updatePickerConfig={updatePickerConfig}
+                          regenPickerRows={regenPickerRows}
+                          normalizeNumber={normalizeNumber}
+                          onAddColumn={() => {
+                            updatePickerConfig(index, {
+                              columns: [...v.config.columns, `Label colonna ${v.config.columns.length + 1}`],
+                            });
+
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((r) => ({
+                                  ...r,
+                                  cols: [...(r.cols ?? []), ''].slice(0, 4),
+                                }));
+                                const nextCfg = { ...vva.config, rows: nextRows };
+                                return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
+                              }),
                             }));
-                            const nextCfg = { ...vva.config, rows: nextRows };
-                            return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
-                          }),
-                        }));
-                      }}
-                      onRemoveColumn={() => {
-                        updatePickerConfig(index, { columns: v.config.columns.slice(0, -1) });
+                          }}
+                          onRemoveColumn={() => {
+                            updatePickerConfig(index, { columns: v.config.columns.slice(0, -1) });
 
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((r) => ({
-                              ...r,
-                              cols: (r.cols ?? []).slice(0, Math.max(1, vva.config.columns.length - 1)),
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((r) => ({
+                                  ...r,
+                                  cols: (r.cols ?? []).slice(0, Math.max(1, vva.config.columns.length - 1)),
+                                }));
+                                const nextCfg = { ...vva.config, rows: nextRows };
+                                return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
+                              }),
                             }));
-                            const nextCfg = { ...vva.config, rows: nextRows };
-                            return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
-                          }),
-                        }));
-                      }}
-                      onChangeColumnLabel={(ci, value) => {
-                        const next = v.config.columns.slice();
-                        next[ci] = value;
-                        updatePickerConfig(index, { columns: next });
+                          }}
+                          onChangeColumnLabel={(ci, value) => {
+                            const next = v.config.columns.slice();
+                            next[ci] = value;
+                            updatePickerConfig(index, { columns: next });
 
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((r) => {
-                              const cols = (r.cols ?? []).slice(0, 4);
-                              while (cols.length < next.length) cols.push('');
-                              return { ...r, cols: cols.slice(0, 4) };
-                            });
-                            const nextCfg = { ...vva.config, rows: nextRows };
-                            return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
-                          }),
-                        }));
-                      }}
-                      onAddExtra={() => {
-                        const nextKey = v.config.extras.find((x) => x.key === 'extra1')
-                          ? 'extra2'
-                          : 'extra1';
-
-                        updatePickerConfig(index, {
-                          extras: [
-                            ...v.config.extras,
-                            {
-                              key: nextKey,
-                              label: nextKey === 'extra1' ? 'Label extra 1' : 'Label extra 2',
-                              type: 'string',
-                            },
-                          ],
-                        });
-
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((r) => ({
-                              ...r,
-                              extras: { ...(r.extras ?? {}), [nextKey]: '' },
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((r) => {
+                                  const cols = (r.cols ?? []).slice(0, 4);
+                                  while (cols.length < next.length) cols.push('');
+                                  return { ...r, cols: cols.slice(0, 4) };
+                                });
+                                const nextCfg = { ...vva.config, rows: nextRows };
+                                return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
+                              }),
                             }));
-                            return { ...vva, config: { ...vva.config, rows: nextRows } };
-                          }),
-                        }));
-                      }}
-                      onRemoveExtra={() => {
-                        const removed = v.config.extras[v.config.extras.length - 1];
+                          }}
+                          onAddExtra={() => {
+                            const nextKey = v.config.extras.find((x) => x.key === 'extra1')
+                              ? 'extra2'
+                              : 'extra1';
 
-                        updatePickerConfig(index, { extras: v.config.extras.slice(0, -1) });
-
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((r) => {
-                              const ex = { ...(r.extras ?? {}) };
-                              delete ex[removed.key];
-                              return { ...r, extras: ex };
+                            updatePickerConfig(index, {
+                              extras: [
+                                ...v.config.extras,
+                                {
+                                  key: nextKey,
+                                  label: nextKey === 'extra1' ? 'Label extra 1' : 'Label extra 2',
+                                  type: 'string',
+                                },
+                              ],
                             });
-                            return { ...vva, config: { ...vva.config, rows: nextRows } };
-                          }),
-                        }));
-                      }}
-                      onChangeExtraLabel={(ei, value) => {
-                        if (bcva) return;
-                        const next = v.config.extras.slice();
-                        next[ei] = { ...next[ei], label: value };
-                        updatePickerConfig(index, { extras: next });
-                      }}
-                      onChangeExtraType={(ei, nextType) => {
-                        if (bcva) return;
 
-                        const next = v.config.extras.slice();
-                        const ex = next[ei];
-                        next[ei] = { ...ex, type: nextType };
-                        updatePickerConfig(index, { extras: next });
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((r) => ({
+                                  ...r,
+                                  extras: { ...(r.extras ?? {}), [nextKey]: '' },
+                                }));
+                                return { ...vva, config: { ...vva.config, rows: nextRows } };
+                              }),
+                            }));
+                          }}
+                          onRemoveExtra={() => {
+                            const removed = v.config.extras[v.config.extras.length - 1];
 
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((r) => {
-                              const raw = r.extras?.[ex.key as keyof NonNullable<PickerRow['extras']>];
-                              const val =
-                                nextType === 'number'
-                                  ? normalizeNumber(raw)
-                                  : typeof raw === 'string'
-                                    ? raw
-                                    : '';
-                              return { ...r, extras: { ...(r.extras ?? {}), [ex.key]: val } };
-                            });
-                            return { ...vva, config: { ...vva.config, rows: nextRows } };
-                          }),
-                        }));
-                      }}
-                      onChangeCol={(ri, ci, value) => {
-                        if (ci === 0) return; // safety: column 0 is read-only key
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((rr, rri) => {
-                              if (rri !== ri) return rr;
-                              const nextCols = (rr.cols ?? []).slice();
-                              nextCols[ci] = value;
-                              return { ...rr, cols: nextCols.slice(0, 4) };
-                            });
-                            return { ...vva, config: { ...vva.config, rows: nextRows } };
-                          }),
-                        }));
-                      }}
-                      onChangeExtra={(ri, extraKey, rawValue) => {
-                        if (bcva) return;
+                            updatePickerConfig(index, { extras: v.config.extras.slice(0, -1) });
 
-                        const ex = v.config.extras.find((x) => x.key === extraKey);
-                        const val = ex?.type === 'number' ? normalizeNumber(rawValue) : rawValue;
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((r) => {
+                                  const ex = { ...(r.extras ?? {}) };
+                                  delete ex[removed.key];
+                                  return { ...r, extras: ex };
+                                });
+                                return { ...vva, config: { ...vva.config, rows: nextRows } };
+                              }),
+                            }));
+                          }}
+                          onChangeExtraLabel={(ei, value) => {
+                            if (bcva) return;
+                            const next = v.config.extras.slice();
+                            next[ei] = { ...next[ei], label: value };
+                            updatePickerConfig(index, { extras: next });
+                          }}
+                          onChangeExtraType={(ei, nextType) => {
+                            if (bcva) return;
 
-                        setForm((p) => ({
-                          ...p,
-                          values: p.values.map((vv, ii) => {
-                            if (ii !== index || vv.type !== 'picker_advanced') return vv;
-                            const vva = vv as PickerAdvancedValueState;
-                            const nextRows = vva.config.rows.map((rr, rri) => {
-                              if (rri !== ri) return rr;
-                              return {
-                                ...rr,
-                                extras: { ...(rr.extras ?? {}), [extraKey]: val },
-                              };
-                            });
-                            return { ...vva, config: { ...vva.config, rows: nextRows } };
-                          }),
-                        }));
-                      }}
-                    />
-                  ) : null
-                }
-              />
-            );
-          })}
+                            const next = v.config.extras.slice();
+                            const ex = next[ei];
+                            next[ei] = { ...ex, type: nextType };
+                            updatePickerConfig(index, { extras: next });
+
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((r) => {
+                                  const raw = r.extras?.[ex.key as keyof NonNullable<PickerRow['extras']>];
+                                  const val =
+                                    nextType === 'number'
+                                      ? normalizeNumber(raw)
+                                      : typeof raw === 'string'
+                                        ? raw
+                                        : '';
+                                  return { ...r, extras: { ...(r.extras ?? {}), [ex.key]: val } };
+                                });
+                                return { ...vva, config: { ...vva.config, rows: nextRows } };
+                              }),
+                            }));
+                          }}
+                          onChangeCol={(ri, ci, value) => {
+                            if (ci === 0) return; // safety: column 0 is read-only key
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((rr, rri) => {
+                                  if (rri !== ri) return rr;
+                                  const nextCols = (rr.cols ?? []).slice();
+                                  nextCols[ci] = value;
+                                  return { ...rr, cols: nextCols.slice(0, 4) };
+                                });
+                                return { ...vva, config: { ...vva.config, rows: nextRows } };
+                              }),
+                            }));
+                          }}
+                          onChangeExtra={(ri, extraKey, rawValue) => {
+                            if (bcva) return;
+
+                            const ex = v.config.extras.find((x) => x.key === extraKey);
+                            const val = ex?.type === 'number' ? normalizeNumber(rawValue) : rawValue;
+
+                            setForm((p) => ({
+                              ...p,
+                              values: p.values.map((vv, ii) => {
+                                if (ii !== index || vv.type !== 'picker_advanced') return vv;
+                                const vva = vv as PickerAdvancedValueState;
+                                const nextRows = vva.config.rows.map((rr, rri) => {
+                                  if (rri !== ri) return rr;
+                                  return {
+                                    ...rr,
+                                    extras: { ...(rr.extras ?? {}), [extraKey]: val },
+                                  };
+                                });
+                                return { ...vva, config: { ...vva.config, rows: nextRows } };
+                              }),
+                            }));
+                          }}
+                        />
+                      ) : null
+                    }
+                  />
+                );
+              })}
+            </SortableContext>
+          </DndContext>
         </div>
 
         <PickerValueActions onAddValue={addValue} />

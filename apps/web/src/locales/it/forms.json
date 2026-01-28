@@ -66,7 +66,9 @@
       "generalInfo": "Informazioni item",
       "configLabel": "Configurazione Valori",
       "valueDefinitions": "Definizioni Valori",
-      "valueIndex": "Valore #{{index}}"
+      "valueIndex": "Valore #{{index}}",
+      "dragToReorder": "Trascina per riordinare",
+      "remove": "Rimuovi"
     },
     "list": {
       "placeholderItem": "Es. Anamnesi",
@@ -110,7 +112,9 @@
       "addInput": "Aggiungi Input",
       "addPicker": "Aggiungi Picker",
       "addValue": "Aggiungi Valore",
-      "values": "Valori"
+      "values": "Valori",
+      "children": "Sotto-Item (Children)",
+      "addChild": "Aggiungi Sotto-Item"
     },
     "buttons": {
       "add": "Aggiungi Nuovo Item",

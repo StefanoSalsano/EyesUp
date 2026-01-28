@@ -28,12 +28,14 @@ export type PickerConfig = {
 };
 
 export type PickerAdvancedValueState = {
+    id: string;
     label: string;
     type: 'picker_advanced';
     config: PickerConfig;
 };
 
 export type PickerSimpleValueState = {
+    id: string;
     label: string;
     type: 'picker_simple';
     min: number;
@@ -42,6 +44,7 @@ export type PickerSimpleValueState = {
 };
 
 export type NoteValueState = {
+    id: string;
     label: string;
     type: 'note';
 };

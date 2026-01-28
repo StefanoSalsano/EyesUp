@@ -5,12 +5,14 @@ export type ItemValueType = 'checkbutton' | 'checkbutton_year' | 'checkbutton_te
 
 export type ItemValueState = {
     id?: number;
+    dndId: string;
     label: string;
     type: ItemValueType;
 };
 
 export type ChildItemState = {
     id?: number;
+    dndId: string;
     label: string;
     type: ChildItemType;
     eyeScope: EyeScope;

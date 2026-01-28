@@ -14,6 +14,22 @@ import { ItemFatherFormProps, ItemFatherFormState, FieldErrors, ChildItemType, C
 import { ChildItemCard } from './components/ChildItemCard';
 import { FatherItemActions } from './components/FatherItemActions';
 
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
+} from '@dnd-kit/core';
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+
 const EMPTY_STATE: ItemFatherFormState = {
     templateVersionId: 1,
     itemLabel: '',
@@ -25,6 +41,8 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
     const { t } = useTranslation();
     const navigate = useNavigate();
 
+    const generateId = () => crypto.randomUUID?.() ?? Math.random().toString(36).substring(2, 11);
+
     function mapItemToState(item: ItemTreeNodeDto): ItemFatherFormState {
         return {
             id: item.id,
@@ -33,11 +51,13 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
             eyeScope: EyeScope.single,
             children: (item?.children ?? []).map((child) => ({
                 id: child.id,
+                dndId: generateId(),
                 label: child.label,
                 type: child.type as ChildItemType,
                 eyeScope: child.eyeScope as EyeScope,
                 values: (child.values ?? []).map(v => ({
                     id: v.id,
+                    dndId: crypto.randomUUID?.() ?? Math.random().toString(36).substring(2, 11),
                     label: v.label,
                     type: v.type as ItemValueType
                 }))
@@ -63,11 +83,11 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         () =>
             z.object({
                 itemLabel: z.string().min(1, t('validation:required')),
-                eyeScope: z.enum(EyeScope),
+                eyeScope: z.nativeEnum(EyeScope),
                 children: z.array(z.object({
                     label: z.string().min(1, t('validation:required')),
                     type: z.string(),
-                    eyeScope: z.enum(EyeScope),
+                    eyeScope: z.nativeEnum(EyeScope),
                     values: z.array(z.object({
                         label: z.string().min(1, t('validation:required')),
                         type: z.string()
@@ -87,6 +107,7 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
             children: [
                 ...p.children,
                 {
+                    dndId: generateId(),
                     label: '',
                     type,
                     eyeScope: EyeScope.single,
@@ -115,7 +136,7 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
             ...p,
             children: p.children.map((c, i) => i === childIndex ? {
                 ...c,
-                values: [...c.values, { label: '', type: 'checkbutton' }]
+                values: [...c.values, { dndId: generateId(), label: '', type: 'checkbutton' }]
             } : c)
         }));
     }
@@ -138,6 +159,53 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
                 values: c.values.map((v, vi) => vi === valueIndex ? { ...v, ...patch } : v)
             } : c)
         }));
+    }
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        }),
+    );
+
+    function handleDragEnd(event: DragEndEvent) {
+        const { active, over } = event;
+        if (!over || active.id === over.id) return;
+
+        const activeData = active.data.current as { type: string; childIndex?: number; index?: number } | undefined;
+        const overData = over.data.current as { type: string; childIndex?: number; index?: number } | undefined;
+
+        if (!activeData || !overData || activeData.type !== overData.type) return;
+
+        if (activeData.type === 'child') {
+            setForm((p) => {
+                const oldIndex = p.children.findIndex((c) => c.dndId === active.id);
+                const newIndex = p.children.findIndex((c) => c.dndId === over.id);
+                if (oldIndex === -1 || newIndex === -1) return p;
+                return {
+                    ...p,
+                    children: arrayMove(p.children, oldIndex, newIndex),
+                };
+            });
+        } else if (activeData.type === 'value') {
+            if (activeData.childIndex !== overData.childIndex) return;
+            const childIndex = activeData.childIndex;
+            if (childIndex === undefined) return;
+
+            setForm((p) => ({
+                ...p,
+                children: p.children.map((c, i) => {
+                    if (i !== childIndex) return c;
+                    const oldIndex = c.values.findIndex((v) => v.dndId === active.id);
+                    const newIndex = c.values.findIndex((v) => v.dndId === over.id);
+                    if (oldIndex === -1 || newIndex === -1) return c;
+                    return {
+                        ...c,
+                        values: arrayMove(c.values, oldIndex, newIndex),
+                    };
+                }),
+            }));
+        }
     }
 
     function validate(current: ItemFatherFormState) {
@@ -247,28 +315,40 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-gray-100 pb-4 dark:border-gray-800">
                     <h3 className="flex items-center gap-2 text-sm font-bold tracking-widest text-gray-400 uppercase">
                         <span className="bg-brand-500 h-1 w-4 rounded-full"></span>
-                        {t('forms:items.picker.children')}
+                        {t('forms:items.father.children')}
                     </h3>
                 </div>
 
                 {errors.childrenRoot && <p className="text-sm text-red-600">{errors.childrenRoot}</p>}
 
                 <div className="space-y-8">
-                    {form.children.map((child, index) => (
-                        <ChildItemCard
-                            key={index}
-                            index={index}
-                            child={child}
-                            onChangeLabel={(v) => updateChild(index, { label: v })}
-                            onChangeType={(v) => updateChild(index, { type: v })}
-                            onRemove={() => removeChild(index)}
-                            onAddValue={() => addChildValue(index)}
-                            onRemoveValue={(vi) => removeChildValue(index, vi)}
-                            onChangeValueLabel={(vi, v) => updateChildValue(index, vi, { label: v })}
-                            onChangeValueType={(vi, v) => updateChildValue(index, vi, { type: v })}
-                            errors={errors.children?.[index]}
-                        />
-                    ))}
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                    >
+                        <SortableContext
+                            items={form.children.map((c) => c.dndId)}
+                            strategy={verticalListSortingStrategy}
+                        >
+                            {form.children.map((child, index) => (
+                                <ChildItemCard
+                                    key={child.dndId}
+                                    id={child.dndId}
+                                    index={index}
+                                    child={child}
+                                    onChangeLabel={(v) => updateChild(index, { label: v })}
+                                    onChangeType={(v) => updateChild(index, { type: v })}
+                                    onRemove={() => removeChild(index)}
+                                    onAddValue={() => addChildValue(index)}
+                                    onRemoveValue={(vi) => removeChildValue(index, vi)}
+                                    onChangeValueLabel={(vi, v) => updateChildValue(index, vi, { label: v })}
+                                    onChangeValueType={(vi, v) => updateChildValue(index, vi, { type: v })}
+                                    errors={errors.children?.[index]}
+                                />
+                            ))}
+                        </SortableContext>
+                    </DndContext>
                 </div>
 
                 <FatherItemActions onAddChild={addChild} />

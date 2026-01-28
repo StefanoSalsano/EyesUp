@@ -55,7 +55,7 @@ export function SortableValueCard({
               {...attributes}
               {...listeners}
               className="hover:text-brand-600 flex h-8 w-8 cursor-grab items-center justify-center rounded text-gray-700 active:cursor-grabbing"
-              title={t('dragToReorder')}
+              title={t('forms:items.common.dragToReorder')}
             >
               <MenuIcon className="h-6 w-6" />
             </div>

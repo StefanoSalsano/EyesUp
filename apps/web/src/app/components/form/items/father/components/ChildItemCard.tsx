@@ -1,11 +1,18 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TrashBinIcon, PlusIcon, FolderIcon } from '@fe/app/icons';
+import { TrashBinIcon, PlusIcon, FolderIcon, MenuIcon } from '@fe/app/icons';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
-import { ChildItemState, ChildItemType, ItemValueType, ChildError } from '../ItemFatherForm.types';
+import { ChildItemState, ChildItemType, ItemValueType, ChildError, ItemValueState } from '../ItemFatherForm.types';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
+    SortableContext,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 
 interface ChildItemCardProps {
+    id: string;
     index: number;
     child: ChildItemState;
     onChangeLabel: (v: string) => void;
@@ -19,6 +26,7 @@ interface ChildItemCardProps {
 }
 
 export function ChildItemCard({
+    id,
     index,
     child,
     onChangeLabel,
@@ -31,14 +39,38 @@ export function ChildItemCard({
     errors
 }: ChildItemCardProps) {
     const { t } = useTranslation();
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id,
+        data: { type: 'child', index }
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 50 : undefined,
+        opacity: isDragging ? 0.5 : 1,
+    };
 
     const inputClasses = "dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30";
 
     return (
-        <div className="group border-gray-200 bg-gray-50/50 p-5 transition-all dark:border-gray-800 dark:bg-white/2 rounded-2xl border">
+        <div
+            ref={setNodeRef}
+            style={style}
+            className="group border-gray-200 bg-gray-50/50 p-5 transition-all dark:border-gray-800 dark:bg-white/2 rounded-2xl border"
+        >
             {/* Header / Child Info */}
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
+                    {/* Drag Handle for Child Card */}
+                    <div
+                        {...attributes}
+                        {...listeners}
+                        className="hover:text-brand-600 flex h-8 w-8 cursor-grab items-center justify-center rounded text-gray-700 active:cursor-grabbing"
+                        title={t('forms:items.common.dragToReorder')}
+                    >
+                        <MenuIcon className="h-6 w-6" />
+                    </div>
                     <div className="bg-brand-500/10 text-brand-500 flex h-10 w-10 items-center justify-center rounded-xl">
                         <FolderIcon className="h-5 w-5" />
                     </div>
@@ -109,44 +141,112 @@ export function ChildItemCard({
                     </div>
 
                     <div className="space-y-3">
-                        {child.values.map((val, vi) => (
-                            <div key={vi} className="flex gap-4 items-end animate-in fade-in slide-in-from-top-1 duration-200">
-                                <div className="flex-1">
-                                    <input
-                                        className={inputClasses}
-                                        value={val.label}
-                                        onChange={(e) => onChangeValueLabel(vi, e.target.value)}
-                                        placeholder="Etichetta Valore"
-                                    />
-                                    {errors?.values?.[vi]?.label && (
-                                        <p className="mt-1 text-xs text-red-500">{errors.values[vi].label}</p>
-                                    )}
-                                </div>
-                                <div className="w-48">
-                                    <Select
-                                        options={[
-                                            { value: 'checkbutton', label: 'Check' },
-                                            { value: 'checkbutton_year', label: 'Check + Anno' },
-                                            { value: 'checkbutton_text', label: 'Check + Testo' },
-                                            { value: 'note', label: 'Nota' },
-                                        ]}
-                                        defaultValue={val.type}
-                                        onChange={(v) => onChangeValueType(vi, v as ItemValueType)}
-                                        className="w-full"
-                                    />
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => onRemoveValue(vi)}
-                                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition-all dark:border-gray-800 dark:hover:bg-red-500/10"
-                                >
-                                    <TrashBinIcon className="h-4 w-4" />
-                                </button>
-                            </div>
-                        ))}
+                        <SortableContext
+                            items={child.values.map(v => v.dndId)}
+                            strategy={verticalListSortingStrategy}
+                        >
+                            {child.values.map((val, vi) => (
+                                <SortableChildValueRow
+                                    key={val.dndId}
+                                    id={val.dndId}
+                                    val={val}
+                                    vi={vi}
+                                    childIndex={index}
+                                    onChangeValueLabel={onChangeValueLabel}
+                                    onChangeValueType={onChangeValueType}
+                                    onRemoveValue={onRemoveValue}
+                                    error={errors?.values?.[vi]}
+                                />
+                            ))}
+                        </SortableContext>
                     </div>
                 </div>
             )}
+        </div>
+    );
+}
+
+interface SortableChildValueRowProps {
+    id: string;
+    val: ItemValueState;
+    vi: number;
+    childIndex: number;
+    onChangeValueLabel: (vi: number, v: string) => void;
+    onChangeValueType: (vi: number, v: ItemValueType) => void;
+    onRemoveValue: (vi: number) => void;
+    error?: { label?: string; type?: string };
+}
+
+function SortableChildValueRow({
+    id,
+    val,
+    vi,
+    childIndex,
+    onChangeValueLabel,
+    onChangeValueType,
+    onRemoveValue,
+    error,
+}: SortableChildValueRowProps) {
+    const { t } = useTranslation();
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id,
+        data: { type: 'value', childIndex, index: vi }
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 50 : undefined,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    const inputClasses = "dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30";
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className="flex gap-4 items-end animate-in fade-in slide-in-from-top-1 duration-200"
+        >
+            <div
+                {...attributes}
+                {...listeners}
+                className="hover:text-brand-600 mb-2 flex h-8 w-8 cursor-grab items-center justify-center rounded text-gray-400 active:cursor-grabbing"
+                title={t('forms:items.common.dragToReorder')}
+            >
+                <MenuIcon className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+                <input
+                    className={inputClasses}
+                    value={val.label}
+                    onChange={(e) => onChangeValueLabel(vi, e.target.value)}
+                    placeholder="Etichetta Valore"
+                />
+                {error?.label && (
+                    <p className="mt-1 text-xs text-red-500">{error.label}</p>
+                )}
+            </div>
+            <div className="w-48">
+                <Select
+                    options={[
+                        { value: 'checkbutton', label: 'Check' },
+                        { value: 'checkbutton_year', label: 'Check + Anno' },
+                        { value: 'checkbutton_text', label: 'Check + Testo' },
+                        { value: 'note', label: 'Nota' },
+                    ]}
+                    defaultValue={val.type}
+                    onChange={(v) => onChangeValueType(vi, v as ItemValueType)}
+                    className="w-full"
+                />
+            </div>
+            <button
+                type="button"
+                onClick={() => onRemoveValue(vi)}
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition-all dark:border-gray-800 dark:hover:bg-red-500/10"
+            >
+                <TrashBinIcon className="h-4 w-4" />
+            </button>
         </div>
     );
 }
