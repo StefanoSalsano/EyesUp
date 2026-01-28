@@ -52,5 +52,5 @@ vitest.config.*.timestamp*
 /generated/prisma
 
 #Docs
-.cursorrule
-docs
+.cursorrules
+/docs
