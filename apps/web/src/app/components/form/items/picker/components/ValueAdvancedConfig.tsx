@@ -8,7 +8,7 @@ import {
     PickerConfig,
     PickerNumberDraft,
     ValueFieldErrors,
-    ExtraType,
+    PickerExtraType,
 } from '../ItemPickerForm.types';
 
 interface ValueAdvancedConfigProps {
@@ -27,7 +27,7 @@ interface ValueAdvancedConfigProps {
   onAddExtra: () => void;
   onRemoveExtra: () => void;
   onChangeExtraLabel: (ei: number, val: string) => void;
-  onChangeExtraType: (ei: number, type: ExtraType) => void;
+  onChangeExtraType: (ei: number, type: PickerExtraType) => void;
   onChangeCol: (ri: number, ci: number, val: string) => void;
   onChangeExtra: (ri: number, extraKey: 'extra1' | 'extra2', val: string | number) => void;
 }

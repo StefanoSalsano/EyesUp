@@ -1,12 +1,12 @@
 import { EyeScope, FormMode, ItemTreeNodeDto } from '@eyesup/contracts';
 
-export type ValueType = 'picker_simple' | 'picker_advanced' | 'note';
-export type ExtraType = 'string' | 'number';
+export type PickerValueType = 'picker_simple' | 'picker_advanced' | 'note';
+export type PickerExtraType = 'string' | 'number';
 
 export type PickerExtra = {
     key: 'extra1' | 'extra2';
     label: string;
-    type: ExtraType
+    type: PickerExtraType
 };
 
 export type PickerRow = {

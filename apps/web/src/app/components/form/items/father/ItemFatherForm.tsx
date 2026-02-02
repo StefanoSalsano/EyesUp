@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { EyeScope, ItemTreeNodeDto, ItemTreeResponseDto } from '@eyesup/contracts';
+import { EyeScope, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@eyesup/contracts';
 import Form from '@fe/app/components/form/Form';
 
 import { GeneralInfoSection } from '../components/GeneralInfoSection';
@@ -10,7 +10,18 @@ import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
-import { ItemFatherFormProps, ItemFatherFormState, FieldErrors, ChildItemType, ChildItemState, ItemValueType, ItemValueState } from './ItemFatherForm.types';
+import {
+    ItemFatherFormProps,
+    ItemFatherFormState,
+    FieldErrors,
+    ChildItemType,
+    ChildItemState,
+    ItemValueState,
+    PickerConfig,
+    PickerExtra,
+    PickerRow,
+    PickerChildValueState,
+} from './ItemFatherForm.types';
 import { ChildItemCard } from './components/ChildItemCard';
 import { FatherItemActions } from './components/FatherItemActions';
 
@@ -29,6 +40,48 @@ import {
     sortableKeyboardCoordinates,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+
+// Helpers
+function normalizeNumber(v: unknown) {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+        const x = Number(v.replace(',', '.'));
+        return Number.isFinite(x) ? x : 0;
+    }
+    return 0;
+}
+
+function decimalPlaces(n: number) {
+    const s = String(n);
+    const i = s.indexOf('.');
+    return i === -1 ? 0 : s.length - i - 1;
+}
+
+function buildKeys(min: number, max: number, interval: number) {
+    const d = decimalPlaces(interval);
+    const keys: string[] = [];
+    const steps = Math.round((max - min) / interval);
+    for (let i = 0; i <= steps; i++) {
+        const v = min + interval * i;
+        keys.push(v.toFixed(d));
+    }
+    return keys;
+}
+
+function emptyPickerConfig(): PickerConfig {
+    return {
+        min: 0,
+        max: 1,
+        interval: 0.1,
+        columns: ['Label colonna 1'],
+        extras: [],
+        rows: buildKeys(0, 1, 0.1).map((k) => ({
+            key: k,
+            cols: [k],
+            extras: {},
+        })),
+    };
+}
 
 const EMPTY_STATE: ItemFatherFormState = {
     templateVersionId: 1,
@@ -55,13 +108,85 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
                 label: child.label,
                 type: child.type as ChildItemType,
                 eyeScope: child.eyeScope as EyeScope,
-                values: (child.values ?? []).map(v => ({
-                    id: v.id,
-                    dndId: crypto.randomUUID?.() ?? Math.random().toString(36).substring(2, 11),
-                    label: v.label,
-                    type: v.type as ItemValueType
-                }))
+                values: (child.values ?? [])
+                    .slice()
+                    .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+                    .map((v) => mapValueFromDto(v, child.type as ChildItemType))
             }))
+        };
+    }
+
+    function mapValueFromDto(v: ValueDefDto, childType: ChildItemType): ItemValueState {
+        const dndId = generateId();
+        const label = v.label ?? '';
+        const valueType = v.type ?? '';
+
+        // Per child picker, ricostruisci la struttura picker
+        if (childType === 'picker') {
+            if (valueType === 'note') {
+                return { dndId, label, type: 'note' };
+            }
+
+            // Check if it's a picker (simple or advanced)
+            const min = normalizeNumber(v.min);
+            const max = normalizeNumber(v.max);
+            const interval = normalizeNumber(v.interval) || 0.1;
+            const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
+            const metaJson = v.metaJson as {
+                columns?: string[];
+                extras?: PickerExtra[];
+                rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
+            } | undefined;
+
+            // Se ha dataJson o metaJson, è advanced
+            if (dataJson || metaJson?.columns?.length) {
+                const columnsFromLabel = label.split('|').filter(Boolean);
+                const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(Boolean);
+                const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
+                const extras = (metaJson?.extras ?? []).slice(0, 2);
+                const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
+
+                const rows: PickerRow[] = keys
+                    .slice()
+                    .sort((a, b) => Number(a) - Number(b))
+                    .map((k) => {
+                        const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
+                        while (cols.length < safeColumns.length) cols.push('');
+                        const exRow = metaJson?.rows?.[k] ?? {};
+                        return {
+                            key: k,
+                            cols,
+                            extras: typeof exRow === 'object' ? { extra1: exRow.extra1, extra2: exRow.extra2 } : {},
+                        };
+                    });
+
+                return {
+                    id: v.id,
+                    dndId,
+                    label,
+                    type: 'picker_advanced',
+                    config: { min, max, interval, columns: safeColumns, extras, rows },
+                };
+            }
+
+            // Altrimenti è simple
+            return {
+                id: v.id,
+                dndId,
+                label,
+                type: 'picker_simple',
+                min,
+                max,
+                interval,
+            };
+        }
+
+        // Per altri tipi (list, text, input)
+        return {
+            id: v.id,
+            dndId,
+            label,
+            type: valueType as any,
         };
     }
 
@@ -91,7 +216,7 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
                     values: z.array(z.object({
                         label: z.string().min(1, t('validation:required')),
                         type: z.string()
-                    }))
+                    }).passthrough())
                 }))
             }),
         [t],
@@ -127,17 +252,54 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
     function updateChild(index: number, patch: Partial<ChildItemState>) {
         setForm((p) => ({
             ...p,
-            children: p.children.map((c, i) => (i === index ? { ...c, ...patch } : c)),
+            children: p.children.map((c, i) => {
+                if (i !== index) return c;
+                // Se cambia il tipo, resetta i valori
+                if (patch.type && patch.type !== c.type) {
+                    return { ...c, ...patch, values: [] };
+                }
+                return { ...c, ...patch };
+            }),
         }));
     }
 
-    function addChildValue(childIndex: number) {
-        setForm(p => ({
+    function addChildValue(childIndex: number, valueType?: string): void {
+        setForm((p) => ({
             ...p,
-            children: p.children.map((c, i) => i === childIndex ? {
-                ...c,
-                values: [...c.values, { dndId: generateId(), label: '', type: 'checkbutton' }]
-            } : c)
+            children: p.children.map((c, i) => {
+                if (i !== childIndex) return c;
+
+                let newValue: ItemValueState;
+
+                switch (c.type) {
+                    case 'list': {
+                        const listType = (valueType || 'checkbutton') as 'checkbutton' | 'checkbutton_year' | 'checkbutton_text' | 'note';
+                        newValue = { dndId: generateId(), label: '', type: listType };
+                        break;
+                    }
+                    case 'text':
+                        newValue = { dndId: generateId(), label: '', type: 'text' };
+                        break;
+                    case 'input': {
+                        const inputType = (valueType || 'float') as 'float' | 'float(2,2)' | 'integer(3)' | 'picker' | 'note';
+                        newValue = { dndId: generateId(), label: '', type: inputType };
+                        break;
+                    }
+                    case 'picker':
+                        if (valueType === 'picker_advanced') {
+                            newValue = { dndId: generateId(), label: '', type: 'picker_advanced', config: emptyPickerConfig() };
+                        } else if (valueType === 'note') {
+                            newValue = { dndId: generateId(), label: '', type: 'note' };
+                        } else {
+                            newValue = { dndId: generateId(), label: '', type: 'picker_simple', min: 0, max: 1, interval: 0.1 };
+                        }
+                        break;
+                    default:
+                        newValue = { dndId: generateId(), label: '', type: 'checkbutton' };
+                }
+
+                return { ...c, values: [...c.values, newValue] };
+            }),
         }));
     }
 
@@ -156,7 +318,7 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
             ...p,
             children: p.children.map((c, i) => i === childIndex ? {
                 ...c,
-                values: c.values.map((v, vi) => vi === valueIndex ? { ...v, ...patch } : v)
+                values: c.values.map((v, vi) => vi === valueIndex ? { ...v, ...patch } as ItemValueState : v)
             } : c)
         }));
     }
@@ -245,6 +407,85 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         return { ok: false as const };
     }
 
+    function buildValuePayload(value: ItemValueState, seq: number, childType: ChildItemType) {
+        const basePayload = {
+            id: value.id,
+            seq,
+            label: value.label,
+            type: value.type,
+        };
+
+        // Per picker values
+        if (childType === 'picker') {
+            const pv = value as PickerChildValueState;
+
+            if (pv.type === 'note') {
+                return { ...basePayload, type: 'note' };
+            }
+
+            if (pv.type === 'picker_simple') {
+                return {
+                    ...basePayload,
+                    type: 'picker',
+                    min: pv.min,
+                    max: pv.max,
+                    interval: pv.interval,
+                };
+            }
+
+            if (pv.type === 'picker_advanced') {
+                const config = pv.config;
+
+                // Costruisci dataJson
+                const dataJson: Record<string, string> = {};
+                const metaRows: Record<string, { extra1?: string | number; extra2?: string | number }> = {};
+
+                for (const r of config.rows) {
+                    dataJson[r.key] = (r.cols ?? []).slice(0, config.columns.length).join('|');
+
+                    if (config.extras.length) {
+                        metaRows[r.key] = {
+                            extra1: config.extras.find((x) => x.key === 'extra1')?.type === 'number'
+                                ? normalizeNumber(r.extras?.extra1)
+                                : typeof r.extras?.extra1 === 'string' ? r.extras.extra1 : '',
+                            extra2: config.extras.find((x) => x.key === 'extra2')?.type === 'number'
+                                ? normalizeNumber(r.extras?.extra2)
+                                : typeof r.extras?.extra2 === 'string' ? r.extras.extra2 : '',
+                        };
+                    }
+                }
+
+                const hasAnyData = Object.values(dataJson).some(
+                    (s) => String(s ?? '').replace(/\|/g, '').trim() !== '',
+                );
+                const finalDataJson = hasAnyData ? dataJson : {};
+
+                const metaJson = hasAnyData && (config.extras.length || config.columns.length)
+                    ? {
+                        columns: config.columns.slice(0, 4),
+                        extras: config.extras.slice(0, 2),
+                        rows: config.extras.length ? metaRows : {},
+                    }
+                    : null;
+
+                return {
+                    id: value.id,
+                    seq,
+                    label: config.columns.join('|'),
+                    type: 'picker',
+                    min: config.min,
+                    max: config.max,
+                    interval: config.interval,
+                    dataJson: finalDataJson,
+                    metaJson,
+                };
+            }
+        }
+
+        // Per altri tipi (list, text, input) - payload semplice
+        return basePayload;
+    }
+
     async function onSubmit(e: React.FormEvent) {
         e.preventDefault();
 
@@ -265,12 +506,7 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
                 type: child.type,
                 label: child.label,
                 eyeScope: child.eyeScope,
-                values: (child.values ?? []).map((v, vSeq) => ({
-                    id: v.id,
-                    seq: vSeq,
-                    label: v.label,
-                    type: v.type
-                }))
+                values: (child.values ?? []).map((v, vSeq) => buildValuePayload(v, vSeq, child.type))
             }))
         };
 
@@ -339,11 +575,11 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
                                     child={child}
                                     onChangeLabel={(v) => updateChild(index, { label: v })}
                                     onChangeType={(v) => updateChild(index, { type: v })}
+                                    onChangeEyeScope={(v) => updateChild(index, { eyeScope: v })}
                                     onRemove={() => removeChild(index)}
-                                    onAddValue={() => addChildValue(index)}
+                                    onAddValue={(type) => addChildValue(index, type)}
                                     onRemoveValue={(vi) => removeChildValue(index, vi)}
-                                    onChangeValueLabel={(vi, v) => updateChildValue(index, vi, { label: v })}
-                                    onChangeValueType={(vi, v) => updateChildValue(index, vi, { type: v })}
+                                    onUpdateValue={(vi, patch) => updateChildValue(index, vi, patch)}
                                     errors={errors.children?.[index]}
                                 />
                             ))}

@@ -27,5 +27,10 @@
   "optional": "Opzionale",
   "extra": "Extra",
   "rows": "Righe",
-  "regenerates": "Rigenera"
+  "regenerates": "Rigenera",
+  "simple": "Semplice",
+  "advanced": "Avanzato",
+  "note": "Nota",
+  "text": "Testo",
+  "number": "Numero"
 }
