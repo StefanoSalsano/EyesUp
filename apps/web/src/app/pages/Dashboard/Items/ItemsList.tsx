@@ -146,9 +146,8 @@ export function ItemsList() {
             >
               <span className="text-theme-sm mr-1 block font-medium">{t('items:page.addCta')}</span>
               <svg
-                className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${
-                  isOpen ? 'rotate-180' : ''
-                }`}
+                className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${isOpen ? 'rotate-180' : ''
+                  }`}
                 width="18"
                 height="20"
                 viewBox="0 0 18 20"
@@ -232,6 +231,7 @@ export function ItemsList() {
             key={openTables ? 'open' : 'closed'} // ✅ quando cambia modalità, gli accordion nascono già corretti
             items={data.items}
             openTables={openTables}
+            isValueFilterActive={debouncedValue.trim().length > 2}
           />
         )}
       </div>

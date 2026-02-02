@@ -379,30 +379,46 @@ export class ItemsService {
       const itemNeedle = itemLabel?.toLowerCase();
       const valueNeedle = valueLabel?.toLowerCase();
 
-      const filterNodeRec = (node: ItemTreeNodeDto): ItemTreeNodeDto | null => {
+      // parentMatched = un antenato ha matchato l'itemLabel -> preserva struttura figli
+      const filterNodeRec = (node: ItemTreeNodeDto, parentMatched = false): ItemTreeNodeDto | null => {
+        const itemMatchesSelf = itemNeedle ? node.label.toLowerCase().includes(itemNeedle) : false;
+
+        // Se il genitore ha matchato (o matcho io), voglio tenere l'intera struttura sotto ("Full list of subitems")
+        // Nota: se ho cercato SOLO value (itemNeedle undefined), itemMatchesSelf è false, quindi non forzo la struttura.
+        const shouldKeepStructure = parentMatched || itemMatchesSelf;
+
         const filteredChildren = node.children
-          .map(filterNodeRec)
+          .map((c) => filterNodeRec(c, shouldKeepStructure))
           .filter((x): x is ItemTreeNodeDto => x !== null);
 
-        const itemMatchesSelf = itemNeedle ? node.label.toLowerCase().includes(itemNeedle) : true;
+        // Il filtro values si applica SEMPRE se presente
         const filteredValues = valueNeedle
           ? node.values.filter((v) => v.label.toLowerCase().includes(valueNeedle))
           : node.values;
 
-        let keep = true;
+        let keep = false;
 
-        if (itemNeedle && valueNeedle) {
-          // AND logico: deve soddisfare il filtro item (o avere figli che lo fanno)
-          // E il filtro value (o avere figli che lo fanno)
-          const satisfiesItem = itemMatchesSelf || filteredChildren.length > 0;
-          const satisfiesValue = filteredValues.length > 0 || filteredChildren.length > 0;
-          keep = satisfiesItem && satisfiesValue;
-        } else if (itemNeedle) {
-          // Solo filtro item
-          keep = itemMatchesSelf || filteredChildren.length > 0;
-        } else if (valueNeedle) {
-          // Solo filtro value
-          keep = filteredValues.length > 0 || filteredChildren.length > 0;
+        if (shouldKeepStructure) {
+          // Rule 2 & 4: Se matcho item (o padre matchato), tengo il nodo (e i figli sono stati processati con keep=true)
+          keep = true;
+        } else {
+          // Logica standard se NON sto forzando la struttura
+          const hasChildren = filteredChildren.length > 0;
+          const hasValues = filteredValues.length > 0;
+
+          if (itemNeedle && valueNeedle) {
+            // Se cerco entrambi e non ho matchato Item, tengo solo se ho figli che matchano
+            // (Strictly: Item Search fallita su di me. Se ho values che matchano ma Item no?
+            // Rule 3: Se cerco Item e incrocia figlio... mostro padre. Qui sono il Padre.
+            // Se filteredChildren > 0 -> keep.
+            keep = hasChildren;
+          } else if (itemNeedle) {
+            // Solo filtro item -> tengo se ho figli (Rule 3)
+            keep = hasChildren;
+          } else if (valueNeedle) {
+            // Solo filtro value -> tengo se ho values o figli
+            keep = hasValues || hasChildren;
+          }
         }
 
         if (!keep) return null;
@@ -415,7 +431,7 @@ export class ItemsService {
       };
 
       const filteredRoots = roots
-        .map(filterNodeRec)
+        .map((node) => filterNodeRec(node, false))
         .filter((x): x is ItemTreeNodeDto => x !== null);
 
       return { templateVersionId, items: filteredRoots };
