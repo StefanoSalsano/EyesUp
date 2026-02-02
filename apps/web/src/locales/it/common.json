@@ -32,5 +32,7 @@
   "advanced": "Avanzato",
   "note": "Nota",
   "text": "Testo",
-  "number": "Numero"
+  "number": "Numero",
+  "save": "Salva",
+  "cancel": "Annulla"
 }

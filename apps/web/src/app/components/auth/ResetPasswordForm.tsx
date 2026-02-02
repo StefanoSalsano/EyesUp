@@ -10,24 +10,27 @@ import { notifyHelper } from '../../helpers/notify.helper';
 import { http } from '../../api/http/axios';
 import { useState } from 'react';
 import Switch from '../form/switch/Switch';
-
-const resetPasswordSchema = z
-  .object({
-    password: z.string().min(8, 'La password deve avere almeno 8 caratteri'),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Le password non coincidono',
-  });
-
-type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+import { useTranslation } from 'react-i18next';
 
 export default function ResetPasswordForm() {
   const [showPasswords, setShowPasswords] = useState(false);
   const [params] = useSearchParams();
-  const token = params.get("token") ?? "";
+  const token = params.get('token') ?? '';
   const navigate = useNavigate();
+  const { t } = useTranslation();
+
+  const resetPasswordSchema = z
+    .object({
+      password: z.string().min(8, t('validation:pswMinCharacters', { value: 8 })),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      path: ['confirmPassword'],
+      message: t('validation:pswNotMatch'),
+    });
+
+  type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
   const {
     register,
     handleSubmit,
@@ -42,17 +45,17 @@ export default function ResetPasswordForm() {
       const payload = {
         token,
         newPassword: data.password,
-      }
+      };
       await http.post('/auth/reset', payload);
     },
     onSuccess: async () => {
-      notifyHelper.success('Reset password', 'Password cambiata correttamente');
+      notifyHelper.success(t('auth:reset.title'), t('auth:reset.success'));
       navigate('/signin');
     },
     onError: (err: unknown) => {
       const anyErr = err as { response?: { data?: any } };
       const msg = anyErr?.response?.data?.message;
-      notifyHelper.error('Reset password error', msg);
+      notifyHelper.error(t('auth:reset.error'), msg);
     },
   });
 
@@ -60,7 +63,7 @@ export default function ResetPasswordForm() {
     await loginMutation.mutateAsync(data);
   };
 
-  if (!token) return <p>Token mancante o non valido.</p>;
+  if (!token) return <p>{t('auth:invalidToken')}</p>;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -68,70 +71,60 @@ export default function ResetPasswordForm() {
         <div>
           <div className="mb-5 sm:mb-8">
             <h1 className="text-title-sm sm:text-title-md mb-2 font-semibold text-gray-800 dark:text-white/90">
-              Aggiorna la password
+              {t('auth:updatePsw')}
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Inserisci la nuova password.
-            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('auth:addNewPsw')}</p>
           </div>
           <div>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="space-y-6">
                 <div>
                   <Label>
-                    Password <span className="text-error-500">*</span>{' '}
+                    {t('forms:auth.password.label')} <span className="text-error-500">*</span>{' '}
                   </Label>
                   <div className="relative">
                     <Input
                       type={showPasswords ? 'text' : 'password'}
-                      placeholder="Inserisci la nuova password"
-                      {...register("password")}
+                      placeholder={t('forms:auth.password.placeholder')}
+                      {...register('password')}
                       aria-invalid={!!errors.password}
                       error={!!errors.password}
                     />
                   </div>
                   {errors.password && (
-                    <p className="mt-1 text-sm text-error-500">
-                      {errors.password.message}
-                    </p>
+                    <p className="text-error-500 mt-1 text-sm">{errors.password.message}</p>
                   )}
                 </div>
                 <div>
                   <Label>
-                    Conferma Password <span className="text-error-500">*</span>{' '}
+                    {t('form:auth:confirmPsw.label')} <span className="text-error-500">*</span>{' '}
                   </Label>
                   <div className="relative">
                     <Input
                       type={showPasswords ? 'text' : 'password'}
-                      placeholder="Conferma la nuova password"
-                      {...register("confirmPassword")}
+                      placeholder={t('form:auth:confirmPsw.placeholder')}
+                      {...register('confirmPassword')}
                       aria-invalid={!!errors.confirmPassword}
                       error={!!errors.confirmPassword}
                     />
                   </div>
                   {errors.confirmPassword && (
-                    <p className="mt-1 text-sm text-error-500">
-                      {errors.confirmPassword.message}
-                    </p>
+                    <p className="text-error-500 mt-1 text-sm">{errors.confirmPassword.message}</p>
                   )}
                 </div>
                 {errors.root?.message && (
-                  <div className="p-3 text-sm rounded-md bg-error-50 text-error-700 dark:bg-error-900/20 dark:text-error-300">
+                  <div className="bg-error-50 text-error-700 dark:bg-error-900/20 dark:text-error-300 rounded-md p-3 text-sm">
                     {errors.root.message}
                   </div>
                 )}
-                <Switch
-                  label="Mostra Password"
-                  defaultChecked={showPasswords}
-                  onChange={setShowPasswords}
-                />
+                <Switch label="Mostra Password" defaultChecked={showPasswords} onChange={setShowPasswords} />
                 <Button
                   className="w-full"
                   size="sm"
                   type={'submit'}
                   disabled={isSubmitting || loginMutation.isPending}
                 >
-                  Aggiorna Password
+                  {t('auth:updatePswCta')}
                 </Button>
               </div>
             </form>

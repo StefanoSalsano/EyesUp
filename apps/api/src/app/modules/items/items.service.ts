@@ -288,6 +288,18 @@ export class ItemsService {
     return this.prisma.prisma.itemDef.delete({ where: { id } });
   }
 
+  async reorder(ids: number[]) {
+    return this.prisma.prisma.$transaction(async (tx) => {
+      const updates = ids.map((id, index) =>
+        tx.itemDef.update({
+          where: { id },
+          data: { seq: index },
+        }),
+      );
+      return Promise.all(updates);
+    });
+  }
+
   async getTree(templateVersionId: number, query: GetItemTreeQueryDto): Promise<ItemTreeResponseDto> {
     const status = query.status ?? ItemStatus.ACTIVE;
 

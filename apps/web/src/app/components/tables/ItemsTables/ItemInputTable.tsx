@@ -2,7 +2,7 @@ import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { Trans, useTranslation } from 'react-i18next';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@fe/app/components/ui/table';
 import { useEffect, useId, useState } from 'react';
-import { ChevronDownIcon, PencilIcon, TrashBinIcon } from '@fe/app/icons';
+import { ChevronDownIcon, MenuIcon, PencilIcon, TrashBinIcon } from '@fe/app/icons';
 import classNames from 'classnames';
 import { useModal } from '@fe/app/hooks/useModal';
 import { useNavigate } from 'react-router-dom';
@@ -12,14 +12,27 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { ROUTES } from '@fe/app/router/routes';
 import Button from '@fe/app/components/ui/button/Button';
 import { Modal } from '@fe/app/components/ui/modal';
+import { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core';
 
 interface ItemInputTableProps {
   item: ItemTreeNodeDto;
   isChild?: boolean;
   isOpen?: boolean;
+  isReorderMode?: boolean;
+  dragHandleProps?: { attributes: DraggableAttributes; listeners: DraggableSyntheticListeners };
+  containerRef?: (node: HTMLElement | null) => void;
+  style?: React.CSSProperties;
 }
 
-export function ItemInputTable({ item, isChild = false, isOpen = false }: ItemInputTableProps) {
+export function ItemInputTable({
+  item,
+  isChild = false,
+  isOpen = false,
+  isReorderMode = false,
+  dragHandleProps,
+  containerRef,
+  style,
+}: ItemInputTableProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(isOpen);
   const { isOpen: isModalOpen, openModal, closeModal } = useModal();
@@ -56,48 +69,63 @@ export function ItemInputTable({ item, isChild = false, isOpen = false }: ItemIn
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3">
+      <div
+        ref={containerRef}
+        style={style}
+        className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/5 dark:bg-white/3"
+      >
         <button
           id={buttonId}
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
-          className={`flex w-full items-center justify-between px-5 py-3 text-left font-semibold ${isChild ? 'bg-amber-200' : 'bg-brand-200'}`}
-          onClick={() => setOpen((v) => !v)}
+          className={`flex w-full items-center justify-between px-5 py-3 text-left font-semibold ${isChild ? 'bg-amber-200' : 'bg-brand-200'} ${isReorderMode ? 'cursor-default' : ''}`}
+          onClick={() => !isReorderMode && setOpen((v) => !v)}
         >
           <div className="flex items-center space-x-3">
-            <ChevronDownIcon
-              className={classNames('transition-transform duration-300 ease-in-out', {
-                'rotate-360': open,
-                'rotate-270': !open,
-              })}
-            />
+            {isReorderMode ? (
+              <div
+                {...dragHandleProps}
+                className="hover:text-brand-600 flex cursor-grab items-center justify-center text-gray-700 active:cursor-grabbing"
+              >
+                <MenuIcon className="h-6 w-6" />
+              </div>
+            ) : (
+              <ChevronDownIcon
+                className={classNames('transition-transform duration-300 ease-in-out', {
+                  'rotate-360': open,
+                  'rotate-270': !open,
+                })}
+              />
+            )}
             <span>
               {item.label} - <span className="font-medium">{t('items:types.input')}</span>{' '}
             </span>
           </div>
-          <div className="flex items-center space-x-4" onClick={(e) => e.stopPropagation()}>
-            <PencilIcon
-              className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
-              onClick={() => {
-                navigate(`${ROUTES.ITEMS}/edit/input/${item.id}`);
-              }}
-            />
+          {!isReorderMode && (
+            <div className="flex items-center space-x-4" onClick={(e) => e.stopPropagation()}>
+              <PencilIcon
+                className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
+                onClick={() => {
+                  navigate(`${ROUTES.ITEMS}/edit/input/${item.id}`);
+                }}
+              />
 
-            <TrashBinIcon
-              className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
-              onClick={() => {
-                openModal();
-              }}
-            />
-          </div>
+              <TrashBinIcon
+                className="cursor-pointer transition-transform duration-200 ease-out hover:scale-150 active:scale-95"
+                onClick={() => {
+                  openModal();
+                }}
+              />
+            </div>
+          )}
         </button>
 
         <div
           id={panelId}
           className={classNames(
             'grid overflow-hidden transition-[grid-template-rows] duration-700 ease-in-out',
-            open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+            !isReorderMode && open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
           )}
         >
           <div className="min-h-0 max-w-full overflow-x-auto overflow-y-hidden">

@@ -5,14 +5,20 @@ import { UpdateItemDto } from './dto/update-item.dto';
 import { FindAllDto } from '../../dto/find-all.dto';
 import { GetItemTreeQueryDto } from './dto/get-item-tree.query.dto';
 import { ItemTreeResponseDto } from '@eyesup/contracts';
+import { ReorderItemsDto } from './dto/reorder-items.dto';
 
 @Controller('items')
 export class ItemsController {
-  constructor(private readonly itemsService: ItemsService) {}
+  constructor(private readonly itemsService: ItemsService) { }
 
   @Post()
   create(@Body() dto: CreateItemDto) {
     return this.itemsService.create(dto);
+  }
+
+  @Post('reorder')
+  reorder(@Body() dto: ReorderItemsDto) {
+    return this.itemsService.reorder(dto.ids);
   }
 
   @Get()

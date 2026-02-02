@@ -1,7 +1,7 @@
 import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
-import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
+import { ItemTreeNodeDto } from '@eyesup/contracts';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
 import Button from '@fe/app/components/ui/button/Button';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
@@ -11,9 +11,17 @@ import { BoxIcon, DocsIcon, ListIcon, PaperPlaneIcon, TableIcon } from '@fe/app/
 import { ROUTES } from '@fe/app/router/routes';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 import ItemsTables from '@fe/app/components/tables/ItemsTables/ItemsTables';
+import { arrayMove } from '@dnd-kit/sortable';
+import { closestCenter, DndContext, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { reorderItemsApi } from '@fe/app/api/items.api';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { queryClient } from '@fe/app/api/http/queryClient';
 
 export function ItemsList() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isReorderMode, setIsReorderMode] = useState(false);
+  // Optimistic UI state
+  const [localItems, setLocalItems] = useState<ItemTreeNodeDto[]>([]);
 
   const [itemFilter, setItemFilter] = useState('');
   const [valueFilter, setValueFilter] = useState('');
@@ -39,10 +47,17 @@ export function ItemsList() {
     return () => clearTimeout(t);
   }, [effectiveFilters]);
 
-  const { data, error, isLoading, isFetching, refetch } = useItemTree(1, {
+  const { data, error, isFetching, refetch } = useItemTree(1, {
     itemLabel: debouncedItem,
     valueLabel: debouncedValue,
   });
+
+  // Sync local items with data when not in reorder mode
+  useEffect(() => {
+    if (!isReorderMode && data?.items) {
+      setLocalItems(data.items);
+    }
+  }, [data, isReorderMode]);
 
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -56,6 +71,48 @@ export function ItemsList() {
 
   const onItemClick = (type: string) => {
     navigate(`${ROUTES.ITEMS}/create/${type}`);
+  };
+
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      setLocalItems((items) => {
+        const oldIndex = items.findIndex((i) => i.id === active.id);
+        const newIndex = items.findIndex((i) => i.id === over.id);
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
+  }
+
+  const handleSaveOrder = async () => {
+    try {
+      const ids = localItems.map((i) => i.id);
+      await reorderItemsApi(ids);
+      notifyHelper.success(t('items:reorder.title'), t('items:reorder.success'));
+      setIsReorderMode(false);
+      // Invalidate query to ensure fresh data
+      await queryClient.invalidateQueries({ queryKey: ['itemDefsTree'] });
+    } catch (e) {
+      console.error(e);
+      notifyHelper.error(t('error'), t('items:reorder.error'));
+    }
+  };
+
+  const handleCancelReorder = () => {
+    setIsReorderMode(false);
+    if (data?.items) {
+      setLocalItems(data.items);
+    }
   };
 
   // ✅ openTables cambia solo quando arrivano i NUOVI dati (no toggle sui placeholder)
@@ -139,74 +196,100 @@ export function ItemsList() {
           </div>
 
           <div className="relative">
-            <Button
-              variant={'primary'}
-              onClick={toggleDropdown}
-              className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400"
-            >
-              <span className="text-theme-sm mr-1 block font-medium">{t('items:page.addCta')}</span>
-              <svg
-                className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${isOpen ? 'rotate-180' : ''
-                  }`}
-                width="18"
-                height="20"
-                viewBox="0 0 18 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Button>
+            {isReorderMode ? (
+              <div className="flex items-center gap-3">
+                <Button variant="outline" onClick={handleCancelReorder}>
+                  {t('cancel')}
+                </Button>
+                <Button variant="primary" onClick={handleSaveOrder}>
+                  {t('save')}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsReorderMode(true)}
+                  className="flex items-center text-gray-700 dark:text-gray-400"
+                  // Disabilita se ci sono filtri attivi (opzionale, ma consigliato per evitare confusione)
+                  disabled={!!itemFilter || !!valueFilter}
+                  title={t('items:reorder.enable')}
+                >
+                  <ListIcon className="h-5 w-5" />
+                </Button>
 
-            <Dropdown
-              isOpen={isOpen}
-              onClose={closeDropdown}
-              className="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
-            >
-              <ul>
-                <li
-                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                  onClick={() => onItemClick('list')}
-                >
-                  <ListIcon className={'text-2xl'} />
-                  {t('items:types.list')}
-                </li>
-                <li
-                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                  onClick={() => onItemClick('text')}
-                >
-                  <DocsIcon className={'text-2xl'} />
-                  {t('items:types.text')}
-                </li>
-                <li
-                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                  onClick={() => onItemClick('input')}
-                >
-                  <PaperPlaneIcon className={'text-2xl'} />
-                  {t('items:types.input')}
-                </li>
-                <li
-                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                  onClick={() => onItemClick('picker')}
-                >
-                  <TableIcon className={'text-2xl'} />
-                  {t('items:types.picker')}
-                </li>
-                <li
-                  className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                  onClick={() => onItemClick('father')}
-                >
-                  <BoxIcon className={'text-2xl'} />
-                  {t('items:types.father')}
-                </li>
-              </ul>
-            </Dropdown>
+                <div className="relative">
+                  <Button
+                    variant={'primary'}
+                    onClick={toggleDropdown}
+                    className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400"
+                  >
+                    <span className="text-theme-sm mr-1 block font-medium">{t('items:page.addCta')}</span>
+                    <svg
+                      className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${isOpen ? 'rotate-180' : ''
+                        }`}
+                      width="18"
+                      height="20"
+                      viewBox="0 0 18 20"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Button>
+
+                  <Dropdown
+                    isOpen={isOpen}
+                    onClose={closeDropdown}
+                    className="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                  >
+                    <ul>
+                      <li
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        onClick={() => onItemClick('list')}
+                      >
+                        <ListIcon className={'text-2xl'} />
+                        {t('items:types.list')}
+                      </li>
+                      <li
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        onClick={() => onItemClick('text')}
+                      >
+                        <DocsIcon className={'text-2xl'} />
+                        {t('items:types.text')}
+                      </li>
+                      <li
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        onClick={() => onItemClick('input')}
+                      >
+                        <PaperPlaneIcon className={'text-2xl'} />
+                        {t('items:types.input')}
+                      </li>
+                      <li
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        onClick={() => onItemClick('picker')}
+                      >
+                        <TableIcon className={'text-2xl'} />
+                        {t('items:types.picker')}
+                      </li>
+                      <li
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        onClick={() => onItemClick('father')}
+                      >
+                        <BoxIcon className={'text-2xl'} />
+                        {t('items:types.father')}
+                      </li>
+                    </ul>
+                  </Dropdown>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -222,17 +305,18 @@ export function ItemsList() {
               {t('retry')}
             </button>
           </div>
-        ) : isLoading && !data ? (
-          <SkeletonList />
         ) : !data?.items?.length ? (
           <p className="font-medium">{t('items:page.empty')}</p>
         ) : (
-          <ItemsTables
-            key={openTables ? 'open' : 'closed'} // ✅ quando cambia modalità, gli accordion nascono già corretti
-            items={data.items}
-            openTables={openTables}
-            isValueFilterActive={debouncedValue.trim().length > 2}
-          />
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <ItemsTables
+              key={openTables ? 'open' : 'closed'} // ✅ quando cambia modalità, gli accordion nascono già corretti
+              items={isReorderMode ? localItems : data.items}
+              openTables={openTables}
+              isValueFilterActive={debouncedValue.trim().length > 2}
+              isReorderMode={isReorderMode}
+            />
+          </DndContext>
         )}
       </div>
     </>

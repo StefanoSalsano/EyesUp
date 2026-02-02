@@ -42,3 +42,7 @@ export async function deleteItemApi(id: string): Promise<ItemTreeResponseDto> {
   const res = await http.delete<ItemTreeResponseDto>(`/items/${id}`);
   return res.data;
 }
+
+export async function reorderItemsApi(ids: number[]): Promise<void> {
+  await http.post('/items/reorder', { ids });
+}

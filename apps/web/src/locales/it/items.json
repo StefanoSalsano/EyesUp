@@ -40,6 +40,11 @@
     "input": "Input",
     "father": "Padre"
   },
+  "reorder": {
+    "title": "Riordino",
+    "success": "Items riordinati",
+    "error": "Impossibile riordinare"
+  },
   "add": {
     "title": "Aggiungi nuovo item",
     "success": "Item aggiunto",

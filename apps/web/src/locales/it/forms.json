@@ -1,4 +1,14 @@
 {
+  "auth": {
+    "password": {
+      "label": "Password",
+      "placeholder": "Inserisci la nuova password"
+    },
+    "confirmPsw": {
+      "label": "Conferma password",
+      "placeholder": "Conferma la nuova password"
+    }
+  },
   "patients": {
     "surname": {
       "label": "Cognome",
