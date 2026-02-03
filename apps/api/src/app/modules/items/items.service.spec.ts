@@ -8,8 +8,7 @@ import { EyeScope } from '@prisma/client';
 describe('ItemsService', () => {
   let service: ItemsService;
   let prisma: PrismaService;
-  // Use a unique template ID for isolation if possible, or clean up after tests
-  const TEST_TEMPLATE_ID = 999999;
+  let TEST_TEMPLATE_ID: number;
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -19,6 +18,12 @@ describe('ItemsService', () => {
 
     service = module.get<ItemsService>(ItemsService);
     prisma = module.get<PrismaService>(PrismaService);
+
+    // Create a real TemplateVersion to satisfy FK constraints
+    const tv = await prisma.prisma.templateVersion.create({
+      data: { name: `TEST_TEMPLATE_${Date.now()}` }
+    });
+    TEST_TEMPLATE_ID = tv.id;
   });
 
   // Clean up before running tests to ensure a clean state
@@ -34,8 +39,11 @@ describe('ItemsService', () => {
 
   afterAll(async () => {
     try {
-      await prisma.prisma.valueDef.deleteMany({ where: { itemDef: { templateVersionId: TEST_TEMPLATE_ID } } });
-      await prisma.prisma.itemDef.deleteMany({ where: { templateVersionId: TEST_TEMPLATE_ID } });
+      if (TEST_TEMPLATE_ID) {
+        await prisma.prisma.valueDef.deleteMany({ where: { itemDef: { templateVersionId: TEST_TEMPLATE_ID } } });
+        await prisma.prisma.itemDef.deleteMany({ where: { templateVersionId: TEST_TEMPLATE_ID } });
+        await prisma.prisma.templateVersion.delete({ where: { id: TEST_TEMPLATE_ID } });
+      }
     } catch (e) { console.error(e); }
   });
 
