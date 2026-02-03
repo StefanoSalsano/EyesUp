@@ -19,6 +19,7 @@ type Props = {
   level?: number;
   isOpen?: boolean;
   isReorderMode?: boolean;
+  forceOpenChildren?: boolean;
   dragHandleProps?: { attributes: DraggableAttributes; listeners: DraggableSyntheticListeners };
   containerRef?: (node: HTMLElement | null) => void;
   style?: React.CSSProperties;
@@ -29,6 +30,7 @@ export function FatherAccordion({
   level = 0,
   isOpen = false,
   isReorderMode = false,
+  forceOpenChildren = false,
   dragHandleProps,
   containerRef,
   style,
@@ -136,6 +138,8 @@ export function FatherAccordion({
                     item={child}
                     level={level + 1}
                     isLast={index + 1 === (item.children?.length ?? 0)}
+                    isOpen={forceOpenChildren}
+                    forceOpenChildren={forceOpenChildren}
                   />
                 </React.Fragment>
               ))}

@@ -42,7 +42,7 @@ export default function ItemsTables({ items, openTables, isValueFilterActive, is
 
       switch (item.type) {
         case 'father':
-          return <FatherAccordion {...commonProps} />;
+          return <FatherAccordion {...commonProps} forceOpenChildren={isValueFilterActive} />;
         case 'list':
           return <ItemListTable {...commonProps} />;
         case 'text':

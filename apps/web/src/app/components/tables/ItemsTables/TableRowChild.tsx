@@ -11,13 +11,15 @@ interface TableRowChildProps {
   isLast: boolean;
 }
 
-export function TableRowChild({ item }: TableRowChildProps) {
+
+export function TableRowChild({ item, isOpen = false }: TableRowChildProps & { isOpen?: boolean }) {
   return (
     <div className={'px-5'}>
-      {item.type === 'list' && <ItemListTable key={item.id} item={item} isChild={true} />}
-      {item.type === 'text' && <ItemTextTable key={item.id} item={item} isChild={true} />}
-      {item.type === 'picker' && <ItemPickerTable key={item.id} item={item} isChild={true} />}
-      {item.type === 'input' && <ItemInputTable key={item.id} item={item} isChild={true} />}
+      {item.type === 'list' && <ItemListTable key={item.id} item={item} isChild={true} isOpen={isOpen} />}
+      {item.type === 'text' && <ItemTextTable key={item.id} item={item} isChild={true} isOpen={isOpen} />}
+      {item.type === 'picker' && <ItemPickerTable key={item.id} item={item} isChild={true} isOpen={isOpen} />}
+      {item.type === 'input' && <ItemInputTable key={item.id} item={item} isChild={true} isOpen={isOpen} />}
     </div>
   );
 }
+

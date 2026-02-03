@@ -5,6 +5,7 @@
     "empty": "Nessun item",
     "addCta": "Aggiungi un item",
     "itemData": "Dati Item",
+    "reorderList": "Riordina lista",
     "add": {
       "list": "Aggiungi Item Lista",
       "text": "Aggiungi Item Text",

@@ -211,11 +211,10 @@ export function ItemsList() {
                   variant="outline"
                   onClick={() => setIsReorderMode(true)}
                   className="flex items-center text-gray-700 dark:text-gray-400"
-                  // Disabilita se ci sono filtri attivi (opzionale, ma consigliato per evitare confusione)
+                  // Disabilita se ci sono filtri attivi
                   disabled={!!itemFilter || !!valueFilter}
-                  title={t('items:reorder.enable')}
                 >
-                  <ListIcon className="h-5 w-5" />
+                  {t('items:page.reorderList')}
                 </Button>
 
                 <div className="relative">
@@ -226,8 +225,9 @@ export function ItemsList() {
                   >
                     <span className="text-theme-sm mr-1 block font-medium">{t('items:page.addCta')}</span>
                     <svg
-                      className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${isOpen ? 'rotate-180' : ''
-                        }`}
+                      className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
                       width="18"
                       height="20"
                       viewBox="0 0 18 20"
