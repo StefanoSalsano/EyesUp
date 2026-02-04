@@ -3,7 +3,6 @@ import { PatientsService } from './patients.service';
 import { PrismaService } from '@eyesup/db';
 import { ConfigModule } from '@nestjs/config';
 import { PatientGender } from '@eyesup/contracts';
-import { ItemsService } from '../items/items.service';
 
 describe('PatientsService', () => {
   let service: PatientsService;
@@ -12,7 +11,7 @@ describe('PatientsService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true })],
-      providers: [PatientsService, PrismaService, ItemsService],
+      providers: [PatientsService, PrismaService],
     }).compile();
 
     service = module.get<PatientsService>(PatientsService);
