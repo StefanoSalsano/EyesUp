@@ -4,6 +4,9 @@ import { PrismaService } from '@eyesup/db';
 import { ConfigModule } from '@nestjs/config';
 import { CreateItemDto } from './dto/create-item.dto';
 import { EyeScope } from '@prisma/client';
+import { ItemsPersistenceService } from './items-persistence.service';
+import { ItemsTreeService } from './items-tree.service';
+import { ItemsReorderService } from './items-reorder.service';
 
 describe('ItemsService', () => {
   let service: ItemsService;
@@ -13,7 +16,13 @@ describe('ItemsService', () => {
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true })],
-      providers: [ItemsService, PrismaService],
+      providers: [
+        ItemsService,
+        PrismaService,
+        ItemsPersistenceService,
+        ItemsTreeService,
+        ItemsReorderService,
+      ],
     }).compile();
 
     service = module.get<ItemsService>(ItemsService);

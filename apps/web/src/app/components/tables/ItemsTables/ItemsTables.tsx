@@ -58,7 +58,7 @@ export default function ItemsTables({ items, openTables, isValueFilterActive, is
     if (isReorderMode) {
       return (
         <SortableItemWrapper key={item.id} id={item.id}>
-          {(props) => renderItem(props)}
+          {(p) => renderItem(p)}
         </SortableItemWrapper>
       );
     }

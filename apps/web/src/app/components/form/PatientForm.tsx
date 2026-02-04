@@ -341,7 +341,7 @@ export function PatientForm(props: PatientFormProps) {
         <Input placeholder={t('forms:patients.address.placeholder')} {...register('formattedAddress')} />
       </div>
       <div className="flex-1">
-        <Label>{t('forms:patients.note.label')}</Label>
+        <Label>{t('forms:patients.notes.label')}</Label>
         <TextArea
           rows={6}
           value={watch('info')}

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { EyeScope, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@eyesup/contracts';
+import { EyeScope, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import Form from '@fe/app/components/form/Form';
 
 import { GeneralInfoSection } from '../components/GeneralInfoSection';
@@ -186,8 +186,8 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
             id: v.id,
             dndId,
             label,
-            type: valueType as any,
-        };
+            type: valueType as ItemValueState['type'],
+        } as ItemValueState;
     }
 
     const [form, setForm] = useState<ItemFatherFormState>(() => {
@@ -208,15 +208,15 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         () =>
             z.object({
                 itemLabel: z.string().min(1, t('validation:required')),
-                eyeScope: z.nativeEnum(EyeScope),
+                eyeScope: z.enum(EyeScope),
                 children: z.array(z.object({
                     label: z.string().min(1, t('validation:required')),
                     type: z.string(),
-                    eyeScope: z.nativeEnum(EyeScope),
+                    eyeScope: z.enum(EyeScope),
                     values: z.array(z.object({
                         label: z.string().min(1, t('validation:required')),
                         type: z.string()
-                    }).passthrough())
+                    }).loose())
                 }))
             }),
         [t],
@@ -516,7 +516,7 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
                 notifyHelper.success(t('items:add.title'), t('items:add.success'));
             } else {
                 if (!itemId) throw new Error('Missing itemId for edit');
-                const updated: ItemTreeResponseDto = await updateItemApi(itemId, payload);
+                const updated: ItemTreeNodeDto = await updateItemApi(itemId, payload);
                 queryClient.setQueryData(['itemDef', itemId], updated);
                 notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
             }
