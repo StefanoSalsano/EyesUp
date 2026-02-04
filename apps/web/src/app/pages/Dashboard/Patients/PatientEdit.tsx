@@ -1,39 +1,26 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import PageMeta from '../../../components/common/PageMeta';
-import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
-import { mapPatientToForm, PatientForm } from '../../../components/form/PatientForm';
-import { useQuery } from '@tanstack/react-query';
-import { getPatientByIdApi } from '../../../api/patients.api';
+import { useLoaderData } from 'react-router-dom';
+import { mapPatientToForm, PatientForm } from '@fe/app/components/form/PatientForm';
+import { useTranslation } from 'react-i18next';
+import PageMeta from '@fe/app/components/common/PageMeta';
+import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
+import { PatientResponseDto } from '@eyesup/contracts';
 
 export function PatientEdit() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-
-  if (!id) navigate('/patients');
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['patient', id],
-    queryFn: () => getPatientByIdApi(id!),
-    enabled: !!id,
-  });
-
-  if (isLoading) return <div>Caricamento...</div>;
-  if (isError || !data) return <div>Errore nel caricamento paziente</div>;
+  const { id, patient } = useLoaderData() as { id: string; patient: PatientResponseDto };
+  const { t } = useTranslation();
 
   return (
     <>
-      <PageMeta title="EyesUP" description="Modifica paziente" />
-      <PageBreadcrumb pageTitle="Modifica Paziente" />
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <PageMeta title="EyesUP" description={t('patients:page.edit')} />
+      <PageBreadcrumb pageTitle={t('patients:page.edit')} />
+      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div className="border-b p-5 lg:p-6">
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Dati Paziente</h3>
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+            {t('patients:page.patientData')}
+          </h3>
         </div>
-        <div className="p-5 lg:p-6 space-y-6">
-          <PatientForm
-            mode={'edit'}
-            initialData={mapPatientToForm(data)}
-            formKey={id}
-          />
+        <div className="space-y-6 p-5 lg:p-6">
+          <PatientForm mode="edit" initialData={mapPatientToForm(patient)} formKey={id} />
         </div>
       </div>
     </>

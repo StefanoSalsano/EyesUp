@@ -54,6 +54,7 @@ import { ReactComponent as ChatIcon } from "./chat.svg";
 import { ReactComponent as MoreDotIcon } from "./moredot.svg";
 import { ReactComponent as AlertHexaIcon } from "./alert-hexa.svg";
 import { ReactComponent as ErrorHexaIcon } from "./info-hexa.svg";
+import { ReactComponent as MenuIcon } from "./menu.svg";
 
 export {
   ErrorHexaIcon,
@@ -112,4 +113,5 @@ export {
   ChatIcon,
   AngleLeftIcon,
   AngleRightIcon,
+  MenuIcon,
 };

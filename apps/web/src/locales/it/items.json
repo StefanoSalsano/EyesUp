@@ -1,0 +1,65 @@
+{
+  "page": {
+    "label": "Items",
+    "list": "Lista degli items",
+    "empty": "Nessun item",
+    "addCta": "Aggiungi un item",
+    "itemData": "Dati Item",
+    "reorderList": "Riordina lista",
+    "add": {
+      "list": "Aggiungi Item Lista",
+      "text": "Aggiungi Item Text",
+      "input": "Aggiungi Item Input",
+      "picker": "Aggiungi Item Picker",
+      "father": "Aggiungi Item Padre"
+    },
+    "edit": {
+      "list": "Modifica Item Lista",
+      "text": "Modifica Item Text",
+      "input": "Modifica Item Input",
+      "picker": "Modifica Item Picker",
+      "father": "Modifica Item Padre"
+    },
+    "filters": {
+      "itemLabel": "Cerca Item",
+      "valueLabel": "Cerca Valore"
+    },
+    "tableHeaders": {
+      "label": "Etichetta",
+      "type": "Tipo",
+      "eyeScope": "Occhio",
+      "status": "Stato",
+      "min": "Minimo",
+      "max": "Massimo",
+      "interval": "Intervallo"
+    }
+  },
+  "types": {
+    "list": "Lista",
+    "text": "Testo",
+    "picker": "Picker",
+    "input": "Input",
+    "father": "Padre"
+  },
+  "reorder": {
+    "title": "Riordino",
+    "success": "Items riordinati",
+    "error": "Impossibile riordinare"
+  },
+  "add": {
+    "title": "Aggiungi nuovo item",
+    "success": "Item aggiunto",
+    "error": "Impossibile aggiungere item"
+  },
+  "edit": {
+    "title": "Modifica item",
+    "success": "Item modificato",
+    "error": "Impossibile modificare item"
+  },
+  "delete": {
+    "title": "Elimina item",
+    "success": "Item eliminato",
+    "error": "Impossibile cancellare item",
+    "areYouSure": "Sei sicuro di voler eliminare l'item <b>{{label}}</b>?"
+  }
+}

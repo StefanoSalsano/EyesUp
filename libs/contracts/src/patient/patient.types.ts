@@ -1,4 +1,4 @@
-export interface PatientPublic {
+export interface PatientResponseDto {
   id: number;
   name: string;
   surname: string;

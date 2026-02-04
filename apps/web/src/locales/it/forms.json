@@ -1,0 +1,134 @@
+{
+  "auth": {
+    "password": {
+      "label": "Password",
+      "placeholder": "Inserisci la nuova password"
+    },
+    "confirmPsw": {
+      "label": "Conferma password",
+      "placeholder": "Conferma la nuova password"
+    }
+  },
+  "patients": {
+    "surname": {
+      "label": "Cognome",
+      "placeholder": "Inserisci il cognome"
+    },
+    "name": {
+      "label": "Nome",
+      "placeholder": "Inserisci il nome"
+    },
+    "fiscalCode": {
+      "label": "Codice fiscale",
+      "placeholder": "Inserisci il codice fiscale"
+    },
+    "gender": {
+      "label": "Sesso",
+      "placeholder": "Seleziona il sesso",
+      "options": {
+        "male": "Maschio",
+        "female": "Femmina",
+        "other": "Altro"
+      }
+    },
+    "birthDate": {
+      "label": "Data di nascita",
+      "placeholder": "Seleziona la data di nascita"
+    },
+    "birthPlace": {
+      "label": "Luogo di nascita",
+      "placeholder": "Inserisci il luogo di nascita"
+    },
+    "ethnicity": {
+      "label": "Etnia",
+      "placeholder": "Seleziona l’etnia",
+      "options": {
+        "caucasian": "Caucasica",
+        "african": "Africana",
+        "asian": "Asiatica"
+      }
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "Inserisci l’email"
+    },
+    "phone": {
+      "label": "Numero di telefono",
+      "placeholder": "Inserisci il numero di telefono"
+    },
+    "address": {
+      "label": "Residenza",
+      "placeholder": "Inserisci la residenza"
+    },
+    "notes": {
+      "label": "Note",
+      "placeholder": "Informazioni generiche sul paziente"
+    },
+    "buttons": {
+      "add": "Aggiungi Nuovo Paziente",
+      "edit": "Modifica Paziente"
+    }
+  },
+  "items": {
+    "common": {
+      "bothEyes": "Entrambi gli occhi",
+      "separateEyes": "Occhi separati",
+      "generalInfo": "Informazioni item",
+      "configLabel": "Configurazione Valori",
+      "valueDefinitions": "Definizioni Valori",
+      "valueIndex": "Valore #{{index}}",
+      "dragToReorder": "Trascina per riordinare",
+      "remove": "Rimuovi"
+    },
+    "list": {
+      "placeholderItem": "Es. Anamnesi",
+      "placeholderValue": "Es. Fumatore"
+    },
+    "text": {
+      "placeholderItem": "Es. Anamnesi prossima",
+      "placeholderValue": "Es. Motivo della visita"
+    },
+    "input": {
+      "placeholderItem": "Es. Lunghezza assiale",
+      "placeholderValue": "Es. Lunghezza"
+    },
+    "picker": {
+      "placeholderItem": "Es. BCVA per lontano",
+      "placeholderValue": "Es. Logmar",
+      "placeholderExtra": "Es. Score",
+      "addPicker": "Aggiungi picker",
+      "addPickerSimple": "Aggiungi picker semplice",
+      "addPickerAdvanced": "Aggiungi picker avanzato",
+      "addNote": "Aggiungi nota",
+      "addCol": "Aggiungi colonna",
+      "removeCol": "Rimuovi colonna",
+      "extraFields": "Campi extra",
+      "addExtraFields": "Aggiungi campo extra",
+      "removeExtraFields": "Rimuovi campo extra",
+      "types": {
+        "simple": "Picker Semplice",
+        "advanced": "Picker Avanzato",
+        "note": "Nota"
+      },
+      "extraTypes": {
+        "string": "Testo",
+        "number": "Numero"
+      }
+    },
+    "father": {
+      "placeholderItem": "Es. Segmento Anteriore",
+      "addList": "Aggiungi Lista",
+      "addText": "Aggiungi Testo",
+      "addInput": "Aggiungi Input",
+      "addPicker": "Aggiungi Picker",
+      "addValue": "Aggiungi Valore",
+      "values": "Valori",
+      "children": "Sotto-Item (Children)",
+      "addChild": "Aggiungi Sotto-Item"
+    },
+    "buttons": {
+      "add": "Aggiungi Nuovo Item",
+      "edit": "Modifica Item"
+    }
+  }
+}

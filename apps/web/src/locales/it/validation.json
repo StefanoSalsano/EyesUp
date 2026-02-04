@@ -1,0 +1,9 @@
+{
+  "required": "Campo obbligatorio",
+  "invalidFiscalCode": "Codice fiscale non valido",
+  "fiscalCodeAlreadyUsed": "Codice fiscale già in uso.",
+  "invalidEmail": "Email non valida",
+  "addAlmostOneValue": "Inserisci almeno un valore",
+  "pswMinCharacters": "La password deve avere almeno {{value}} caratteri",
+  "pswNotMatch": "Le password non coincidono"
+}

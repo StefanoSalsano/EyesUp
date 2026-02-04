@@ -13,6 +13,16 @@ enum EyeSide {
   right
 }
 
+enum ItemStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum EyeScope {
+  single // solo eye=none (equivalente a “single” legacy)
+  double // solo eye=left/right
+}
+
 model Build {
   id        Int     @id @default(autoincrement())
   title     String? @db.VarChar(255)
@@ -24,12 +34,17 @@ model Build {
   code      String? @db.VarChar(255)
   notes     String? @db.Text
 
+  // opzionale: la versione template “in uso” per questa struttura
+  templateVersionId Int?             @map("template_version_id")
+  templateVersion   TemplateVersion? @relation(fields: [templateVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
   users    User[]
   patients Patient[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([templateVersionId])
   @@map("builds")
 }
 
@@ -134,6 +149,10 @@ model Visit {
   patientId Int     @map("patient_id")
   patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
+  // opzionale: snapshot della versione template usata in quella visita
+  templateVersionId Int?             @map("template_version_id")
+  templateVersion   TemplateVersion? @relation(fields: [templateVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
   date   DateTime @db.Timestamptz(6)
   status String?  @db.VarChar(50)
 
@@ -143,6 +162,7 @@ model Visit {
   clinicalValues ClinicalValue[]
 
   @@index([patientId, date])
+  @@index([templateVersionId])
   @@map("visits")
 }
 
@@ -152,7 +172,9 @@ model TemplateVersion {
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  items ItemDef[]
+  items  ItemDef[]
+  builds Build[]
+  visits Visit[]
 
   @@map("template_versions")
 }
@@ -162,19 +184,44 @@ model ItemDef {
   templateVersionId Int             @map("template_version_id")
   templateVersion   TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Cascade)
 
+  type String @db.VarChar(50) // father | list | picker | text | input
+
   parentId Int?      @map("parent_id")
   parent   ItemDef?  @relation("ItemTree", fields: [parentId], references: [id], onDelete: Cascade)
   children ItemDef[] @relation("ItemTree")
 
-  code  String @db.VarChar(255)
-  label String @db.VarChar(255)
+  eyeScope EyeScope @default(single)
+
+  code  String? @db.VarChar(255)
+  label String  @db.VarChar(255)
   seq   Int
+
+  // NEW (CRUD-friendly)
+  description String?    @db.Text
+  status      ItemStatus @default(ACTIVE)
 
   values ValueDef[]
 
   @@unique([templateVersionId, code])
   @@index([templateVersionId, seq])
+  @@index([templateVersionId, parentId, seq])
+  @@index([templateVersionId, status])
+  @@index([templateVersionId, type])
   @@map("item_defs")
+}
+
+model Dictionary {
+  id    Int     @id @default(autoincrement())
+  code  String  @unique @db.VarChar(255) // es: "LOGMAR|LETTERE|DECIMALE|SNELLEN"
+  label String? @db.VarChar(255)
+  data  Json
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  valueDefs ValueDef[]
+
+  @@map("dictionaries")
 }
 
 model ValueDef {
@@ -182,22 +229,31 @@ model ValueDef {
   itemDefId Int     @map("item_def_id")
   itemDef   ItemDef @relation(fields: [itemDefId], references: [id], onDelete: Cascade)
 
-  legacyId Int @unique @map("legacy_id") // <--- NEW
+  legacyId Int? @unique @map("legacy_id")
 
-  code  String @db.VarChar(255)
-  label String @db.VarChar(255)
+  code  String? @db.VarChar(255)
+  label String  @db.VarChar(255)
   seq   Int
-  type  String @db.VarChar(50)
+  type  String  @db.VarChar(50)
 
   min      Float?
   max      Float?
   interval Float?
   dataJson Json?  @map("data_json")
 
+  metaJson Json? @map("meta_json")
+
+  def String? @db.VarChar(255) @map("def")
+
+  dictionaryId Int?        @map("dictionary_id")
+  dictionary   Dictionary? @relation(fields: [dictionaryId], references: [id], onDelete: SetNull)
+
   clinicalValues ClinicalValue[]
 
   @@unique([itemDefId, code])
   @@index([itemDefId, seq])
+  @@index([type])
+  @@index([dictionaryId])
   @@map("value_defs")
 }
 

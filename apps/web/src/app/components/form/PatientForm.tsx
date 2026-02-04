@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { PatientEthnicity, PatientGender, PatientPublic } from '@eyesup/contracts';
-import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '../../api/patients.api';
+import { PatientEthnicity, PatientGender, PatientResponseDto } from '@eyesup/contracts';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,41 +7,45 @@ import Label from './Label';
 import Input from './input/InputField';
 import Select from './Select';
 import DatePicker from './date-picker';
-import { EnvelopeIcon } from '../../icons';
 import { PhoneInput } from 'react-international-phone';
 import TextArea from './input/TextArea';
 import Button from '../ui/button/Button';
 import { useEffect, useRef } from 'react';
-import { notifyHelper } from '../../helpers/notify.helper';
-import { removeAttributesNullsHelper } from '../../helpers/obj.helper';
-import { queryClient } from '../../api/http/queryClient';
+import i18n from 'i18next';
+import { removeAttributesNullsHelper } from '@fe/app/helpers/obj.helper';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { queryClient } from '@fe/app/api/http/queryClient';
+import { EnvelopeIcon } from '@fe/app/icons';
+import { FormMode } from '@eyesup/contracts';
+import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '@fe/app/api/patients.api';
+import { ROUTES } from '@fe/app/router/routes';
+
+const t = i18n.t.bind(i18n);
 
 export const patientSchema = z.object({
-  surname: z.string().trim().min(1, 'Campo obbligatorio'),
-  name: z.string().trim().min(1, 'Campo obbligatorio'),
+  surname: z.string().trim().min(1, t('validation:required')),
+  name: z.string().trim().min(1, t('validation:required')),
   fiscalCode: z
     .string()
-    .min(1, 'Campo obbligatorio')
+    .min(1, t('validation:required'))
     .transform((s) => s?.toUpperCase().trim())
     .refine((s) => (s ? /^[A-Z0-9]{8,20}$/.test(s) : true), {
-      message: 'Codice fiscale non valido',
+      message: t('validation:invalidFiscalCode'),
     }),
-  gender: z.enum(PatientGender, 'Campo obbligatorio'),
-  birthDate: z.date('Campo obbligatorio'),
-  birthPlace: z.string().min(1, 'Campo obbligatorio'),
-  ethnicity: z.enum(PatientEthnicity, 'Campo obbligatorio'),
-  email: z.email('Email non valida').optional().or(z.literal('')),
+  gender: z.enum(PatientGender, t('validation:required')),
+  birthDate: z.date(t('validation:required')),
+  birthPlace: z.string().min(1, t('validation:required')),
+  ethnicity: z.enum(PatientEthnicity, t('validation:required')),
+  email: z.email(t('validation:invalidEmail')).optional().or(z.literal('')),
   phoneCountry: z.string().trim().min(1),
-  phoneMain: z.string().trim().min(8, 'Campo obbligatorio'),
+  phoneMain: z.string().trim().min(8, t('validation:required')),
   formattedAddress: z.string().trim().optional().or(z.literal('')),
   info: z.string().trim().optional().or(z.literal('')),
 });
 
 export type PatientFormData = z.infer<typeof patientSchema>;
 
-export type PatientFormMode = 'create' | 'edit';
-
-export function mapPatientToForm(data: PatientPublic): Partial<PatientFormData> {
+export function mapPatientToForm(data: PatientResponseDto): Partial<PatientFormData> {
   return {
     surname: data.surname,
     name: data.name,
@@ -59,11 +62,11 @@ export function mapPatientToForm(data: PatientPublic): Partial<PatientFormData> 
   };
 }
 
-export type PatientFormProps = {
-  mode: PatientFormMode;
+interface PatientFormProps {
+  mode: FormMode;
   initialData?: Partial<PatientFormData>;
   formKey?: string;
-};
+}
 
 export function PatientForm(props: PatientFormProps) {
   const { mode, initialData, formKey } = props;
@@ -115,7 +118,7 @@ export function PatientForm(props: PatientFormProps) {
       // setto l’errore RHF
       setError('fiscalCode', {
         type: 'unique',
-        message: 'Codice fiscale già in uso.',
+        message: t('validation:fiscalCodeAlreadyUsed'),
       });
       // invalido la cache così al prossimo cambio ricontrolla
       lastCheckedFiscal.current = null;
@@ -138,16 +141,17 @@ export function PatientForm(props: PatientFormProps) {
     try {
       if (mode === 'create') {
         await createPatientApi(payload);
-        notifyHelper.success('Aggiungi nuovo paziente', 'Paziente aggiunto');
+        notifyHelper.success(t('patients:add.title'), t('patients:add.success'));
       } else if (mode === 'edit' && formKey) {
         await updatePatientApi(payload, formKey);
         await queryClient.invalidateQueries({ queryKey: ['patient', formKey] });
-        notifyHelper.success('Modifica paziente', 'Paziente modificato');
+        notifyHelper.success(t('patients:edit.title'), t('patients:edit.success'));
       }
-      navigate('/patients');
-    } catch (e: any) {
+      navigate(ROUTES.PATIENTS);
+    } catch (e: unknown) {
       console.error(e);
-      notifyHelper.error('Aggiungi nuovo paziente', e.message);
+      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      notifyHelper.error(t('patients:add.title'), message);
     }
   };
 
@@ -156,10 +160,10 @@ export function PatientForm(props: PatientFormProps) {
       <div className="flex flex-col gap-5 lg:flex-row">
         <div className={'flex-1'}>
           <Label>
-            Cognome <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.surname.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <Input
-            placeholder="Cognome del paziente"
+            placeholder={t('forms:patients.surname.placeholder')}
             {...register('surname')}
             aria-invalid={!!errors.surname}
             error={!!errors.surname}
@@ -168,10 +172,10 @@ export function PatientForm(props: PatientFormProps) {
         </div>
         <div className={'flex-1'}>
           <Label>
-            Nome <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.name.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <Input
-            placeholder="Nome del paziente"
+            placeholder={t('forms:patients.name.placeholder')}
             {...register('name')}
             aria-invalid={!!errors.name}
             error={!!errors.name}
@@ -182,11 +186,11 @@ export function PatientForm(props: PatientFormProps) {
       <div className="flex flex-col gap-5 lg:flex-row">
         <div className={'flex-2/4'}>
           <Label>
-            Codice Fiscale <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.fiscalCode.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <Input
             className={'uppercase placeholder:normal-case'}
-            placeholder="Codice fiscale del paziente"
+            placeholder={t('forms:patients.fiscalCode.placeholder')}
             {...fiscalCodeRegister}
             onBlur={async (e) => {
               // 1. lascia RHF fare la sua validazione (Zod sync)
@@ -202,24 +206,24 @@ export function PatientForm(props: PatientFormProps) {
         </div>
         <div className={'flex-1/4'}>
           <Label>
-            Sesso <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.gender.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <Select
             options={[
               {
-                label: 'Maschio',
+                label: t('forms:patients.gender.options.male'),
                 value: PatientGender.Male,
               },
               {
-                label: 'Femmina',
+                label: t('forms:patients.gender.options.female'),
                 value: PatientGender.Female,
               },
               {
-                label: 'Altro',
+                label: t('forms:patients.gender.options.other'),
                 value: PatientGender.Other,
               },
             ]}
-            placeholder="Seleziona il sesso"
+            placeholder={t('forms:patients.gender.placeholder')}
             className="dark:bg-dark-900"
             error={!!errors.gender}
             hint={errors.gender ? errors.gender.message : ''}
@@ -229,7 +233,7 @@ export function PatientForm(props: PatientFormProps) {
         </div>
         <div className={'flex-1/4'}>
           <Label>
-            Data di Nascita <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.birthDate.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <DatePicker
             id="date-picker"
@@ -246,10 +250,10 @@ export function PatientForm(props: PatientFormProps) {
       <div className="flex flex-col gap-5 lg:flex-row">
         <div className={'flex-1/4'}>
           <Label>
-            Luogo di nascita <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.birthPlace.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <Input
-            placeholder="Inserisci luogo"
+            placeholder={t('forms:patients.birthPlace.placeholder')}
             {...register('birthPlace')}
             aria-invalid={!!errors.birthPlace}
             error={!!errors.birthPlace}
@@ -258,24 +262,24 @@ export function PatientForm(props: PatientFormProps) {
         </div>
         <div className={'flex-1/4'}>
           <Label>
-            Etnia <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.ethnicity.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <Select
             options={[
               {
-                label: 'Caucasica',
+                label: t('forms:patients.ethnicity.options.caucasian'),
                 value: PatientEthnicity.Caucasian,
               },
               {
-                label: 'Africana',
+                label: t('forms:patients.ethnicity.options.african'),
                 value: PatientEthnicity.African,
               },
               {
-                label: 'Asiatica',
+                label: t('forms:patients.ethnicity.options.asian'),
                 value: PatientEthnicity.Asian,
               },
             ]}
-            placeholder="Seleziona etnia"
+            placeholder={t('forms:patients.ethnicity.placeholder')}
             className="dark:bg-dark-900"
             error={!!errors.ethnicity}
             hint={errors.ethnicity ? errors.ethnicity.message : ''}
@@ -287,7 +291,7 @@ export function PatientForm(props: PatientFormProps) {
           <Label>Email</Label>
           <div className={'relative'}>
             <Input
-              placeholder="info@gmail.com"
+              placeholder="name@mail.com"
               type="text"
               className="pl-[62px]"
               {...register('email')}
@@ -302,7 +306,7 @@ export function PatientForm(props: PatientFormProps) {
         </div>
         <div className="flex flex-1/4 flex-col">
           <Label>
-            Numero di telefono <span className="text-error-500">*</span>{' '}
+            {t('forms:patients.phone.label')} <span className="text-error-500">*</span>{' '}
           </Label>
           <PhoneInput
             inputClassName={`!h-[44px] !w-full !py-3 !px-4 !rounded-r-lg border-gray-300 !text-sm !text-gray-800 !shadow-theme-xs !placeholder:text-gray-400 !focus:border-brand-300 !focus:outline-hidden !focus:ring-3 !focus:ring-brand-500/10 !dark:border-gray-700 !dark:bg-gray-900 !dark:text-white/90 !dark:placeholder:text-white/30 !dark:focus:border-brand-800
@@ -333,21 +337,21 @@ export function PatientForm(props: PatientFormProps) {
         </div>
       </div>
       <div className="flex-1">
-        <Label>Residenza</Label>
-        <Input placeholder="Indirizzo di residenza" {...register('formattedAddress')} />
+        <Label>{t('forms:patients.address.label')}</Label>
+        <Input placeholder={t('forms:patients.address.placeholder')} {...register('formattedAddress')} />
       </div>
       <div className="flex-1">
-        <Label>Informazioni</Label>
+        <Label>{t('forms:patients.note.label')}</Label>
         <TextArea
           rows={6}
           value={watch('info')}
           onChange={(value) => setValue('info', value)}
-          placeholder="Infomazioni generiche sul paziente"
+          placeholder={t('forms:patients.notes.placeholder')}
         />
       </div>
       <div className={'text-end'}>
         <Button disabled={isSubmitting} size={'md'} className={'self-end'}>
-          {mode === 'create' ? 'Aggiungi Nuovo Paziente' : 'Modifica Paziente'}
+          {mode === 'create' ? t('forms:patients.buttons.add') : t('forms:patients.buttons.edit')}
         </Button>
       </div>
     </form>

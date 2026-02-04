@@ -30,12 +30,9 @@
     "prisma:migrate:deploy:dev": "dotenv -e .env.development -- prisma migrate deploy",
     "prisma:generate:pre": "dotenv -e .env.preview -- prisma generate",
     "prisma:migrate:deploy:pre": "dotenv -e .env.preview -- prisma migrate deploy",
-    "be:test": "cross-env NODE_ENV=test pnpm nx test api --passWithNoTests",
+    "be:test": "cross-env NODE_ENV=test pnpm nx test api --skip-nx-cache --runInBand --passWithNoTests",
     "be:test:watch": "cross-env NODE_ENV=test pnpm nx test api --watch",
     "be:test:ci": "cross-env NODE_ENV=test pnpm nx test api --runInBand"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
   },
   "targets": {
     "format": {
@@ -116,6 +113,9 @@
   },
   "dependencies": {
     "@borscht/prisma-extension-pagination": "^0.8.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@faker-js/faker": "^10.1.0",
     "@fullcalendar/core": "^6.1.19",
     "@fullcalendar/daygrid": "^6.1.19",
@@ -145,12 +145,15 @@
     "bcryptjs": "^3.0.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
+    "classnames": "^2.5.1",
     "clsx": "^2.1.1",
     "cookie-parser": "^1.4.7",
     "csv-parse": "^6.1.0",
+    "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "flatpickr": "^4.6.13",
     "handlebars": "^4.7.8",
+    "i18next": "^25.7.3",
     "joi": "^18.0.1",
     "nodemailer": "7.0.11",
     "passport": "^0.7.0",
@@ -162,6 +165,7 @@
     "react-helmet-async": "^2.0.5",
     "react-hook-form": "^7.66.0",
     "react-hot-toast": "^2.6.0",
+    "react-i18next": "^16.5.1",
     "react-international-phone": "^4.6.0",
     "react-router-dom": "6.29.0",
     "reflect-metadata": "^0.1.14",

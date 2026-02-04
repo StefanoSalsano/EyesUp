@@ -10,7 +10,10 @@ export default function CheckboxComponents() {
     <ComponentCard title="Checkbox">
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-3">
-          <Checkbox checked={isChecked} onChange={setIsChecked} />
+          <Checkbox
+            checked={isChecked}
+            onChange={(e) => setIsChecked(e.target.checked)}
+          />
           <span className="block text-sm font-medium text-gray-700 dark:text-gray-400">
             Default
           </span>
@@ -18,14 +21,14 @@ export default function CheckboxComponents() {
         <div className="flex items-center gap-3">
           <Checkbox
             checked={isCheckedTwo}
-            onChange={setIsCheckedTwo}
+            onChange={(e) => setIsCheckedTwo(e.target.checked)}
             label="Checked"
           />
         </div>
         <div className="flex items-center gap-3">
           <Checkbox
             checked={isCheckedDisabled}
-            onChange={setIsCheckedDisabled}
+            onChange={(e) => setIsCheckedDisabled(e.target.checked)}
             disabled
             label="Disabled"
           />

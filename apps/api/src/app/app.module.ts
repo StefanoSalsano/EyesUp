@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { registerHbsPartials } from './modules/mail/hbs.partials';
 import { PatientsModule } from './modules/patients/patients.module';
+import { ItemsModule } from './modules/items/items.module';
 
 registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates'));
 
@@ -58,6 +59,7 @@ function envFileFor(nodeEnv?: string) {
     AuthModule,
     MailModule,
     PatientsModule,
+    ItemsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -12,6 +12,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { http } from '../../api/http/axios';
 import { setAccessToken, setRefreshToken } from '../../auth/token';
 import { useAuth } from '../../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const loginSchema = z.object({
   email: z.email('Email non valida'),
@@ -40,7 +41,7 @@ export default function SignInForm() {
 
   const remember = watch('remember');
   const { login } = useAuth();
-
+  const { t } = useTranslation();
 
   const loginMutation = useMutation({
     mutationFn: async (payload: LoginInput) => {
@@ -76,11 +77,9 @@ export default function SignInForm() {
         <div>
           <div className="mb-5 sm:mb-8">
             <h1 className="text-title-sm sm:text-title-md mb-2 font-semibold text-gray-800 dark:text-white/90">
-              Log In
+              {t('auth:title')}
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Inserisci la email e la password per loggarti!
-            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('auth:subTitle')}</p>
           </div>
           <div>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -91,22 +90,18 @@ export default function SignInForm() {
                   </Label>
                   <div className={'relative'}>
                     <Input
-                      placeholder="info@gmail.com"
+                      placeholder="name@mail.com"
                       type="text"
                       className="pl-[62px]"
-                      {...register("email")}
+                      {...register('email')}
                       aria-invalid={!!errors.email}
                       error={!!errors.email}
                     />
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 border-r border-gray-200 px-3.5 py-3 text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                    <span className="absolute top-1/2 left-0 -translate-y-1/2 border-r border-gray-200 px-3.5 py-3 text-gray-500 dark:border-gray-800 dark:text-gray-400">
                       <EnvelopeIcon className="size-6" />
                     </span>
                   </div>
-                  {errors.email && (
-                    <p className="mt-1 text-sm text-error-500">
-                      {errors.email.message}
-                    </p>
-                  )}
+                  {errors.email && <p className="text-error-500 mt-1 text-sm">{errors.email.message}</p>}
                 </div>
                 <div>
                   <Label>
@@ -115,8 +110,8 @@ export default function SignInForm() {
                   <div className="relative">
                     <Input
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="Inserisci la tua password"
-                      {...register("password")}
+                      placeholder={t('auth:pswPlaceholder')}
+                      {...register('password')}
                       aria-invalid={!!errors.password}
                       error={!!errors.password}
                     />
@@ -132,30 +127,25 @@ export default function SignInForm() {
                     </span>
                   </div>
                   {errors.password && (
-                    <p className="mt-1 text-sm text-error-500">
-                      {errors.password.message}
-                    </p>
+                    <p className="text-error-500 mt-1 text-sm">{errors.password.message}</p>
                   )}
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Checkbox
-                      id={'remember'}
-                      {...register("remember")}
-                    />
+                    <Checkbox id={'remember'} {...register('remember')} />
                     <span className="text-theme-sm block font-normal text-gray-700 dark:text-gray-400">
-                      Resta collegato
+                      {t('auth:keepLogged')}
                     </span>
                   </div>
                   <Link
                     to="/reset-password"
                     className="text-brand-500 hover:text-brand-600 dark:text-brand-400 text-sm"
                   >
-                    Password dimenticata?
+                    {t('auth:forgotPassword')}
                   </Link>
                 </div>
                 {errors.root?.message && (
-                  <div className="p-3 text-sm rounded-md bg-error-50 text-error-700 dark:bg-error-900/20 dark:text-error-300">
+                  <div className="bg-error-50 text-error-700 dark:bg-error-900/20 dark:text-error-300 rounded-md p-3 text-sm">
                     {errors.root.message}
                   </div>
                 )}
@@ -167,7 +157,7 @@ export default function SignInForm() {
                     type={'submit'}
                     disabled={isSubmitting || loginMutation.isPending}
                   >
-                    {loginMutation.isPending ? "Logging in..." : "Log in"}
+                    {loginMutation.isPending ? t('auth:pending') : t('auth:cta')}
                   </Button>
                 </div>
               </div>

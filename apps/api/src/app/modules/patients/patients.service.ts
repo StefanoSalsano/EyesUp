@@ -3,13 +3,13 @@ import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PrismaService } from '@eyesup/db';
 import { Prisma, Patient } from '@prisma/client';
 import { CreatePatientDto } from './dto/create-patient.dto';
-import { Pagination, PaginationMeta, PatientPublic } from '@eyesup/contracts';
+import { Pagination, PaginationMeta, PatientResponseDto } from '@eyesup/contracts';
 
 @Injectable()
 export class PatientsService {
   constructor(private db: PrismaService) {}
 
-  async create(data: CreatePatientDto): Promise<PatientPublic> {
+  async create(data: CreatePatientDto): Promise<PatientResponseDto> {
     await this.checkDuplicateFiscalCode(data.fiscalCode);
     try {
       return this.toPatientPublic(await this.db.prisma.patient.create({ data }));
@@ -21,7 +21,7 @@ export class PatientsService {
     }
   }
 
-  async findAll(limit: number, page: number): Promise<Pagination<PatientPublic>> {
+  async findAll(limit: number, page: number): Promise<Pagination<PatientResponseDto>> {
     const result = await this.db.prisma.patient
       .paginate({
         orderBy: { name: 'asc' },
@@ -38,7 +38,7 @@ export class PatientsService {
     };
   }
 
-  async findOne(id: number): Promise<PatientPublic> {
+  async findOne(id: number): Promise<PatientResponseDto> {
     return this.toPatientPublic(await this.db.prisma.patient.findUnique({ where: { id } }));
   }
 
@@ -46,7 +46,7 @@ export class PatientsService {
     return await this.db.prisma.patient.update({ where: { id }, data });
   }
 
-  async remove(id: number): Promise<PatientPublic> {
+  async remove(id: number): Promise<PatientResponseDto> {
     return this.toPatientPublic(await this.db.prisma.patient.delete({ where: { id } }));
   }
 
@@ -57,7 +57,7 @@ export class PatientsService {
     }
   }
 
-  private toPatientPublic(p: Patient): PatientPublic {
+  private toPatientPublic(p: Patient): PatientResponseDto {
     return {
       id: p.id,
       name: p.name,
