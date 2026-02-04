@@ -2,26 +2,24 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+import { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core';
+
 interface SortableItemProps {
     id: number;
     children: (props: {
-      containerRef: (node: (HTMLElement | null)) => void;
-      style: {
-        transform: string | undefined;
-        transition: string | undefined;
-        opacity: number;
-        zIndex: number | undefined;
-        position: string
-      };
-      dragHandleProps: {
-        role: string;
-        tabIndex: number;
-        'aria-disabled': boolean;
-        'aria-pressed': boolean | undefined;
-        'aria-roledescription': string;
-        'aria-describedby': string
-      };
-      isDragging: boolean
+        containerRef: (node: (HTMLElement | null)) => void;
+        style: {
+            transform: string | undefined;
+            transition: string | undefined;
+            opacity: number;
+            zIndex: number | undefined;
+            position: React.CSSProperties['position']
+        };
+        dragHandleProps: {
+            attributes: DraggableAttributes;
+            listeners: DraggableSyntheticListeners;
+        };
+        isDragging: boolean
     }) => React.ReactNode;
 }
 
@@ -41,7 +39,7 @@ export function SortableItemWrapper({ id, children }: SortableItemProps) {
             {children({
                 containerRef: setNodeRef,
                 style,
-                dragHandleProps: { ...attributes, ...listeners },
+                dragHandleProps: { attributes, listeners: listeners as DraggableSyntheticListeners },
                 isDragging,
             })}
         </>

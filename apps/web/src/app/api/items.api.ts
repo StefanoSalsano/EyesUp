@@ -1,4 +1,4 @@
-import { ItemTreeNodeDto, ItemTreeResponseDto, Pagination } from '@eyesup/contracts';
+import { CreateItemDto, UpdateItemDto, ItemTreeNodeDto, ItemTreeResponseDto, Pagination } from '@eyesup/contracts';
 import { http } from './http/axios';
 
 export async function fetchItemsApi(page: number, limit = 20): Promise<Pagination<ItemTreeNodeDto>> {
@@ -23,23 +23,23 @@ export async function itemsTreeApi(
   return res.data;
 }
 
-export async function createNewItemApi(item: object): Promise<ItemTreeResponseDto> {
-  const res = await http.post<ItemTreeResponseDto>('/items', item);
+export async function createNewItemApi(item: CreateItemDto): Promise<ItemTreeNodeDto> {
+  const res = await http.post<ItemTreeNodeDto>('/items', item);
   return res.data;
 }
 
-export async function getItemByIdApi(id: string): Promise<ItemTreeResponseDto> {
-  const res = await http.get<ItemTreeResponseDto>(`/items/${id}`);
+export async function getItemByIdApi(id: string): Promise<ItemTreeNodeDto> {
+  const res = await http.get<ItemTreeNodeDto>(`/items/${id}`);
   return res.data;
 }
 
-export async function updateItemApi(id: string, item: object): Promise<ItemTreeResponseDto> {
-  const res = await http.patch<ItemTreeResponseDto>(`/items/${id}`, item);
+export async function updateItemApi(id: string, item: UpdateItemDto): Promise<ItemTreeNodeDto> {
+  const res = await http.patch<ItemTreeNodeDto>(`/items/${id}`, item);
   return res.data;
 }
 
-export async function deleteItemApi(id: string): Promise<ItemTreeResponseDto> {
-  const res = await http.delete<ItemTreeResponseDto>(`/items/${id}`);
+export async function deleteItemApi(id: string): Promise<ItemTreeNodeDto> {
+  const res = await http.delete<ItemTreeNodeDto>(`/items/${id}`);
   return res.data;
 }
 

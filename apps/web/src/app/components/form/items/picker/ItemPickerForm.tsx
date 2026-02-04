@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { EyeScope, ItemTreeNodeDto, ItemTreeResponseDto, ValueDefDto } from '@eyesup/contracts';
+import { EyeScope, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import Form from '@fe/app/components/form/Form';
 
 import { PickerSimpleSection } from '@fe/app/components/form/items/picker/components/PickerSimpleSection';
@@ -183,66 +183,66 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
     values:
       Array.isArray(item?.values) && item.values.length
         ? item.values
-            .slice()
-            .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
-            .map((v: ValueDefDto) => {
-              const vtRaw = (v.type ?? 'picker') as string;
-              if (vtRaw === 'note')
-                return { id: crypto.randomUUID(), label: v.label ?? '', type: 'note' as const };
+          .slice()
+          .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+          .map((v: ValueDefDto) => {
+            const vtRaw = (v.type ?? 'picker') as string;
+            if (vtRaw === 'note')
+              return { id: crypto.randomUUID(), label: v.label ?? '', type: 'note' as const };
 
-              // legacy "picker" => advanced
-              const min = normalizeNumber(v.min);
-              const max = normalizeNumber(v.max);
-              const interval = normalizeNumber(v.interval) || 1;
+            // legacy "picker" => advanced
+            const min = normalizeNumber(v.min);
+            const max = normalizeNumber(v.max);
+            const interval = normalizeNumber(v.interval) || 1;
 
-              const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
-              const metaJson = v.metaJson as
-                | {
-                    columns?: string[];
-                    extras?: PickerExtra[];
-                    rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
-                  }
-                | undefined;
+            const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
+            const metaJson = v.metaJson as
+              | {
+                columns?: string[];
+                extras?: PickerExtra[];
+                rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
+              }
+              | undefined;
 
-              const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
-              const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
-                Boolean,
-              );
-              const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
+            const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
+            const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
+              Boolean,
+            );
+            const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
 
-              const extras = (metaJson?.extras ?? []).slice(0, 2);
+            const extras = (metaJson?.extras ?? []).slice(0, 2);
 
-              const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
+            const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
 
-              const rows: PickerRow[] = keys
-                .slice()
-                .sort((a, b) => Number(a) - Number(b))
-                .map((k) => {
-                  const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
-                  while (cols.length < safeColumns.length) cols.push('');
-                  const exRow =
-                    (metaJson?.rows?.[k] as
-                      | { extra1?: string | number; extra2?: string | number }
-                      | undefined) ?? {};
-                  return {
-                    key: k,
-                    cols,
-                    extras:
-                      typeof exRow === 'object' && exRow
-                        ? { extra1: exRow.extra1, extra2: exRow.extra2 }
-                        : {},
-                  };
-                });
+            const rows: PickerRow[] = keys
+              .slice()
+              .sort((a, b) => Number(a) - Number(b))
+              .map((k) => {
+                const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
+                while (cols.length < safeColumns.length) cols.push('');
+                const exRow =
+                  (metaJson?.rows?.[k] as
+                    | { extra1?: string | number; extra2?: string | number }
+                    | undefined) ?? {};
+                return {
+                  key: k,
+                  cols,
+                  extras:
+                    typeof exRow === 'object' && exRow
+                      ? { extra1: exRow.extra1, extra2: exRow.extra2 }
+                      : {},
+                };
+              });
 
-              const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
+            const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
 
-              return {
-                id: crypto.randomUUID(),
-                label: v.label ?? '',
-                type: 'picker_advanced' as const,
-                config: bcva ? applyBcvaToConfig(cfg) : cfg,
-              };
-            })
+            return {
+              id: crypto.randomUUID(),
+              label: v.label ?? '',
+              type: 'picker_advanced' as const,
+              config: bcva ? applyBcvaToConfig(cfg) : cfg,
+            };
+          })
         : EMPTY_STATE.values,
   };
 }
@@ -430,13 +430,13 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           : type === 'picker_simple'
             ? { id: crypto.randomUUID(), label: '', type: 'picker_simple', min: 0, max: 1, interval: 0.1 }
             : {
-                id: crypto.randomUUID(),
-                label: '',
-                type: 'picker_advanced',
-                config: isBcvaItemLabel(p.itemLabel)
-                  ? applyBcvaToConfig(emptyPickerConfig())
-                  : emptyPickerConfig(),
-              },
+              id: crypto.randomUUID(),
+              label: '',
+              type: 'picker_advanced',
+              config: isBcvaItemLabel(p.itemLabel)
+                ? applyBcvaToConfig(emptyPickerConfig())
+                : emptyPickerConfig(),
+            },
       ],
     }));
   }
@@ -659,10 +659,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         const metaJson =
           hasAnyData && (v.config.extras.length || v.config.columns.length)
             ? {
-                columns: v.config.columns.slice(0, 4),
-                extras: v.config.extras.slice(0, 2),
-                rows: v.config.extras.length ? metaRows : {},
-              }
+              columns: v.config.columns.slice(0, 4),
+              extras: v.config.extras.slice(0, 2),
+              rows: v.config.extras.length ? metaRows : {},
+            }
             : null;
 
         return {
@@ -679,11 +679,11 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     };
     try {
       if (mode === 'create') {
-        await createNewItemApi(payload as object);
+        await createNewItemApi(payload);
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
       } else {
         if (!itemId) throw new Error('Missing itemId for edit');
-        const updated: ItemTreeResponseDto = await updateItemApi(itemId, payload as object);
+        const updated: ItemTreeNodeDto = await updateItemApi(itemId, payload);
         //aggiorno la cache
         queryClient.setQueryData(['itemDef', itemId], updated);
         notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
