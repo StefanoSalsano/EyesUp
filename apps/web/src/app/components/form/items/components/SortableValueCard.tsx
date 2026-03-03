@@ -5,14 +5,15 @@ import { TrashBinIcon, MenuIcon } from '@fe/app/icons';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
 import { useTranslation } from 'react-i18next';
+import { PickerSimpleSection } from '../picker/components/PickerSimpleSection';
 
 interface SortableValueCardProps {
   id: string;
   index: number;
-  value: { label: string; type: string };
+  value: { label: string; type: string; min?: number; max?: number; interval?: number };
   error?: { label?: string; type?: string };
   removeValue: (index: number) => void;
-  updateValue: (index: number, patch: any) => void;
+  updateValue: (index: number, patch: Record<string, unknown>) => void;
   disabledRemove: boolean;
   valueTypes?: { value: string; label: string }[];
   placeholderLabel?: string;
@@ -40,6 +41,15 @@ export function SortableValueCard({
   };
 
   const hasTypeSelect = valueTypes && valueTypes.length > 0;
+
+  function normalizeNumber(v: unknown) {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+      const x = Number(v.replace(',', '.'));
+      return Number.isFinite(x) ? x : 0;
+    }
+    return 0;
+  }
 
   return (
     <div
@@ -105,6 +115,18 @@ export function SortableValueCard({
             </div>
           )}
         </div>
+
+        {value.type === 'picker' && (
+          <div className="mt-6 border-t border-gray-100 pt-5 dark:border-gray-800">
+            <PickerSimpleSection
+              min={value.min ?? 0}
+              max={value.max ?? 1}
+              interval={value.interval ?? 0.1}
+              onChange={(patch) => updateValue(index, patch)}
+              normalizeNumber={normalizeNumber}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

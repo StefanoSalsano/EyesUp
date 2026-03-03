@@ -26,7 +26,7 @@ describe('PatientsService', () => {
     const created = await service.create({
       name: 'Mario',
       surname: 'Rossi',
-      fiscalCode: 'TEST_CF_001',
+      fiscalCode: `TEST_CF_${Date.now()}`,
       gender: PatientGender.Male,
       ethnicity: 'EU',
       birthDate: new Date('1990-01-01').toISOString(),

@@ -3,13 +3,17 @@ import { Pagination, PaginationMeta, PatientResponseDto } from '@eyesup/contract
 import { fetchPatientsApi } from '../api/patients.api';
 
 const PAGE_SIZE = 20;
-type QK = ['patients', number];
 
-export function usePatients() {
-  return useInfiniteQuery<Pagination<PatientResponseDto>, Error, Pagination<PatientResponseDto>, QK, number>({
-    queryKey: ['patients', PAGE_SIZE] as QK,
+export function usePatients(filters?: {
+  search?: string;
+  hasDraftVisit?: boolean;
+  startDate?: string;
+  endDate?: string;
+}) {
+  return useInfiniteQuery<Pagination<PatientResponseDto>>({
+    queryKey: ['patients', PAGE_SIZE, filters],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => fetchPatientsApi(pageParam, PAGE_SIZE),
+    queryFn: ({ pageParam }) => fetchPatientsApi(pageParam as number, PAGE_SIZE, filters),
     getNextPageParam: (last) => {
       const m = last.meta;
       if (m.isLastPage) return undefined;

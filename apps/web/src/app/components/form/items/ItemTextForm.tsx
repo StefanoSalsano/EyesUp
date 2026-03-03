@@ -9,6 +9,7 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 import Form from '@fe/app/components/form/Form';
 import { GeneralInfoSection } from '@fe/app/components/form/items/components/GeneralInfoSection';
+import { generateId } from '@fe/app/helpers/uuid';
 import { PlusIcon } from '@fe/app/icons';
 import {
   DndContext,
@@ -74,7 +75,7 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
   const emptyState: ItemTextFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
-    values: [{ id: crypto.randomUUID(), label: '', type: 'text' }],
+    values: [{ id: generateId(), label: '', type: 'text' }],
   };
 
   function mapItemToState(item: ItemTreeNodeDto): ItemTextFormState {
@@ -87,11 +88,11 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
             .slice()
             .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
             .map((v: ValueDefDto) => ({
-              id: crypto.randomUUID(),
+              id: generateId(),
               label: v.label ?? '',
               type: 'text' as const, // 🔒 fisso
             }))
-          : [{ id: crypto.randomUUID(), label: '', type: 'text' }],
+          : [{ id: generateId(), label: '', type: 'text' }],
     };
   }
 
@@ -120,7 +121,7 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
   function addValue() {
     setForm((p) => ({
       ...p,
-      values: [...p.values, { id: crypto.randomUUID(), label: '', type: 'text' }],
+      values: [...p.values, { id: generateId(), label: '', type: 'text' }],
     }));
   }
 
@@ -212,7 +213,7 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
       values: res.data.values.map((v, seq) => ({
         seq,
         label: v.label,
-        type: 'text'
+        type: 'text',
       })),
     };
 
@@ -221,7 +222,10 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
         await createNewItemApi(payload);
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
       } else {
-        if (!itemId) throw new Error('Missing itemId for edit');
+        if (!itemId) {
+          notifyHelper.error(t('items:edit.title'), 'Missing itemId for edit');
+          return;
+        }
         const updated: ItemTreeNodeDto = await updateItemApi(itemId, payload);
         //aggiorno la cache
         queryClient.setQueryData(['itemDef', itemId], updated);
@@ -263,11 +267,7 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
         {errors.valuesRoot && <p className="text-sm text-red-600">{errors.valuesRoot}</p>}
 
         <div className="space-y-3">
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={form.values.map((v) => v.id)} strategy={verticalListSortingStrategy}>
               {form.values.map((v, index) => {
                 const ve = errors.values?.[index];

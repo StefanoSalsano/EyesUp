@@ -5,7 +5,7 @@ import { UpdatePatientDto } from './dto/update-patient.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PatientResponseDto } from '@eyesup/contracts';
-import { FindAllDto } from '../../dto/find-all.dto';
+import { FindPatientsDto } from './dto/find-patients.dto';
 
 @ApiTags('patients')
 @ApiBearerAuth()
@@ -22,9 +22,8 @@ export class PatientsController {
   }
 
   @Get()
-  findAll(@Query() findAllPatientsDto: FindAllDto) {
-    const { limit, page } = findAllPatientsDto;
-    return this.patientsService.findAll(limit, page);
+  findAll(@Query() query: FindPatientsDto) {
+    return this.patientsService.findAll(query);
   }
 
   @Get('checkDuplicateFiscalCode')

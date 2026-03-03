@@ -1,4 +1,4 @@
-import { redirect } from 'react-router-dom'
+import { redirect } from 'react-router-dom';
 import { getToken, isExpired } from '@fe/app/auth/token';
 import { ROUTES } from '@fe/app/router/routes';
 

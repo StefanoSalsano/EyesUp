@@ -11,5 +11,4 @@ export const envValidationSchema = Joi.object({
   JWT_ACCESS_SECRET: Joi.string().min(16).required(),
   JWT_REFRESH_SECRET: Joi.string().min(16).required(),
   REFRESH_TTL_DAYS: Joi.string().default('30'),
-
 });

@@ -32,6 +32,11 @@ function resolveApiBaseUrl() {
 
 const API_BASE_URL = resolveApiBaseUrl();
 
+export const getStorageUrl = (path: string) => {
+  const base = API_BASE_URL.replace(/\/api$/, '');
+  return `${base}/storage/${path}`;
+};
+
 export const http = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: false,
@@ -42,7 +47,7 @@ http.interceptors.request.use((config) => {
   const token = getAccessToken();
   if (token && !isExpired(token)) {
     config.headers = config.headers ?? {};
-    (config.headers as any).Authorization = `Bearer ${token}`;
+    config.headers.set('Authorization', `Bearer ${token}`);
   }
   return config;
 });

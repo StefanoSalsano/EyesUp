@@ -4,7 +4,8 @@ import AppLayout from '@fe/app/layout/AppLayout';
 import { ROUTES } from '@fe/app/router/routes';
 import { PatientsList } from '@fe/app/pages/Dashboard/Patients/PatientsList';
 import { PatientCreate } from '@fe/app/pages/Dashboard/Patients/PatientCreate';
-import { patientEditLoader } from '@fe/app/router/loader/patients.loaders';
+import { PatientDetails } from '@fe/app/pages/Dashboard/Patients/PatientDetails';
+import { patientLoader } from '@fe/app/router/loader/patients.loaders';
 import { PatientEdit } from '@fe/app/pages/Dashboard/Patients/PatientEdit';
 import { ItemsList } from '@fe/app/pages/Dashboard/Items/ItemsList';
 import { ItemListCreate } from '@fe/app/pages/Dashboard/Items/list/ItemListCreate';
@@ -14,7 +15,7 @@ import SignUp from '@fe/app/pages/AuthPages/SignUp';
 import RequestResetPassword from '@fe/app/pages/AuthPages/RequestResetPassword';
 import ResetPassword from '@fe/app/pages/AuthPages/ResetPassword';
 import NotFound from '@fe/app/pages/OtherPage/NotFound';
-import { itemEditLoader } from '@fe/app/router/loader/items.loaders';
+import { itemLoader } from '@fe/app/router/loader/items.loaders';
 import { ItemTextCreate } from '@fe/app/pages/Dashboard/Items/text/ItemTextCreate';
 import { ItemTextEdit } from '@fe/app/pages/Dashboard/Items/text/ItemTextEdit';
 import { ItemInputCreate } from '@fe/app/pages/Dashboard/Items/input/ItemInputCreate';
@@ -23,6 +24,8 @@ import { ItemPickerCreate } from '@fe/app/pages/Dashboard/Items/picker/ItemPicke
 import { ItemPickerEdit } from '@fe/app/pages/Dashboard/Items/picker/ItemPickerEdit';
 import { ItemFatherCreate } from '@fe/app/pages/Dashboard/Items/father/ItemFatherCreate';
 import { ItemFatherEdit } from '@fe/app/pages/Dashboard/Items/father/ItemFatherEdit';
+import { PatientVisitDetails } from '@fe/app/pages/Dashboard/Patients/Visits/PatientVisitDetails';
+import { visitLoader } from '@fe/app/router/loader/visits.loaders';
 
 export const router = createBrowserRouter([
   {
@@ -37,8 +40,18 @@ export const router = createBrowserRouter([
 
       {
         path: `${ROUTES.PATIENTS}/edit/:id`,
-        loader: patientEditLoader,
+        loader: patientLoader,
         element: <PatientEdit />,
+      },
+      {
+        path: `${ROUTES.PATIENTS}/:id`,
+        loader: patientLoader,
+        element: <PatientDetails />,
+      },
+      {
+        path: `${ROUTES.PATIENTS}/:patientId/visits/:visitId`,
+        loader: visitLoader,
+        element: <PatientVisitDetails />,
       },
 
       { path: ROUTES.ITEMS, element: <ItemsList /> },
@@ -46,36 +59,36 @@ export const router = createBrowserRouter([
       { path: `${ROUTES.ITEMS}/create/list`, element: <ItemListCreate /> },
       {
         path: `${ROUTES.ITEMS}/edit/list/:id`,
-        loader: itemEditLoader,
+        loader: itemLoader,
         element: <ItemListEdit />,
       },
 
       { path: `${ROUTES.ITEMS}/create/text`, element: <ItemTextCreate /> },
       {
         path: `${ROUTES.ITEMS}/edit/text/:id`,
-        loader: itemEditLoader,
+        loader: itemLoader,
         element: <ItemTextEdit />,
       },
 
       { path: `${ROUTES.ITEMS}/create/input`, element: <ItemInputCreate /> },
       {
         path: `${ROUTES.ITEMS}/edit/input/:id`,
-        loader: itemEditLoader,
+        loader: itemLoader,
         element: <ItemInputEdit />,
       },
 
       { path: `${ROUTES.ITEMS}/create/picker`, element: <ItemPickerCreate /> },
       {
         path: `${ROUTES.ITEMS}/edit/picker/:id`,
-        loader: itemEditLoader,
-        element: <ItemPickerEdit />
+        loader: itemLoader,
+        element: <ItemPickerEdit />,
       },
 
       { path: `${ROUTES.ITEMS}/create/father`, element: <ItemFatherCreate /> },
       {
         path: `${ROUTES.ITEMS}/edit/father/:id`,
-        loader: itemEditLoader,
-        element: <ItemFatherEdit />
+        loader: itemLoader,
+        element: <ItemFatherEdit />,
       },
     ],
   },

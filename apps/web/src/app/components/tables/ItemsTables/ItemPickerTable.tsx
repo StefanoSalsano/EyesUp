@@ -9,7 +9,8 @@ interface ItemPickerTableProps {
   isChild?: boolean;
   isOpen?: boolean;
   isReorderMode?: boolean;
-  dragHandleProps?: { attributes: DraggableAttributes; listeners: DraggableSyntheticListeners };
+  attributes?: DraggableAttributes;
+  listeners?: DraggableSyntheticListeners;
   containerRef?: (node: HTMLElement | null) => void;
   style?: React.CSSProperties;
 }

@@ -5,3 +5,7 @@ export * from './types/form';
 export * from './user/user.enum';
 export * from './item/item.types';
 export * from './item/item.enum';
+export * from './visit/visit.dto';
+export * from './visit/clinical-value.dto';
+export * from './visit/visit.enum';
+export * from './visit/visit-file.dto';

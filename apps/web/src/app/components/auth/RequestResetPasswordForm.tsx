@@ -10,7 +10,7 @@ import { notifyHelper } from '../../helpers/notify.helper';
 import { http } from '../../api/http/axios';
 
 const requestResetPasswordSchema = z.object({
-  email: z.email()
+  email: z.email(),
 });
 type RequestResetPasswordInput = z.infer<typeof requestResetPasswordSchema>;
 
@@ -32,13 +32,13 @@ export default function RequestResetPasswordForm() {
       await http.post('/auth/request-reset', payload);
     },
     onSuccess: async () => {
-      notifyHelper.success('Reset password', 'Link inviato correttamente')
+      notifyHelper.success('Reset password', 'Link inviato correttamente');
       navigate('/signin');
     },
     onError: (err: unknown) => {
-      const anyErr = err as { response?: { data?: any } };
+      const anyErr = err as { response?: { data?: { message?: string } } };
       const msg = anyErr?.response?.data?.message;
-      notifyHelper.error('Reset password error', msg);
+      notifyHelper.error('Reset password error', msg ?? 'Errore sconosciuto');
     },
   });
 
@@ -55,7 +55,8 @@ export default function RequestResetPasswordForm() {
               Hai dimenticato la password?
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Inserisci l'indirizzo email associato al tuo account e ti invieremo un link per reimpostare la password.
+              Inserisci l'indirizzo email associato al tuo account e ti invieremo un link per reimpostare la
+              password.
             </p>
           </div>
           <div>
@@ -74,9 +75,7 @@ export default function RequestResetPasswordForm() {
                       error={!!errors.email}
                     />
                   </div>
-                  {errors.email && (
-                    <p className="text-error-500 mt-1 text-sm">{errors.email.message}</p>
-                  )}
+                  {errors.email && <p className="text-error-500 mt-1 text-sm">{errors.email.message}</p>}
                 </div>
                 <Button
                   className="w-full"

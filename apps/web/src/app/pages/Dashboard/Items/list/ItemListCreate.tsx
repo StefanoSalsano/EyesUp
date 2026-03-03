@@ -3,7 +3,7 @@ import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
 
-export function ItemListCreate () {
+export function ItemListCreate() {
   const { t } = useTranslation();
   return (
     <div>

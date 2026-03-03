@@ -15,7 +15,12 @@ interface ItemTableProps {
   isReorderMode?: boolean;
 }
 
-export default function ItemsTables({ items, openTables, isValueFilterActive, isReorderMode = false }: ItemTableProps) {
+export default function ItemsTables({
+  items,
+  openTables,
+  isValueFilterActive,
+  isReorderMode = false,
+}: ItemTableProps) {
   const content = items.map((item) => {
     // Rule 1: se cerco VALUE, tutto APERTO.
     // Rule 2/4: se cerco ITEM (padre/figlio), PADRE APERTO.
@@ -26,18 +31,21 @@ export default function ItemsTables({ items, openTables, isValueFilterActive, is
     // Se siamo in reorder mode, non apriamo nulla (o forziamo chiuso)
     const isOpen = isReorderMode ? false : shouldOpen;
 
-    const renderItem = (props: {
-      dragHandleProps?: { attributes: DraggableAttributes; listeners: DraggableSyntheticListeners },
-      containerRef?: (node: HTMLElement | null) => void,
-      style?: React.CSSProperties,
-      isDragging?: boolean
-    } = {}) => {
+    const renderItem = (
+      props: {
+        attributes?: DraggableAttributes;
+        listeners?: DraggableSyntheticListeners;
+        containerRef?: (node: HTMLElement | null) => void;
+        style?: React.CSSProperties;
+        isDragging?: boolean;
+      } = {},
+    ) => {
       const commonProps = {
         key: item.id,
         item,
         isOpen,
         isReorderMode,
-        ...props
+        ...props,
       };
 
       switch (item.type) {

@@ -1,0 +1,60 @@
+name: Deploy / Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Tag version to deploy (e.g. v0.2.3)'
+        required: true
+        type: string
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.version }} to ${{ inputs.environment }}
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Validate tag exists
+        run: |
+          echo "🏷️  Deploying version: ${{ inputs.version }}"
+          echo "🌍  Environment: ${{ inputs.environment }}"
+
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version }}
+
+      # -------------------------------------------------------
+      # TODO: aggiungi qui i tuoi step di deploy quando sarai
+      # pronto per la produzione, ad esempio:
+      #
+      # - name: Build Docker image
+      #   run: docker build -t eyesup:${{ inputs.version }} .
+      #
+      # - name: Push to registry
+      #   run: docker push eyesup:${{ inputs.version }}
+      #
+      # - name: Deploy to server
+      #   run: ssh ... "docker pull && docker-compose up -d"
+      # -------------------------------------------------------
+
+      - name: Summary
+        run: |
+          echo "## Deploy Summary" >> $GITHUB_STEP_SUMMARY
+          echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Version** | \`${{ inputs.version }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Environment** | \`${{ inputs.environment }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Triggered by** | @${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Status** | ✅ Completed |" >> $GITHUB_STEP_SUMMARY

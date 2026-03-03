@@ -1,6 +1,6 @@
-import { useState } from "react";
-import ComponentCard from "../../common/ComponentCard";
-import Checkbox from "../input/Checkbox";
+import { useState } from 'react';
+import ComponentCard from '../../common/ComponentCard';
+import Checkbox from '../input/Checkbox';
 
 export default function CheckboxComponents() {
   const [isChecked, setIsChecked] = useState(false);
@@ -10,13 +10,8 @@ export default function CheckboxComponents() {
     <ComponentCard title="Checkbox">
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-3">
-          <Checkbox
-            checked={isChecked}
-            onChange={(e) => setIsChecked(e.target.checked)}
-          />
-          <span className="block text-sm font-medium text-gray-700 dark:text-gray-400">
-            Default
-          </span>
+          <Checkbox checked={isChecked} onChange={(e) => setIsChecked(e.target.checked)} />
+          <span className="block text-sm font-medium text-gray-700 dark:text-gray-400">Default</span>
         </div>
         <div className="flex items-center gap-3">
           <Checkbox

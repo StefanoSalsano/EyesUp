@@ -46,11 +46,16 @@ export const patientSchema = z.object({
 export type PatientFormData = z.infer<typeof patientSchema>;
 
 export function mapPatientToForm(data: PatientResponseDto): Partial<PatientFormData> {
+  // Map gender from backend (might be 'M'/'F' or 'male'/'female') to frontend enum
+  let gender = data.gender as PatientFormData['gender'];
+  if (data.gender?.toLowerCase() === 'm') gender = PatientGender.Male;
+  else if (data.gender?.toLowerCase() === 'f') gender = PatientGender.Female;
+
   return {
     surname: data.surname,
     name: data.name,
     fiscalCode: data.fiscalCode,
-    gender: data.gender as PatientFormData['gender'],
+    gender,
     birthDate: new Date(data.birthDate),
     birthPlace: data.birthPlace,
     ethnicity: data.ethnicity as PatientFormData['ethnicity'],
@@ -81,7 +86,7 @@ export function PatientForm(props: PatientFormProps) {
     setError,
     getFieldState,
     clearErrors,
-    reset
+    reset,
   } = useForm<PatientFormData>({
     resolver: zodResolver(patientSchema),
     mode: 'onBlur',

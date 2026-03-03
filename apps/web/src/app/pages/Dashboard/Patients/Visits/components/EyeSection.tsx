@@ -1,0 +1,93 @@
+import { ValueDefDto, ClinicalValueResponseDto } from '@eyesup/contracts';
+import { useTranslation } from 'react-i18next';
+import { twMerge } from 'tailwind-merge';
+
+interface EyeSectionProps {
+  title: string;
+  values: ClinicalValueResponseDto[];
+  definitions: ValueDefDto[];
+  side: 'left' | 'right' | 'single';
+  renderValue: (def: ValueDefDto, value: ClinicalValueResponseDto) => React.ReactNode;
+}
+
+export const EyeSection = ({ title, values, definitions, side, renderValue }: EyeSectionProps) => {
+  const { t } = useTranslation();
+
+  if (values.length === 0) {
+    return (
+      <div
+        className={twMerge(
+          'flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50/50 p-6 text-center dark:border-gray-800 dark:bg-gray-900/40',
+          side !== 'single' ? 'h-full min-h-[150px]' : 'py-8',
+        )}
+      >
+        <p className="text-sm text-gray-400 dark:text-gray-500">{t('patients:page.noValues')}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={twMerge(
+        'rounded-2xl border border-gray-100 bg-white p-1 shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-gray-900',
+        side !== 'single' && 'h-full',
+      )}
+    >
+      {side !== 'single' && (
+        <div className="mb-4 flex items-center justify-between px-5 pt-5">
+          <span
+            className={twMerge(
+              'text-xs font-bold tracking-widest uppercase',
+              side === 'right' ? 'text-brand-600 dark:text-brand-400' : 'text-blue-500 dark:text-blue-400',
+            )}
+          >
+            {title}
+          </span>
+          <span className="text-[10px] font-black opacity-20 dark:text-white">
+            {side === 'right' ? 'OD' : 'OS'}
+          </span>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2 p-2">
+        {values.map((val) => {
+          const def = definitions.find((d) => d.id === val.valueDefId);
+          if (!def) return null;
+
+          return (
+            <div
+              key={val.id}
+              className="group relative flex items-start gap-3 rounded-xl bg-gray-50 px-4 py-3 transition-colors hover:bg-gray-100 dark:bg-gray-800/50 dark:hover:bg-gray-800"
+            >
+              {/* Check icon/indicator */}
+              {def.type !== 'note' && (
+                <div
+                  className={twMerge(
+                    'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border bg-white dark:bg-gray-900',
+                    side === 'right'
+                      ? 'border-brand-200 text-brand-500 dark:border-brand-900'
+                      : side === 'left'
+                        ? 'border-blue-200 text-blue-500 dark:border-blue-900'
+                        : 'border-gray-200 text-gray-500 dark:border-gray-700',
+                  )}
+                >
+                  <svg
+                    className="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+              )}
+
+              <div className="flex-1 text-sm leading-6">{renderValue(def, val)}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

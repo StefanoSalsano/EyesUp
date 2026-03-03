@@ -22,6 +22,10 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     this.prisma = base.$extends(pagination());
   }
 
-  async onModuleInit()   { await this.prisma.$connect(); }
-  async onModuleDestroy(){ await this.prisma.$disconnect(); }
+  async onModuleInit() {
+    await this.prisma.$connect();
+  }
+  async onModuleDestroy() {
+    await this.prisma.$disconnect();
+  }
 }

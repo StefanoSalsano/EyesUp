@@ -23,18 +23,20 @@ async function bootstrap() {
 
   const webRoot = join(__dirname, '..', 'web');
 
-  // Serve assets/static e SPA, ma NON toccare /api
+  // Rendi pubblica la cartella storage fisicamente
+  app.use('/storage', express.static(join(process.cwd(), 'storage')));
+
+  // Serve assets/static e SPA, ma NON toccare /api e /storage
   app.use((req, res, next) => {
-    if (req.url.startsWith('/api')) return next();
+    if (req.url.startsWith('/api') || req.url.startsWith('/storage')) return next();
     return express.static(webRoot)(req, res, next);
   });
 
   // SPA fallback: per le route React (es. /signin), manda index.html
   app.use((req, res, next) => {
-    if (req.url.startsWith('/api')) return next();
+    if (req.url.startsWith('/api') || req.url.startsWith('/storage')) return next();
     return res.sendFile(join(webRoot, 'index.html'));
   });
-
 
   const config = new DocumentBuilder().setTitle('API').setVersion('1.0').build();
   const document = SwaggerModule.createDocument(app, config);

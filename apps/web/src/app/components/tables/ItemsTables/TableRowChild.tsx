@@ -11,7 +11,6 @@ interface TableRowChildProps {
   isLast: boolean;
 }
 
-
 export function TableRowChild({ item, isOpen = false }: TableRowChildProps & { isOpen?: boolean }) {
   return (
     <div className={'px-5'}>
@@ -22,4 +21,3 @@ export function TableRowChild({ item, isOpen = false }: TableRowChildProps & { i
     </div>
   );
 }
-

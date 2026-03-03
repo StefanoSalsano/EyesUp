@@ -3,7 +3,7 @@ import { ROUTES } from '@fe/app/router/routes';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { getPatientByIdApi } from '@fe/app/api/patients.api';
 
-export async function patientEditLoader({ params }: { params: { id?: string } }) {
+export async function patientLoader({ params }: { params: { id?: string } }) {
   const id = params.id;
   if (!id) throw redirect(ROUTES.PATIENTS);
 

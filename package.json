@@ -23,7 +23,7 @@
     "db:down:pre": "docker compose --env-file .env.preview -f docker/docker-compose.dev.yaml down",
     "db:seed:pre": "dotenv -e .env.preview -- prisma db seed",
     "db:reset:pre": "dotenv -e .env.preview -- prisma migrate reset --skip-seed -f",
-    "db:reset:seed:pre": "dotenv -e .env.preview -- prisma migrate reset",
+    "db:reset:seed:pre": "dotenv -e .env.preview -- prisma migrate reset -f",
     "prisma:migrate:dev": "dotenv -e .env.development -- prisma migrate dev",
     "prisma:generate:dev": "dotenv -e .env.development -- prisma generate",
     "prisma:studio:dev": "dotenv -e .env.development -- prisma studio",
@@ -59,6 +59,8 @@
     "@nx/web": "21.6.5",
     "@nx/webpack": "21.6.5",
     "@nx/workspace": "21.6.5",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
     "@swc-node/register": "~1.9.2",
     "@swc/cli": "~0.6.0",
     "@swc/core": "~1.15.0",
@@ -69,6 +71,7 @@
     "@testing-library/react": "16.1.0",
     "@types/bcrypt": "^6.0.0",
     "@types/jest": "^30.0.0",
+    "@types/multer": "^2.0.0",
     "@types/node": "20.19.9",
     "@types/passport-jwt": "^4.0.1",
     "@types/react": "19.0.0",
@@ -99,6 +102,7 @@
     "prettier-plugin-tailwindcss": "^0.7.1",
     "prisma": "^6.19.0",
     "sass": "^1.93.3",
+    "semantic-release": "^25.0.3",
     "tailwindcss": "4.1.16",
     "ts-jest": "^29.4.5",
     "ts-node": "10.9.1",
@@ -140,7 +144,7 @@
     "@tanstack/react-query-devtools": "^5.90.2",
     "apexcharts": "^5.3.6",
     "argon2": "^0.44.0",
-    "axios": "^1.13.2",
+    "axios": "^1.13.5",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "class-transformer": "^0.5.1",
@@ -155,6 +159,7 @@
     "handlebars": "^4.7.8",
     "i18next": "^25.7.3",
     "joi": "^18.0.1",
+    "multer": "^2.1.0",
     "nodemailer": "7.0.11",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
@@ -171,9 +176,10 @@
     "reflect-metadata": "^0.1.14",
     "rxjs": "^7.8.2",
     "swagger-ui-express": "^5.0.1",
-    "swiper": "^12.0.3",
+    "swiper": "^12.1.2",
     "tailwind-merge": "^3.4.0",
-    "zod": "^4.1.12"
+    "zod": "^4.1.12",
+    "zustand": "^5.0.11"
   },
   "overrides": {
     "react-helmet-async": {
@@ -187,5 +193,8 @@
       "react": "^16.8.0 || ^17 || ^18 || ^19",
       "react-dom": "^16.8.0 || ^17 || ^18 || ^19"
     }
+  },
+  "prisma": {
+    "seed": "npx tsx prisma/seed.ts"
   }
 }

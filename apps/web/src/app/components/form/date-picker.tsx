@@ -18,6 +18,8 @@ type PropsType = {
   success?: boolean;
   error?: boolean;
   hint?: string;
+  minDate?: DateOption;
+  maxDate?: DateOption;
 };
 
 export default function DatePicker({
@@ -30,6 +32,8 @@ export default function DatePicker({
   success = false,
   error = false,
   hint,
+  minDate,
+  maxDate,
 }: PropsType) {
   useEffect(() => {
     const flatPickr = flatpickr(`#${id}`, {
@@ -42,6 +46,8 @@ export default function DatePicker({
       altInput: true,
       altFormat: 'd/m/Y',
       defaultDate,
+      minDate,
+      maxDate,
       onChange,
     });
 
@@ -50,7 +56,7 @@ export default function DatePicker({
         flatPickr.destroy();
       }
     };
-  }, [mode, onChange, id, defaultDate]);
+  }, [mode, onChange, id, defaultDate, minDate, maxDate]);
 
   return (
     <div>

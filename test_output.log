@@ -1,0 +1,473 @@
+
+> nx run api:test --testFile=visits.service.spec.ts
+
+> jest --passWithNoTests=true --testFile=visits.service.spec.ts
+
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm.
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm.
+npm warn Unknown project config "auto-install-peers". This will stop working in the next major version of npm.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm.
+npm warn Unknown project config "auto-install-peers". This will stop working in the next major version of npm.
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm.
+npm warn Unknown project config "auto-install-peers". This will stop working in the next major version of npm.
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm.
+npm warn Unknown project config "auto-install-peers". This will stop working in the next major version of npm.
+[2mLoaded Prisma config from prisma.config.ts.
+[22m
+[2mLoaded Prisma config from prisma.config.ts.
+[22m
+[2mLoaded Prisma config from prisma.config.ts.
+[22m
+[2mLoaded Prisma config from prisma.config.ts.
+[22m
+Prisma config detected, skipping environment variable loading.
+Prisma config detected, skipping environment variable loading.
+Prisma config detected, skipping environment variable loading.
+Prisma config detected, skipping environment variable loading.
+[2mPrisma schema loaded from prisma/schema.prisma[22m
+[2mPrisma schema loaded from prisma/schema.prisma[22m
+[2mPrisma schema loaded from prisma/schema.prisma[22m
+[2mPrisma schema loaded from prisma/schema.prisma[22m
+[2mDatasource "db": PostgreSQL database "eyesup_test", schema "public" at "localhost:5432"[22m
+[2mDatasource "db": PostgreSQL database "eyesup_test", schema "public" at "localhost:5432"[22m
+[2mDatasource "db": PostgreSQL database "eyesup_test", schema "public" at "localhost:5432"[22m
+[2mDatasource "db": PostgreSQL database "eyesup_test", schema "public" at "localhost:5432"[22m
+
+12 migrations found in prisma/migrations
+
+
+12 migrations found in prisma/migrations
+
+
+12 migrations found in prisma/migrations
+
+
+12 migrations found in prisma/migrations
+
+
+[32mNo pending migrations to apply.[39m
+
+[32mNo pending migrations to apply.[39m
+
+[32mNo pending migrations to apply.[39m
+
+[32mNo pending migrations to apply.[39m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [0m[7m[37m api [39m[27m[0m [2msrc/app/modules/mail/[22m[1mmail.service.spec.ts[22m
+  [1m● [22mConsole
+
+    [2mconsole.log[22m
+      [dotenv@17.2.3] injecting env (2) from ../../.env.test -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+[2m[22m
+[2m      [2mat _log ([22m[2m../../node_modules/.pnpm/dotenv@17.2.3/node_modules/dotenv/lib/main.js[2m:142:11)[22m[2m[22m
+
+[0m[7m[1m[31m FAIL [39m[22m[27m[0m [0m[7m[37m api [39m[27m[0m [2msrc/app/modules/items/[22m[1mitems.service.spec.ts[22m
+  [1m● [22mConsole
+
+    [2mconsole.log[22m
+      [dotenv@17.2.3] injecting env (2) from ../../.env.test -- tip: ⚙️  suppress all logs with { quiet: true }
+[2m[22m
+[2m      [2mat _log ([22m[2m../../node_modules/.pnpm/dotenv@17.2.3/node_modules/dotenv/lib/main.js[2m:142:11)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › should be defined[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › CRUD Basic Items › should create, update and delete a simple TEXT item[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › CRUD Basic Items › should create a PICKER item with multiple values[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › Father Items (Container) › should create a FATHER item with nested children[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › Father Items (Container) › should fail creating FATHER with values[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › Father Items (Container) › should fail creating NON-FATHER without values[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › Father Items (Container) › should update a FATHER item by replacing children[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mItemsService › Reorder Functionality › should reorder items correctly[39m[22m
+
+    Nest can't resolve dependencies of the ItemsService (ItemsPersistenceService, ItemsTreeService, ItemsReorderService, ?). Please make sure that the argument ItemsVersioningService at index [3] is available in the RootTestModule context.
+
+    Potential solutions:
+    - Is RootTestModule a valid NestJS module?
+    - If ItemsVersioningService is a provider, is it part of the current RootTestModule?
+    - If ItemsVersioningService is exported from a separate @Module, is that module imported within RootTestModule?
+      @Module({
+        imports: [ /* the Module containing ItemsVersioningService */ ]
+      })
+
+    For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2m[22m
+[2m    [0m [90m 15 |[39m[22m
+[2m     [90m 16 |[39m   beforeAll([36masync[39m () [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 17 |[39m     [36mconst[39m module[33m:[39m [33mTestingModule[39m [33m=[39m [36mawait[39m [33mTest[39m[33m.[39mcreateTestingModule({[22m
+[2m     [90m    |[39m                                   [31m[1m^[22m[2m[39m[22m
+[2m     [90m 18 |[39m       imports[33m:[39m [[33mConfigModule[39m[33m.[39mforRoot({ isGlobal[33m:[39m [36mtrue[39m })][33m,[39m[22m
+[2m     [90m 19 |[39m       providers[33m:[39m [[22m
+[2m     [90m 20 |[39m         [33mItemsService[39m[33m,[39m[0m[22m
+[2m[22m
+[2m      [2mat TestingInjector.lookupComponentInParentModules ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:286:19)[22m[2m[22m
+[2m      [2mat TestingInjector.resolveComponentWrapper ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-injector.js[2m:19:45)[22m[2m[22m
+[2m      [2mat resolveParam ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:140:38)[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInjector.resolveConstructorParams ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:169:27)[22m[2m[22m
+[2m      [2mat TestingInjector.loadInstance ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:75:13)[22m[2m[22m
+[2m      [2mat TestingInjector.loadProvider ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/injector.js[2m:103:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:56:13[22m[2m[22m
+[2m          at async Promise.all (index 3)[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfProviders ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:55:9)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:40:13[22m[2m[22m
+[2m          at async Promise.all (index 1)[22m
+[2m      [2mat TestingInstanceLoader.createInstances ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:39:9)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+core@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0.14._eca509a352b75ef4bb1115e31d670ba1/node_modules/@nestjs/core/injector/instance-loader.js[2m:22:13)[22m[2m[22m
+[2m      [2mat TestingInstanceLoader.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-instance-loader.js[2m:9:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.createInstancesOfDependencies ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:118:9)[22m[2m[22m
+[2m      [2mat TestingModuleBuilder.compile ([22m[2m../../node_modules/.pnpm/@nestjs+testing@11.1.8_@nestjs+common@11.1.8_class-transformer@0.5.1_class-validator@0._ad286159e615cc4f30f3a5171799b44d/node_modules/@nestjs/testing/testing-module.builder.js[2m:74:9)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/items/items.service.spec.ts[39m[0m[2m:17:35)[22m[2m[22m
+
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [0m[7m[37m api [39m[27m[0m [2msrc/app/modules/visits/[22m[1mvisits.service.spec.ts[22m
+  [1m● [22mConsole
+
+    [2mconsole.log[22m
+      [dotenv@17.2.3] injecting env (2) from ../../.env.test -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+[2m[22m
+[2m      [2mat _log ([22m[2m../../node_modules/.pnpm/dotenv@17.2.3/node_modules/dotenv/lib/main.js[2m:142:11)[22m[2m[22m
+
+[0m[7m[1m[31m FAIL [39m[22m[27m[0m [0m[7m[37m api [39m[27m[0m [2msrc/app/modules/patients/[22m[1mpatients.service.spec.ts[22m
+  [1m● [22mConsole
+
+    [2mconsole.log[22m
+      [dotenv@17.2.3] injecting env (2) from ../../.env.test -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+[2m[22m
+[2m      [2mat _log ([22m[2m../../node_modules/.pnpm/dotenv@17.2.3/node_modules/dotenv/lib/main.js[2m:142:11)[22m[2m[22m
+
+    [2mconsole.log[22m
+      [31mprisma:error[39m 
+      [31mInvalid [1m`this.db.prisma.patient.delete()`[22m invocation in[39m
+      [4m/Users/Pad/development/projects/eyesup-refactoring/eyesup/apps/api/src/app/modules/patients/patients.service.ts:214:68[24m
+      
+        [2m[90m211[39m [34m}[39m[22m
+        [2m[90m212[39m [22m
+        [2m[90m213[39m [36masync[39m [36mremove[39m[34m([39mid[34m:[39m number[34m)[39m[34m:[39m Promise<PatientResponseDto> [34m{[39m[22m
+      [1m[31m→[39m[22m [2m[90m214[39m   [36mreturn[39m [36mthis[39m[34m.[39m[36mtoPatientPublic[39m[34m([39m[36mawait[39m [36mthis[39m[34m.[39mdb[34m.[39mprisma[34m.[39mpatient[34m.[39m[36mdelete[39m[34m([39m[22m
+      An operation failed because it depends on one or more records that were required but not found. No record was found for a delete.
+[2m[22m
+[2m      [2mat Object.zc ([22m[2m../../node_modules/.pnpm/@prisma+client@6.19.0_prisma@6.19.0_magicast@0.3.5_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/internals/src/logger.ts[2m:13:11)[22m[2m[22m
+
+[1m[31m  [1m● [22m[1mPatientsService › CRUD patient[39m[22m
+
+    PrismaClientKnownRequestError: 
+    [31mInvalid [1m`this.db.prisma.patient.delete()`[22m invocation in[39m
+    [4m/Users/Pad/development/projects/eyesup-refactoring/eyesup/apps/api/src/app/modules/patients/patients.service.ts:214:68[24m
+
+      [2m[90m211[39m [34m}[39m[22m
+      [2m[90m212[39m [22m
+      [2m[90m213[39m [36masync[39m [36mremove[39m[34m([39mid[34m:[39m number[34m)[39m[34m:[39m Promise<PatientResponseDto> [34m{[39m[22m
+    [1m[31m→[39m[22m [2m[90m214[39m   [36mreturn[39m [36mthis[39m[34m.[39m[36mtoPatientPublic[39m[34m([39m[36mawait[39m [36mthis[39m[34m.[39mdb[34m.[39mprisma[34m.[39mpatient[34m.[39m[36mdelete[39m[34m([39m[22m
+    An operation failed because it depends on one or more records that were required but not found. No record was found for a delete.
+[2m[22m
+[2m    [0m [90m 212 |[39m[22m
+[2m     [90m 213 |[39m   [36masync[39m remove(id[33m:[39m number)[33m:[39m [33mPromise[39m[33m<[39m[33mPatientResponseDto[39m[33m>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 214 |[39m     [36mreturn[39m [36mthis[39m[33m.[39mtoPatientPublic([36mawait[39m [36mthis[39m[33m.[39mdb[33m.[39mprisma[33m.[39mpatient[33m.[39m[36mdelete[39m({ where[33m:[39m { id } }))[33m;[39m[22m
+[2m     [90m     |[39m                                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m 215 |[39m   }[22m
+[2m     [90m 216 |[39m[22m
+[2m     [90m 217 |[39m   [36masync[39m checkDuplicateFiscalCode(fiscalCode[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39m[36mvoid[39m[33m>[39m {[0m[22m
+[2m[22m
+[2m      [2mat ei.handleRequestError ([22m[2m../../node_modules/.pnpm/@prisma+client@6.19.0_prisma@6.19.0_magicast@0.3.5_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts[2m:228:13)[22m[2m[22m
+[2m      [2mat ei.handleAndLogRequestError ([22m[2m../../node_modules/.pnpm/@prisma+client@6.19.0_prisma@6.19.0_magicast@0.3.5_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts[2m:174:12)[22m[2m[22m
+[2m      [2mat ei.request ([22m[2m../../node_modules/.pnpm/@prisma+client@6.19.0_prisma@6.19.0_magicast@0.3.5_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/RequestHandler.ts[2m:143:12)[22m[2m[22m
+[2m      [2mat a ([22m[2m../../node_modules/.pnpm/@prisma+client@6.19.0_prisma@6.19.0_magicast@0.3.5_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/src/runtime/getPrismaClient.ts[2m:833:24)[22m[2m[22m
+[2m      [2mat PatientsService.remove ([22m[2msrc/app/modules/patients/patients.service.ts[2m:214:33)[22m[2m[22m
+[2m      [2mat Object.<anonymous> ([22m[2m[0m[36msrc/app/modules/patients/patients.service.spec.ts[39m[0m[2m:55:21)[22m[2m[22m
+
+[1mTest Suites: [22m[1m[31m2 failed[39m[22m, [1m[32m2 passed[39m[22m, 4 total
+[1mTests:       [22m[1m[31m9 failed[39m[22m, [1m[32m4 passed[39m[22m, 13 total
+[1mSnapshots:   [22m0 total
+[1mTime:[22m        2.611 s, estimated 3 s
+[2mRan all test suites[22m[2m.[22m
+Warning: command "jest --passWithNoTests=true --testFile=visits.service.spec.ts" exited with non-zero status code
+
+
+ NX   Running target test for project api failed
+
+Failed tasks:
+
+- api:test
+
+Hint: run the command with --verbose for more details.
+

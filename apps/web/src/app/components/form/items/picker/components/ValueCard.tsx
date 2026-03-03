@@ -48,15 +48,15 @@ export function ValueCard({
 
   return (
     <div className="relative rounded-2xl border border-gray-100 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-white/5">
-      <div className={'rounded-t-2xl p-5 pb-0 border-b border-gray-200 dark:border-gray-800 bg-brand-200'}>
-        <div className="flex items-center justify-between  pb-3">
+      <div className={'bg-brand-200 rounded-t-2xl border-b border-gray-200 p-5 pb-0 dark:border-gray-800'}>
+        <div className="flex items-center justify-between pb-3">
           <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
             {t('forms:items.common.valueIndex', { index: index + 1 })}
           </h4>
           <button
             type="button"
             onClick={onRemove}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-black text-black bg-gray-50 transition-colors enabled:hover:border-red-100 enabled:hover:bg-red-50 enabled:hover:text-red-500 disabled:opacity-30 dark:border-gray-700 enabled:dark:hover:bg-red-500/10"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-black bg-gray-50 text-black transition-colors enabled:hover:border-red-100 enabled:hover:bg-red-50 enabled:hover:text-red-500 disabled:opacity-30 dark:border-gray-700 enabled:dark:hover:bg-red-500/10"
             disabled={disableRemove}
             title={t('remove')}
           >
@@ -101,12 +101,8 @@ export function ValueCard({
         </div>
 
         <div className="mt-4">
-          {isSimple &&
-            <div>{simpleSection}</div>
-          }
-          {isAdvanced && (
-            <div>{advancedSection}</div>
-          )}
+          {isSimple && <div>{simpleSection}</div>}
+          {isAdvanced && <div>{advancedSection}</div>}
         </div>
       </div>
     </div>

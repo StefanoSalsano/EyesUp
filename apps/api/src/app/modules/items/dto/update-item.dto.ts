@@ -1,5 +1,5 @@
 import { CreateItemDto } from './create-item.dto';
-import { EyeScope, ItemStatus } from '@prisma/client';
+import { EyeScope, ItemStatus } from '@eyesup/contracts';
 import { Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, Min } from 'class-validator';
 import { PartialType } from '@nestjs/swagger';

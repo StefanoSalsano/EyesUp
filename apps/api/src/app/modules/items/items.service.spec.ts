@@ -3,10 +3,11 @@ import { ItemsService } from './items.service';
 import { PrismaService } from '@eyesup/db';
 import { ConfigModule } from '@nestjs/config';
 import { CreateItemDto } from './dto/create-item.dto';
-import { EyeScope } from '@prisma/client';
+import { EyeScope } from '@eyesup/contracts';
 import { ItemsPersistenceService } from './items-persistence.service';
 import { ItemsTreeService } from './items-tree.service';
 import { ItemsReorderService } from './items-reorder.service';
+import { ItemsVersioningService } from './items-versioning.service';
 
 describe('ItemsService', () => {
   let service: ItemsService;
@@ -22,6 +23,7 @@ describe('ItemsService', () => {
         ItemsPersistenceService,
         ItemsTreeService,
         ItemsReorderService,
+        ItemsVersioningService,
       ],
     }).compile();
 
@@ -30,7 +32,7 @@ describe('ItemsService', () => {
 
     // Create a real TemplateVersion to satisfy FK constraints
     const tv = await prisma.prisma.templateVersion.create({
-      data: { name: `TEST_TEMPLATE_${Date.now()}` }
+      data: { name: `TEST_TEMPLATE_${Date.now()}` },
     });
     TEST_TEMPLATE_ID = tv.id;
   });
@@ -39,7 +41,9 @@ describe('ItemsService', () => {
   beforeEach(async () => {
     try {
       // Use itemDef instead of item, assuming the relation is itemDef based on schema
-      await prisma.prisma.valueDef.deleteMany({ where: { itemDef: { templateVersionId: TEST_TEMPLATE_ID } } });
+      await prisma.prisma.valueDef.deleteMany({
+        where: { itemDef: { templateVersionId: TEST_TEMPLATE_ID } },
+      });
       await prisma.prisma.itemDef.deleteMany({ where: { templateVersionId: TEST_TEMPLATE_ID } });
     } catch (e) {
       console.warn('Cleanup warning', e);
@@ -49,11 +53,15 @@ describe('ItemsService', () => {
   afterAll(async () => {
     try {
       if (TEST_TEMPLATE_ID) {
-        await prisma.prisma.valueDef.deleteMany({ where: { itemDef: { templateVersionId: TEST_TEMPLATE_ID } } });
+        await prisma.prisma.valueDef.deleteMany({
+          where: { itemDef: { templateVersionId: TEST_TEMPLATE_ID } },
+        });
         await prisma.prisma.itemDef.deleteMany({ where: { templateVersionId: TEST_TEMPLATE_ID } });
         await prisma.prisma.templateVersion.delete({ where: { id: TEST_TEMPLATE_ID } });
       }
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   });
 
   it('should be defined', () => {
@@ -68,7 +76,7 @@ describe('ItemsService', () => {
         label: 'Test Text Item',
         type: 'text',
         seq: 1,
-        values: [{ label: 'Value 1', type: 'text', seq: 1 }]
+        values: [{ label: 'Value 1', type: 'text', seq: 1 }],
       };
 
       const created = await service.create(dto);
@@ -82,7 +90,7 @@ describe('ItemsService', () => {
       // Update
       const updated = await service.update(created.id, {
         label: 'Updated Label',
-        values: [{ label: 'Updated Value', type: 'text', seq: 1 }]
+        values: [{ label: 'Updated Value', type: 'text', seq: 1 }],
       });
       expect(updated.label).toBe('Updated Label');
       expect(updated.values[0].label).toBe('Updated Value');
@@ -103,8 +111,8 @@ describe('ItemsService', () => {
         seq: 2,
         values: [
           { label: 'Option A', type: 'picker', seq: 1 },
-          { label: 'Option B', type: 'picker', seq: 2 }
-        ]
+          { label: 'Option B', type: 'picker', seq: 2 },
+        ],
       };
 
       const created = await service.create(dto);
@@ -138,7 +146,7 @@ describe('ItemsService', () => {
             type: 'input',
             seq: 1,
             eyeScope: EyeScope.single,
-            values: [{ label: 'Input Val', type: 'input' }]
+            values: [{ label: 'Input Val', type: 'input' }],
           },
           {
             templateVersionId: TEST_TEMPLATE_ID,
@@ -146,17 +154,17 @@ describe('ItemsService', () => {
             type: 'text',
             seq: 2,
             eyeScope: EyeScope.double,
-            values: [{ label: 'Text Val', type: 'text' }]
-          }
-        ]
+            values: [{ label: 'Text Val', type: 'text' }],
+          },
+        ],
       };
 
       const created = await service.create(dto);
       expect(created.type).toBe('father');
       expect(created.children).toHaveLength(2);
 
-      const child1 = created.children.find(c => c.label === 'Child Input');
-      const child2 = created.children.find(c => c.label === 'Child Text');
+      const child1 = created.children.find((c) => c.label === 'Child Input');
+      const child2 = created.children.find((c) => c.label === 'Child Text');
 
       expect(child1).toBeDefined();
       expect(child1?.type).toBe('input');
@@ -176,7 +184,7 @@ describe('ItemsService', () => {
         label: 'Bad Father',
         type: 'father',
         seq: 1,
-        values: [{ label: 'Forbidden', type: 'text' }]
+        values: [{ label: 'Forbidden', type: 'text' }],
       };
       await expect(service.create(dto)).rejects.toThrow();
     });
@@ -187,7 +195,7 @@ describe('ItemsService', () => {
         label: 'Bad Text',
         type: 'text',
         seq: 1,
-        values: []
+        values: [],
       };
       await expect(service.create(dto)).rejects.toThrow();
     });
@@ -198,13 +206,15 @@ describe('ItemsService', () => {
         templateVersionId: TEST_TEMPLATE_ID,
         label: 'Father To Update',
         type: 'father',
-        // description: 'Initial Desc', 
+        // description: 'Initial Desc',
         children: [
           {
-            label: 'Old Child', type: 'text', templateVersionId: TEST_TEMPLATE_ID,
-            values: [{ label: 'v', type: 'text' }]
-          }
-        ]
+            label: 'Old Child',
+            type: 'text',
+            templateVersionId: TEST_TEMPLATE_ID,
+            values: [{ label: 'v', type: 'text' }],
+          },
+        ],
       });
 
       // 2. Update: Change label and Replace children
@@ -212,19 +222,25 @@ describe('ItemsService', () => {
         label: 'Father Updated',
         children: [
           {
-            label: 'New Child A', type: 'input', templateVersionId: TEST_TEMPLATE_ID,
-            values: [{ label: 'vA', type: 'input' }]
+            label: 'New Child A',
+            type: 'input',
+            templateVersionId: TEST_TEMPLATE_ID,
+            values: [{ label: 'vA', type: 'input' }],
           },
           {
-            label: 'New Child B', type: 'picker', templateVersionId: TEST_TEMPLATE_ID,
-            values: [{ label: 'vB', type: 'picker' }]
-          }
-        ]
+            label: 'New Child B',
+            type: 'picker',
+            templateVersionId: TEST_TEMPLATE_ID,
+            values: [{ label: 'vB', type: 'picker' }],
+          },
+        ],
       });
 
       expect(updated.label).toBe('Father Updated');
       expect(updated.children).toHaveLength(2);
-      expect(updated.children.map(c => c.label)).toEqual(expect.arrayContaining(['New Child A', 'New Child B']));
+      expect(updated.children.map((c) => c.label)).toEqual(
+        expect.arrayContaining(['New Child A', 'New Child B']),
+      );
 
       // Verify old child is gone
       const oldChildParams = { where: { label: 'Old Child', parentId: created.id } };
@@ -236,9 +252,27 @@ describe('ItemsService', () => {
   describe('Reorder Functionality', () => {
     it('should reorder items correctly', async () => {
       // Create 3 items
-      const i1 = await service.create({ templateVersionId: TEST_TEMPLATE_ID, label: 'I1', type: 'text', values: [{ label: 'v', type: 'text' }], seq: 10 });
-      const i2 = await service.create({ templateVersionId: TEST_TEMPLATE_ID, label: 'I2', type: 'text', values: [{ label: 'v', type: 'text' }], seq: 20 });
-      const i3 = await service.create({ templateVersionId: TEST_TEMPLATE_ID, label: 'I3', type: 'text', values: [{ label: 'v', type: 'text' }], seq: 30 });
+      const i1 = await service.create({
+        templateVersionId: TEST_TEMPLATE_ID,
+        label: 'I1',
+        type: 'text',
+        values: [{ label: 'v', type: 'text' }],
+        seq: 10,
+      });
+      const i2 = await service.create({
+        templateVersionId: TEST_TEMPLATE_ID,
+        label: 'I2',
+        type: 'text',
+        values: [{ label: 'v', type: 'text' }],
+        seq: 20,
+      });
+      const i3 = await service.create({
+        templateVersionId: TEST_TEMPLATE_ID,
+        label: 'I3',
+        type: 'text',
+        values: [{ label: 'v', type: 'text' }],
+        seq: 30,
+      });
 
       // Expect initial order
       expect(i1.seq).toBe(10);

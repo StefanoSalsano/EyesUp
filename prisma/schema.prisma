@@ -144,6 +144,11 @@ model Patient {
   @@map("patients")
 }
 
+enum VisitStatus {
+  draft
+  closed
+}
+
 model Visit {
   id        Int     @id @default(autoincrement())
   patientId Int     @map("patient_id")
@@ -154,17 +159,39 @@ model Visit {
   templateVersion   TemplateVersion? @relation(fields: [templateVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   date   DateTime @db.Timestamptz(6)
-  status String?  @db.VarChar(50)
+  status VisitStatus @default(draft)
+
+  closedBy String? @map("closed_by")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   clinicalValues ClinicalValue[]
+  files          VisitFile[]
 
   @@index([patientId, date])
   @@index([templateVersionId])
   @@map("visits")
 }
+
+model VisitFile {
+  id        Int      @id @default(autoincrement())
+  visitId   Int      @map("visit_id")
+  visit     Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  
+  filename  String   @db.VarChar(255)
+  type      String   @db.VarChar(50)
+  mimetype  String?  @db.VarChar(50)
+  path      String   @db.VarChar(500)
+  size      Int?     
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([visitId])
+  @@map("visit_files")
+}
+
 
 model TemplateVersion {
   id   Int    @id @default(autoincrement())

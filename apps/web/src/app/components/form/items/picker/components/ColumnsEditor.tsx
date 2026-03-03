@@ -28,9 +28,7 @@ export function ColumnsEditor({
     <div className="rounded-2xl border bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/5">
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col">
-          <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
-            {t('columns')}
-          </span>
+          <span className="text-xs font-bold tracking-widest text-gray-400 uppercase">{t('columns')}</span>
           <span className="text-[10px] text-gray-400">
             ({t('max')} {maxColumns})
           </span>
@@ -38,7 +36,7 @@ export function ColumnsEditor({
         <div className="flex gap-2">
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-black-600 transition-all hover:bg-gray-50 disabled:opacity-30 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
+            className="text-black-600 flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium transition-all hover:bg-gray-50 disabled:opacity-30 dark:border-gray-700 dark:bg-white/5 dark:text-gray-400"
             disabled={columns.length >= maxColumns}
             onClick={onAdd}
           >
@@ -60,7 +58,7 @@ export function ColumnsEditor({
       <div className="grid gap-4 sm:grid-cols-4">
         {columns.map((c, ci) => (
           <div key={ci} className="flex flex-col gap-1.5">
-            <Label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <Label className="block text-[10px] font-bold tracking-wider text-gray-400 uppercase">
               {t('column')} {ci + 1}
             </Label>
             <input

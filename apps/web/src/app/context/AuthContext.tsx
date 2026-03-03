@@ -3,7 +3,7 @@ import { clearTokens, getAccessToken, setAccessToken, setRefreshToken } from '..
 
 type AuthContextType = {
   isAuthenticated: boolean;
-  login(accessToken: string, refreshToken?: string): void
+  login(accessToken: string, refreshToken?: string): void;
   logout: () => void;
 };
 
@@ -36,11 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAuthenticated(false);
   };
 
-  return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ isAuthenticated, login, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

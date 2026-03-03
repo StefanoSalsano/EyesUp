@@ -9,44 +9,44 @@ import { ROUTES } from '@fe/app/router/routes';
 import { ItemTreeNodeDto } from '@eyesup/contracts';
 
 export function useItemActions(item: ItemTreeNodeDto, initialOpen = false) {
-    const { t } = useTranslation();
-    const navigate = useNavigate();
-    const [open, setOpen] = useState(initialOpen);
-    const { isOpen: isModalOpen, openModal, closeModal } = useModal();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(initialOpen);
+  const { isOpen: isModalOpen, openModal, closeModal } = useModal();
 
-    useEffect(() => {
-        setOpen(initialOpen);
-    }, [initialOpen]);
+  useEffect(() => {
+    setOpen(initialOpen);
+  }, [initialOpen]);
 
-    const toggleOpen = () => setOpen((prev) => !prev);
+  const toggleOpen = () => setOpen((prev) => !prev);
 
-    const handleDelete = async () => {
-        try {
-            await deleteItemApi(String(item.id));
-            notifyHelper.success(t('items:delete.title'), t('items:delete.success'));
-            closeModal();
-            await queryClient.invalidateQueries({
-                queryKey: ['itemDefsTree', item.templateVersionId, 'ACTIVE', ''],
-            });
-            navigate(ROUTES.ITEMS);
-        } catch (e) {
-            console.error(e);
-            notifyHelper.error(t('error'), t('items:delete.error'));
-        }
-    };
+  const handleDelete = async () => {
+    try {
+      await deleteItemApi(String(item.id));
+      notifyHelper.success(t('items:delete.title'), t('items:delete.success'));
+      closeModal();
+      await queryClient.invalidateQueries({
+        queryKey: ['itemDefsTree', item.templateVersionId, 'ACTIVE', ''],
+      });
+      navigate(ROUTES.ITEMS);
+    } catch (e) {
+      console.error(e);
+      notifyHelper.error(t('error'), t('items:delete.error'));
+    }
+  };
 
-    const handleEdit = (type: string) => {
-        navigate(`${ROUTES.ITEMS}/edit/${type}/${item.id}`);
-    };
+  const handleEdit = (type: string) => {
+    navigate(`${ROUTES.ITEMS}/edit/${type}/${item.id}`);
+  };
 
-    return {
-        open,
-        setOpen,
-        toggleOpen,
-        isModalOpen,
-        openModal,
-        closeModal,
-        handleDelete,
-        handleEdit,
-    };
+  return {
+    open,
+    setOpen,
+    toggleOpen,
+    isModalOpen,
+    openModal,
+    closeModal,
+    handleDelete,
+    handleEdit,
+  };
 }

@@ -54,3 +54,4 @@ vitest.config.*.timestamp*
 #Docs
 .cursorrules
 docs
+storage

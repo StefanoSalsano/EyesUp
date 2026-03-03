@@ -6,7 +6,7 @@ interface TableRowFatherProps {
   level?: number;
 }
 
-export function TableRowFather({item, level = 0}: TableRowFatherProps) {
+export function TableRowFather({ item, level = 0 }: TableRowFatherProps) {
   return (
     <TableRow className={'border-none'}>
       <TableCell className="px-5 py-4 text-start sm:px-6">

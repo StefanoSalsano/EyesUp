@@ -21,12 +21,7 @@ export function ItemRowRecursive({
   // ✅ father -> accordion (anche annidato)
   if (isFather) {
     return (
-      <FatherAccordion
-        item={item}
-        level={level}
-        isOpen={isOpen}
-        forceOpenChildren={forceOpenChildren}
-      />
+      <FatherAccordion item={item} level={level} isOpen={isOpen} forceOpenChildren={forceOpenChildren} />
     );
   }
 

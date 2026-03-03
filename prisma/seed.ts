@@ -6,9 +6,9 @@ import { seedUsers } from './seeds/users.seed';
 
 import { importPatients } from './importers/patients.import';
 import { importVisits } from './importers/visits.import';
-import { importItems } from "./importers/items.import";
-import { importValues } from "./importers/values.import";
-import { importClinicalValues } from "./importers/clinical_values.import";
+import { importItems } from './importers/items.import';
+import { importValues } from './importers/values.import';
+import { importClinicalValues } from './importers/clinical_values.import';
 
 const prisma = new PrismaClient();
 
@@ -38,21 +38,21 @@ async function main() {
   await importPatients(prisma);
   await setSerial('patients', 'id');
 
-  // 5) visits (visits.csv)
-  await importVisits(prisma);
-  await setSerial('visits', 'id');
+  // 5) items (creates TemplateVersion)
+  const { legacyIdToItemDefId, templateVersionId } = await importItems(prisma);
+  await setSerial('item_defs', 'id');
 
-  // 6) items
-  const { legacyIdToItemDefId } = await importItems(prisma);
-  await setSerial("item_defs", "id");
+  // 6) visits (visits.csv) - now uses templateVersionId from items
+  await importVisits(prisma, templateVersionId);
+  await setSerial('visits', 'id');
 
   // 7) values
   await importValues(prisma, legacyIdToItemDefId);
-  await setSerial("value_defs", "id");
+  await setSerial('value_defs', 'id');
 
   // 8) clinical values
   await importClinicalValues(prisma);
-  await setSerial("clinical_values", "id");
+  await setSerial('clinical_values', 'id');
 
   console.log('✅ Import completato');
 }

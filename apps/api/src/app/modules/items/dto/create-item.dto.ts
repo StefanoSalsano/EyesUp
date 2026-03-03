@@ -1,4 +1,4 @@
-import { EyeScope, ItemStatus } from '@prisma/client';
+import { EyeScope, ItemStatus } from '@eyesup/contracts';
 import { Type } from 'class-transformer';
 import {
   IsArray,

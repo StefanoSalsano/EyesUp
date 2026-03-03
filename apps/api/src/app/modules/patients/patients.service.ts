@@ -4,6 +4,39 @@ import { PrismaService } from '@eyesup/db';
 import { Prisma, Patient } from '@prisma/client';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { Pagination, PaginationMeta, PatientResponseDto } from '@eyesup/contracts';
+import { FindPatientsDto } from './dto/find-patients.dto';
+
+interface DBPatient
+  extends Omit<
+    Patient,
+    | 'fiscalCode'
+    | 'birthDate'
+    | 'birthPlace'
+    | 'formattedAddress'
+    | 'postalCode'
+    | 'phoneCountry'
+    | 'phoneMain'
+    | 'avatarThumb'
+    | 'avatarThumbCircle'
+    | 'lockTimestamp'
+    | 'createdAt'
+    | 'updatedAt'
+    | 'buildId'
+  > {
+  fiscal_code: string;
+  birth_date: Date | null;
+  birth_place: string;
+  formatted_address: string | null;
+  postal_code: string | null;
+  phone_country: string | null;
+  phone_main: string | null;
+  avatar_thumb: string | null;
+  avatar_thumb_circle: string | null;
+  lock_timestamp: Date | null;
+  created_at: Date;
+  updated_at: Date;
+  build_id: number | null;
+}
 
 @Injectable()
 export class PatientsService {
@@ -21,9 +54,139 @@ export class PatientsService {
     }
   }
 
-  async findAll(limit: number, page: number): Promise<Pagination<PatientResponseDto>> {
+  async findAll(query: FindPatientsDto): Promise<Pagination<PatientResponseDto>> {
+    const { limit, page, search, hasDraftVisit, startDate, endDate } = query;
+
+    // --- Build Date Range Logic ---
+    let dateFilterSql = Prisma.empty;
+    let baseWhereVisits: Prisma.VisitWhereInput = {};
+
+    if (startDate || endDate) {
+      const getStartOfDay = (dateStr: string) => {
+        const d = new Date(dateStr);
+        d.setUTCHours(0, 0, 0, 0);
+        return d;
+      };
+      const getEndOfDay = (dateStr: string) => {
+        const d = new Date(dateStr);
+        d.setUTCHours(23, 59, 59, 999);
+        return d;
+      };
+
+      // ...
+      if (startDate && endDate) {
+        const start = getStartOfDay(startDate);
+        const end = getEndOfDay(endDate);
+        dateFilterSql = Prisma.sql`AND v.created_at >= ${start} AND v.created_at <= ${end}`;
+        baseWhereVisits.createdAt = { gte: start, lte: end };
+      } else if (startDate) {
+        const start = getStartOfDay(startDate);
+        dateFilterSql = Prisma.sql`AND v.created_at >= ${start}`;
+        baseWhereVisits.createdAt = { gte: start };
+      } else if (endDate) {
+        const end = getEndOfDay(endDate);
+        dateFilterSql = Prisma.sql`AND v.created_at <= ${end}`;
+        baseWhereVisits.createdAt = { lte: end };
+      }
+    }
+
+    if (search && search.trim().length > 0) {
+      // Normalize search term: replace multiple spaces with single space
+      const normalizedSearch = search.trim().replace(/\s+/g, ' ');
+      const searchTerm = `%${normalizedSearch}%`;
+      const offset = (page - 1) * limit;
+
+      const draftSql = hasDraftVisit ? Prisma.sql`AND v.status = 'draft'` : Prisma.empty;
+
+      const visitConditionSql =
+        hasDraftVisit || startDate || endDate
+          ? Prisma.sql`AND EXISTS (
+              SELECT 1 FROM visits v 
+              WHERE v.patient_id = patients.id 
+              ${draftSql} 
+              ${dateFilterSql}
+            )`
+          : Prisma.empty;
+
+      // Use raw SQL with REGEXP_REPLACE to normalize spaces in the DB field before comparison
+      // This ensures "Di   Pietro" in DB matches "Di Pietro" in search
+      const patients = await this.db.prisma.$queryRaw<DBPatient[]>`
+        SELECT patients.* FROM patients
+        WHERE
+          (LOWER(REGEXP_REPLACE(CONCAT(surname, ' ', name), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
+          OR LOWER(REGEXP_REPLACE(CONCAT(name, ' ', surname), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
+          OR LOWER(surname) LIKE LOWER(${searchTerm})
+          OR LOWER(name) LIKE LOWER(${searchTerm})
+          OR LOWER(fiscal_code) LIKE LOWER(${searchTerm}))
+          ${visitConditionSql}
+        ORDER BY name ASC
+        LIMIT ${limit} OFFSET ${offset}
+      `;
+
+      const totalCountResult = await this.db.prisma.$queryRaw<{ count: bigint }[]>`
+        SELECT COUNT(patients.*) as count FROM patients
+        WHERE
+          (LOWER(REGEXP_REPLACE(CONCAT(surname, ' ', name), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
+          OR LOWER(REGEXP_REPLACE(CONCAT(name, ' ', surname), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
+          OR LOWER(surname) LIKE LOWER(${searchTerm})
+          OR LOWER(name) LIKE LOWER(${searchTerm})
+          OR LOWER(fiscal_code) LIKE LOWER(${searchTerm}))
+          ${visitConditionSql}
+      `;
+
+      const total = Number(totalCountResult[0].count);
+      const pageCount = Math.ceil(total / limit);
+      const isLastPage = page >= pageCount;
+      const isFirstPage = page === 1;
+
+      return {
+        data: patients.map((p) =>
+          this.toPatientPublic({
+            ...p,
+            fiscalCode: p.fiscal_code,
+            birthDate: p.birth_date ? new Date(p.birth_date) : null,
+            birthPlace: p.birth_place,
+            formattedAddress: p.formatted_address,
+            postalCode: p.postal_code,
+            phoneCountry: p.phone_country,
+            phoneMain: p.phone_main,
+            avatarThumb: p.avatar_thumb,
+            avatarThumbCircle: p.avatar_thumb_circle,
+            lockTimestamp: p.lock_timestamp ? new Date(p.lock_timestamp) : null,
+            createdAt: p.created_at ? new Date(p.created_at) : new Date(),
+            updatedAt: p.updated_at ? new Date(p.updated_at) : new Date(),
+            buildId: p.build_id,
+          } as unknown as Patient),
+        ),
+        meta: {
+          isFirstPage,
+          isLastPage,
+          currentPage: page,
+          previousPage: page > 1 ? page - 1 : null,
+          nextPage: page < pageCount ? page + 1 : page, // Temporary workaround if nextPage must be number
+          pageCount,
+          totalCount: total,
+        } as PaginationMeta,
+      };
+    }
+
+    // If no search, use regular pagination
+    if (hasDraftVisit) {
+      baseWhereVisits.status = 'draft';
+    }
+
+    const baseWhere: Prisma.PatientWhereInput =
+      hasDraftVisit || startDate || endDate
+        ? {
+            visits: {
+              some: baseWhereVisits,
+            },
+          }
+        : {};
+
     const result = await this.db.prisma.patient
       .paginate({
+        where: baseWhere,
         orderBy: { name: 'asc' },
       })
       .withPages({
@@ -31,6 +194,7 @@ export class PatientsService {
         page,
         includePageCount: true,
       });
+
     const { data, meta } = result as unknown as { data: Patient[]; meta: PaginationMeta };
     return {
       data: data.map(this.toPatientPublic),

@@ -34,8 +34,20 @@ export async function seedUsers(prisma: PrismaClient) {
 
   const passwordHash = await argon2.hash('12345678', { type: argon2.argon2id });
 
-  await prisma.user.create({
-    data: {
+  await prisma.user.upsert({
+    where: { email: 'henos@libero.it' },
+    update: {
+      passwordHash,
+      role: 'responsabile',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+      // Don't update build relation if exists, or update it?
+      // For simplicity, let's just ensure it exists.
+    },
+    create: {
       email: 'henos@libero.it',
       passwordHash,
       role: 'responsabile',
@@ -48,8 +60,18 @@ export async function seedUsers(prisma: PrismaClient) {
     },
   });
 
-  await prisma.user.create({
-    data: {
+  await prisma.user.upsert({
+    where: { email: 'simone.difrancesco@goonitalia.it' },
+    update: {
+      passwordHash,
+      role: 'responsabile',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+    },
+    create: {
       email: 'simone.difrancesco@goonitalia.it',
       passwordHash,
       role: 'responsabile',

@@ -1,0 +1,231 @@
+import { useLoaderData, useNavigate } from 'react-router-dom';
+import { PatientResponseDto } from '@eyesup/contracts';
+import Button from '@fe/app/components/ui/button/Button';
+import PageMeta from '@fe/app/components/common/PageMeta';
+import { PatientVisitsTab } from './Tabs/PatientVisitsTab';
+import { useState } from 'react';
+import classNames from 'classnames';
+import { useTranslation } from 'react-i18next';
+import { ListIcon } from '@fe/app/icons';
+import { ROUTES } from '@fe/app/router/routes';
+import Badge from '@fe/app/components/ui/badge/Badge';
+import { VisitEditor } from './VisitEditor';
+import { useQueryClient } from '@tanstack/react-query';
+
+export function PatientDetails() {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<'visits' | 'info'>('visits');
+  const [isVisitEditorOpen, setIsVisitEditorOpen] = useState(false);
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+
+  const calculateAge = (birthDate: string) => {
+    const today = new Date();
+    const birth = new Date(birthDate);
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
+  const { patient } = useLoaderData() as { id: string; patient: PatientResponseDto };
+
+  // No loading/error handling needed inside component with loaders (usually)
+  // unless we want to handle partial data, but here loader blocks.
+
+  return (
+    <>
+      <PageMeta title="EyesUP" description={t('patients:page.details')} />
+
+      {/* Header Section */}
+      <div className="mb-6">
+        <button
+          onClick={() => navigate(-1)}
+          className="mb-4 flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+          {t('patients:page.backToList')}
+        </button>
+
+        <div className="flex flex-col justify-between gap-6 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm md:flex-row md:items-center dark:border-gray-800 dark:bg-white/5">
+          <div className="flex items-start gap-5">
+            <div className="bg-brand-600 shadow-brand-500/20 flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl text-3xl font-bold text-white shadow-lg">
+              {patient.surname[0]}
+              {patient.name[0]}
+            </div>
+            <div className="flex flex-col gap-1">
+              <div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {patient.surname} {patient.name}
+                  </h1>
+                  {patient.gender && (
+                    <Badge
+                      color={['m', 'male'].includes(patient.gender.toLowerCase()) ? 'info' : 'warning'}
+                      variant="light"
+                      size="sm"
+                      className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase"
+                    >
+                      {t(`forms:patients.gender.options.${patient.gender.toLowerCase()}`, patient.gender)}
+                    </Badge>
+                  )}
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    {new Date(patient.birthDate).toLocaleDateString()}
+                  </p>
+                  <span className="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-600"></span>
+                  <Badge
+                    color="light"
+                    variant="light"
+                    size="sm"
+                    className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase"
+                  >
+                    {calculateAge(patient.birthDate)} {t('years_old', 'anni')}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600 dark:text-gray-300">
+                {patient.fiscalCode && (
+                  <div className="flex items-center gap-2">
+                    <svg
+                      className="h-4 w-4 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                      />
+                    </svg>
+                    <code className="rounded bg-gray-100 px-1.5 py-0.5 font-mono font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                      {patient.fiscalCode}
+                    </code>
+                  </div>
+                )}
+
+                {patient.email && (
+                  <div className="flex items-center gap-2">
+                    <svg
+                      className="h-4 w-4 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <span>{patient.email}</span>
+                  </div>
+                )}
+
+                {patient.phoneMain && (
+                  <div className="flex items-center gap-2">
+                    <svg
+                      className="h-4 w-4 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                      />
+                    </svg>
+                    <span>{patient.phoneMain}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            {/* Quick Actions Placeholder */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`${ROUTES.PATIENTS}/edit/${patient.id}`)}
+            >
+              {t('patients:page.edit')}
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => setIsVisitEditorOpen(true)}>
+              {t('patients:page.addVisit')}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs Navigation */}
+      <div className="mb-6 border-b border-gray-200 dark:border-gray-800">
+        <div className="flex gap-6">
+          <button
+            onClick={() => setActiveTab('visits')}
+            className={classNames(
+              'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
+              activeTab === 'visits'
+                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
+            )}
+          >
+            <ListIcon className={'text-[20px]'} />
+            {t('patients:page.visitHistory')}
+          </button>
+          <button
+            onClick={() => setActiveTab('info')}
+            className={classNames(
+              'gap-2 border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
+              activeTab === 'info'
+                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
+            )}
+          >
+            {t('generalInfo')}
+          </button>
+        </div>
+      </div>
+
+      {/* Tab Content */}
+      <div className="min-h-[400px]">
+        {activeTab === 'visits' && <PatientVisitsTab patientId={patient.id} />}
+
+        {activeTab === 'info' && (
+          <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-8 text-center text-gray-400 italic dark:border-gray-800 dark:bg-white/5">
+            {t('contentPlaceholder')}
+          </div>
+        )}
+      </div>
+
+      <VisitEditor
+        isOpen={isVisitEditorOpen}
+        onClose={() => setIsVisitEditorOpen(false)}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
+        }}
+        patientId={patient.id}
+      />
+    </>
+  );
+}

@@ -4,10 +4,42 @@
     "list": "Lista dei pazienti",
     "addCta": "Aggiungi un Paziente",
     "empty": "Nessun paziente trovato.",
+    "emptySearch": "Nessun paziente corrisponde ai criteri di ricerca.",
+    "clear": "Pulisci filtri",
+    "searchPlaceholder": "Cerca per nome o cognome...",
+    "draftVisitFilter": "Pazienti con visite in bozze",
+    "startDateFilter": "Da data visita",
+    "endDateFilter": "A data visita",
+    "filtered_count": "{{count}} pazienti trovati",
+    "total_count_label": "pazienti in totale",
     "add": "Aggiungi Paziente",
     "edit": "Modifica Paziente",
+    "details": "Dettagli Paziente",
     "patientData": "Dati Paziente",
-    "errorLoading": "Errore nel caricamento paziente"
+    "errorLoading": "Errore nel caricamento paziente",
+    "total_count": "pazienti in totale",
+    "backToList": "Torna alla lista",
+    "visitHistory": "Storico visite",
+    "noVisits": "Non ci sono visite registrate per questo paziente.",
+    "lastUpdate": "Ultimo aggiornamento",
+    "addVisit": "Aggiungi visita",
+    "patientPersonalData": "Anagrafica paziente",
+    "visitOf": "Visita del",
+    "visitDetails": "Dettagli visita",
+    "noVisitLegacyData": "Dettagli non disponibili per questa visita (Dati storici mancanti).",
+    "noValues": "Nessun valore inserito",
+    "saveDraft": "Salva in bozza",
+    "noItems": "Nessun elemento in questa sezione",
+    "noOptions": "Nessuna opzione disponibile",
+    "selectSection": "Seleziona una sezione dal menu a sinistra",
+    "fields": {
+      "fiscalCode": "Codice Fiscale",
+      "birthDate": "Data di nascita",
+      "name": "Nome",
+      "surname": "Cognome",
+      "yearPlaceholder": "ANNO (es. 2024)",
+      "textPlaceholder": "Inserire testo"
+    }
   },
   "add": {
     "title": "Aggiungi nuovo paziente",
@@ -23,6 +55,6 @@
     "title": "Elimina paziente",
     "success": "Paziente eliminato",
     "error": "Impossibile cancellare il paziente",
-    "areYouSure": "Sei sicuro di voler eliminare il paziente <b>{name} {surname}</b>"
+    "areYouSure": "Sei sicuro di voler eliminare il paziente <b>{{name}} {{surname}}</b>"
   }
 }

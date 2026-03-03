@@ -36,7 +36,7 @@ export function ExtrasEditor({
     <div className="rounded-2xl border bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/5">
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col">
-          <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
+          <span className="text-xs font-bold tracking-widest text-gray-400 uppercase">
             {t('forms:items.picker.extraFields')}
           </span>
           <span className="text-[10px] text-gray-400">
@@ -71,8 +71,11 @@ export function ExtrasEditor({
 
       <div className="grid gap-4 sm:grid-cols-2">
         {extras.map((ex, ei) => (
-          <div key={ex.key} className="relative rounded-xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-white/3">
-            <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">{`${t('extra')} ${ei + 1}`}</div>
+          <div
+            key={ex.key}
+            className="relative rounded-xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-white/3"
+          >
+            <div className="mb-3 text-[10px] font-bold tracking-wider text-gray-400 uppercase">{`${t('extra')} ${ei + 1}`}</div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">

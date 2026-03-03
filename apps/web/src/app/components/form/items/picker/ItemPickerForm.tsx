@@ -11,6 +11,7 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 
 // New UI Components
+import { generateId } from '@fe/app/helpers/uuid';
 import { GeneralInfoSection } from '../components/GeneralInfoSection';
 import { ValueAdvancedConfig } from './components/ValueAdvancedConfig';
 import { PickerValueActions } from './components/PickerValueActions';
@@ -165,7 +166,7 @@ const EMPTY_STATE: ItemPickerFormState = {
   eyeScope: EyeScope.double,
   values: [
     {
-      id: crypto.randomUUID(),
+      id: generateId(),
       label: '',
       type: 'picker_advanced',
       config: emptyPickerConfig(),
@@ -188,7 +189,7 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
           .map((v: ValueDefDto) => {
             const vtRaw = (v.type ?? 'picker') as string;
             if (vtRaw === 'note')
-              return { id: crypto.randomUUID(), label: v.label ?? '', type: 'note' as const };
+              return { id: generateId(), label: v.label ?? '', type: 'note' as const };
 
             // legacy "picker" => advanced
             const min = normalizeNumber(v.min);
@@ -237,7 +238,7 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
             const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
 
             return {
-              id: crypto.randomUUID(),
+              id: generateId(),
               label: v.label ?? '',
               type: 'picker_advanced' as const,
               config: bcva ? applyBcvaToConfig(cfg) : cfg,
@@ -426,11 +427,11 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       values: [
         ...p.values,
         type === 'note'
-          ? { id: crypto.randomUUID(), label: '', type: 'note' }
+          ? { id: generateId(), label: '', type: 'note' }
           : type === 'picker_simple'
-            ? { id: crypto.randomUUID(), label: '', type: 'picker_simple', min: 0, max: 1, interval: 0.1 }
+            ? { id: generateId(), label: '', type: 'picker_simple', min: 0, max: 1, interval: 0.1 }
             : {
-              id: crypto.randomUUID(),
+              id: generateId(),
               label: '',
               type: 'picker_advanced',
               config: isBcvaItemLabel(p.itemLabel)
@@ -682,7 +683,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         await createNewItemApi(payload);
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
       } else {
-        if (!itemId) throw new Error('Missing itemId for edit');
+        if (!itemId) {
+          notifyHelper.error(t('items:edit.title'), 'Missing itemId for edit');
+          return;
+        }
         const updated: ItemTreeNodeDto = await updateItemApi(itemId, payload);
         //aggiorno la cache
         queryClient.setQueryData(['itemDef', itemId], updated);

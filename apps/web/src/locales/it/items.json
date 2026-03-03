@@ -32,7 +32,9 @@
       "min": "Minimo",
       "max": "Massimo",
       "interval": "Intervallo"
-    }
+    },
+    "total_count": "Items in totale",
+    "errorLoading": "Impossibile caricare gli items. Riprova più tardi."
   },
   "types": {
     "list": "Lista",

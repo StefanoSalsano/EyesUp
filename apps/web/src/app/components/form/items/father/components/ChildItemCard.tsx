@@ -228,7 +228,6 @@ export function ChildItemCard({
       {child.type === 'picker' && (
         <PickerValuesSection
           child={child}
-          childIndex={index}
           onAddValue={onAddValue}
           onRemoveValue={onRemoveValue}
           onUpdateValue={onUpdateValue}
@@ -249,7 +248,13 @@ interface ListValuesSectionProps {
   errors?: ChildError;
 }
 
-function ListValuesSection({ child, onAddValue, onRemoveValue, onUpdateValue, errors }: ListValuesSectionProps) {
+function ListValuesSection({
+  child,
+  onAddValue,
+  onRemoveValue,
+  onUpdateValue,
+  errors,
+}: ListValuesSectionProps) {
   const { t } = useTranslation();
   const inputClasses =
     'dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30';
@@ -306,7 +311,13 @@ interface TextValuesSectionProps {
   errors?: ChildError;
 }
 
-function TextValuesSection({ child, onAddValue, onRemoveValue, onUpdateValue, errors }: TextValuesSectionProps) {
+function TextValuesSection({
+  child,
+  onAddValue,
+  onRemoveValue,
+  onUpdateValue,
+  errors,
+}: TextValuesSectionProps) {
   const { t } = useTranslation();
   const inputClasses =
     'dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30';
@@ -358,7 +369,13 @@ interface InputValuesSectionProps {
   errors?: ChildError;
 }
 
-function InputValuesSection({ child, onAddValue, onRemoveValue, onUpdateValue, errors }: InputValuesSectionProps) {
+function InputValuesSection({
+  child,
+  onAddValue,
+  onRemoveValue,
+  onUpdateValue,
+  errors,
+}: InputValuesSectionProps) {
   const { t } = useTranslation();
   const inputClasses =
     'dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30';
@@ -410,7 +427,6 @@ function InputValuesSection({ child, onAddValue, onRemoveValue, onUpdateValue, e
 
 interface PickerValuesSectionProps {
   child: ChildItemState;
-  childIndex: number;
   onAddValue: (type?: string) => void;
   onRemoveValue: (vi: number) => void;
   onUpdateValue: (vi: number, patch: Partial<ItemValueState>) => void;
@@ -419,11 +435,10 @@ interface PickerValuesSectionProps {
 
 function PickerValuesSection({
   child,
-  childIndex,
   onAddValue,
   onRemoveValue,
   onUpdateValue,
-  errors
+  errors,
 }: PickerValuesSectionProps) {
   const { t } = useTranslation();
 
@@ -467,7 +482,6 @@ function PickerValuesSection({
             key={val.dndId}
             val={val as PickerChildValueState}
             vi={vi}
-            childIndex={childIndex}
             onUpdateValue={onUpdateValue}
             onRemoveValue={onRemoveValue}
             error={errors?.values?.[vi]}
@@ -483,13 +497,12 @@ function PickerValuesSection({
 interface PickerValueCardProps {
   val: PickerChildValueState;
   vi: number;
-  childIndex: number;
   onUpdateValue: (vi: number, patch: Partial<ItemValueState>) => void;
   onRemoveValue: (vi: number) => void;
   error?: { label?: string; type?: string; config?: Record<string, string> };
 }
 
-function PickerValueCard({ val, vi, childIndex, onUpdateValue, onRemoveValue, error }: PickerValueCardProps) {
+function PickerValueCard({ val, vi, onUpdateValue, onRemoveValue, error }: PickerValueCardProps) {
   const { t } = useTranslation();
   const inputClasses =
     'dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30';
@@ -497,18 +510,20 @@ function PickerValueCard({ val, vi, childIndex, onUpdateValue, onRemoveValue, er
   const [drafts, setDrafts] = useState<Record<number, PickerNumberDraft>>({});
 
   const getDraft = (index: number, cfg: { min: number; max: number; interval: number }) => {
-    return drafts[index] ?? {
-      min: String(cfg.min),
-      max: String(cfg.max),
-      interval: String(cfg.interval),
-    };
+    return (
+      drafts[index] ?? {
+        min: String(cfg.min),
+        max: String(cfg.max),
+        interval: String(cfg.interval),
+      }
+    );
   };
 
   const handleTypeChange = (newType: PickerValueType) => {
     if (newType === val.type) return;
 
     if (newType === 'note') {
-      onUpdateValue(vi, { type: 'note', label: val.label } as any);
+      onUpdateValue(vi, { type: 'note', label: val.label });
     } else if (newType === 'picker_simple') {
       const cfg = val.type === 'picker_advanced' ? val.config : { min: 0, max: 1, interval: 0.1 };
       onUpdateValue(vi, {
@@ -517,22 +532,23 @@ function PickerValueCard({ val, vi, childIndex, onUpdateValue, onRemoveValue, er
         min: cfg.min,
         max: cfg.max,
         interval: cfg.interval,
-      } as any);
+      });
     } else if (newType === 'picker_advanced') {
-      const cfg = val.type === 'picker_simple'
-        ? { ...emptyPickerConfig(), min: val.min, max: val.max, interval: val.interval }
-        : emptyPickerConfig();
+      const cfg =
+        val.type === 'picker_simple'
+          ? { ...emptyPickerConfig(), min: val.min, max: val.max, interval: val.interval }
+          : emptyPickerConfig();
       onUpdateValue(vi, {
         type: 'picker_advanced',
         label: val.label,
         config: cfg,
-      } as any);
+      });
     }
   };
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-white/5">
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4 flex items-center justify-between">
         <span className="text-sm font-semibold text-gray-600">Valore #{vi + 1}</span>
         <button
           type="button"
@@ -610,7 +626,7 @@ interface PickerSimpleConfigProps {
   onUpdateValue: (vi: number, patch: Partial<ItemValueState>) => void;
 }
 
-function PickerSimpleConfig({ val, vi, draft, setDrafts, onUpdateValue }: PickerSimpleConfigProps) {
+function PickerSimpleConfig({ vi, draft, setDrafts, onUpdateValue }: PickerSimpleConfigProps) {
   const { t } = useTranslation();
   const inputClasses =
     'dark:bg-dark-900 focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30';
@@ -626,7 +642,7 @@ function PickerSimpleConfig({ val, vi, draft, setDrafts, onUpdateValue }: Picker
             onChange={(e) => setDrafts((p) => ({ ...p, [vi]: { ...draft, min: e.target.value } }))}
             onBlur={() => {
               const min = normalizeNumber(draft.min);
-              onUpdateValue(vi, { min } as any);
+              onUpdateValue(vi, { min });
               setDrafts((p) => ({ ...p, [vi]: { ...draft, min: String(min) } }));
             }}
           />
@@ -639,7 +655,7 @@ function PickerSimpleConfig({ val, vi, draft, setDrafts, onUpdateValue }: Picker
             onChange={(e) => setDrafts((p) => ({ ...p, [vi]: { ...draft, max: e.target.value } }))}
             onBlur={() => {
               const max = normalizeNumber(draft.max);
-              onUpdateValue(vi, { max } as any);
+              onUpdateValue(vi, { max });
               setDrafts((p) => ({ ...p, [vi]: { ...draft, max: String(max) } }));
             }}
           />
@@ -653,7 +669,7 @@ function PickerSimpleConfig({ val, vi, draft, setDrafts, onUpdateValue }: Picker
             onBlur={() => {
               const parsed = normalizeNumber(draft.interval);
               const interval = Math.max(0.0001, parsed || 0.1);
-              onUpdateValue(vi, { interval } as any);
+              onUpdateValue(vi, { interval });
               setDrafts((p) => ({ ...p, [vi]: { ...draft, interval: String(interval) } }));
             }}
           />
@@ -674,14 +690,21 @@ interface PickerAdvancedConfigProps {
   error?: { config?: Record<string, string> };
 }
 
-function PickerAdvancedConfig({ val, vi, draft, setDrafts, onUpdateValue, error }: PickerAdvancedConfigProps) {
+function PickerAdvancedConfig({
+  val,
+  vi,
+  draft,
+  setDrafts,
+  onUpdateValue,
+  error,
+}: PickerAdvancedConfigProps) {
   const { t } = useTranslation();
   const config = val.config;
   const inputClasses =
     'dark:bg-dark-900 focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent px-4 py-2 text-sm text-gray-800 transition-all placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-800 dark:text-white/90 dark:placeholder:text-white/30';
 
   const updateConfig = (patch: Partial<PickerConfig>) => {
-    onUpdateValue(vi, { config: { ...config, ...patch } } as any);
+    onUpdateValue(vi, { config: { ...config, ...patch } } as unknown as Partial<ItemValueState>);
   };
 
   const regenRows = (min: number, max: number, interval: number) => {
@@ -1014,7 +1037,7 @@ function SortableValueRow({
           <Select
             options={valueTypes}
             defaultValue={val.type}
-            onChange={(v) => onUpdateValue(vi, { type: v } as any)}
+            onChange={(v) => onUpdateValue(vi, { type: v } as Partial<ItemValueState>)}
             className="w-full"
           />
         </div>

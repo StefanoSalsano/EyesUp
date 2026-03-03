@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
@@ -9,6 +9,7 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 import Form from '@fe/app/components/form/Form';
 import { GeneralInfoSection } from '@fe/app/components/form/items/components/GeneralInfoSection';
+import { generateId } from '@fe/app/helpers/uuid';
 import { PlusIcon } from '@fe/app/icons';
 import {
   DndContext,
@@ -32,7 +33,14 @@ type ValueType = 'float' | 'float(2,2)' | 'integer(3)' | 'picker' | 'note';
 type ItemInputFormState = {
   itemLabel: string;
   eyeScope: EyeScope;
-  values: { id: string; label: string; type: ValueType }[];
+  values: {
+    id: string;
+    label: string;
+    type: ValueType;
+    min?: number;
+    max?: number;
+    interval?: number;
+  }[];
 };
 
 interface ItemInputFormProps {
@@ -45,15 +53,22 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const ValueTypeEnum = useMemo(() => z.enum(['float', 'float(2,2)', 'integer(3)', 'picker', 'note']), []);
-
   const ValueSchema = useMemo(
     () =>
-      z.object({
-        label: z.string().min(1, t('validation:required')),
-        type: ValueTypeEnum,
-      }),
-    [t, ValueTypeEnum],
+      z.discriminatedUnion('type', [
+        z.object({
+          label: z.string().min(1, t('validation:required')),
+          type: z.enum(['float', 'float(2,2)', 'integer(3)', 'note']),
+        }),
+        z.object({
+          label: z.string().min(1, t('validation:required')),
+          type: z.literal('picker'),
+          min: z.number(),
+          max: z.number(),
+          interval: z.number().positive(),
+        }),
+      ]),
+    [t],
   );
 
   const ItemInputSchema = useMemo(
@@ -66,7 +81,7 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
     [t, ValueSchema],
   );
 
-  type ValueFieldErrors = Partial<Record<'label' | 'type', string>>;
+  type ValueFieldErrors = Partial<Record<'label' | 'type' | 'min' | 'max' | 'interval', string>>;
   type FieldErrors = {
     itemLabel?: string;
     valuesRoot?: string;
@@ -76,28 +91,43 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
   const emptyState: ItemInputFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
-    values: [{ id: crypto.randomUUID(), label: '', type: 'float' }],
+    values: [{ id: generateId(), label: '', type: 'float' }],
   };
 
-  function mapItemToState(item: ItemTreeNodeDto): ItemInputFormState {
-    const fallbackType: ValueType = 'float';
+  const normalizeNumber = useCallback((v: unknown) => {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+      const x = Number(v.replace(',', '.'));
+      return Number.isFinite(x) ? x : 0;
+    }
+    return 0;
+  }, []);
 
-    return {
-      itemLabel: item?.label ?? '',
-      eyeScope: (item?.eyeScope as EyeScope) ?? EyeScope.double,
-      values:
-        Array.isArray(item?.values) && item.values.length
-          ? item.values
-            .slice()
-            .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
-            .map((v: ValueDefDto) => ({
-              id: crypto.randomUUID(),
-              label: v.label ?? '',
-              type: (v.type as ValueType) ?? fallbackType,
-            }))
-          : [{ id: crypto.randomUUID(), label: '', type: fallbackType }],
-    };
-  }
+  const mapItemToState = useCallback(
+    (item: ItemTreeNodeDto): ItemInputFormState => {
+      const fallbackType: ValueType = 'float';
+
+      return {
+        itemLabel: item?.label ?? '',
+        eyeScope: (item?.eyeScope as EyeScope) ?? EyeScope.double,
+        values:
+          Array.isArray(item?.values) && item.values.length
+            ? item.values
+              .slice()
+              .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+              .map((v: ValueDefDto) => ({
+                id: generateId(),
+                label: v.label ?? '',
+                type: (v.type as ValueType) ?? fallbackType,
+                min: normalizeNumber(v.min) || 0,
+                max: normalizeNumber(v.max) || 1,
+                interval: normalizeNumber(v.interval) || 0.1,
+              }))
+            : [{ id: generateId(), label: '', type: fallbackType }],
+      };
+    },
+    [normalizeNumber],
+  );
 
   const [form, setForm] = useState<ItemInputFormState>(() => {
     if (mode === 'edit' && initialData) return mapItemToState(initialData);
@@ -111,7 +141,7 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
       setForm(mapItemToState(initialData));
       setErrors({});
     }
-  }, [mode, initialData]);
+  }, [mode, initialData, mapItemToState]);
 
   function setItemLabel(v: string) {
     setForm((p) => ({ ...p, itemLabel: v }));
@@ -124,7 +154,17 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
   function addValue() {
     setForm((p) => ({
       ...p,
-      values: [...p.values, { id: crypto.randomUUID(), label: '', type: 'float' }],
+      values: [
+        ...p.values,
+        {
+          id: generateId(),
+          label: '',
+          type: 'float',
+          min: 0,
+          max: 1,
+          interval: 0.1,
+        },
+      ],
     }));
   }
 
@@ -159,9 +199,19 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
   }
 
   function updateValue(index: number, patch: Partial<ItemInputFormState['values'][number]>) {
-    setForm((p) => ({
+    setForm((p: ItemInputFormState) => ({
       ...p,
-      values: p.values.map((v, i) => (i === index ? { ...v, ...patch } : v)),
+      values: p.values.map((v, i) => {
+        if (i !== index) return v;
+        const next = { ...v, ...patch };
+        // If switching to picker, ensure defaults if missing
+        if (patch.type === 'picker' && v.type !== 'picker') {
+          if (next.min === undefined) next.min = 0;
+          if (next.max === undefined) next.max = 1;
+          if (next.interval === undefined) next.interval = 0.1;
+        }
+        return next;
+      }),
     }));
   }
 
@@ -190,8 +240,9 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
         const idx = issue.path[1];
         const key = issue.path[2];
 
-        if (typeof idx === 'number' && (key === 'label' || key === 'type')) {
+        if (typeof idx === 'number' && typeof key === 'string') {
           perValue[idx] = perValue[idx] ?? {};
+          // @ts-expect-error - dynamic key assignment validation is handled by Zod but difficult for TS to track in loop
           perValue[idx][key] = issue.message;
         }
       }
@@ -213,11 +264,22 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
       type: 'input',
       label: res.data.itemLabel,
       eyeScope: res.data.eyeScope,
-      values: res.data.values.map((v, seq) => ({
-        seq,
-        label: v.label,
-        type: v.type,
-      })),
+      values: res.data.values.map((v, seq) => {
+        const base = {
+          seq,
+          label: v.label,
+          type: v.type,
+        };
+        if (v.type === 'picker') {
+          return {
+            ...base,
+            min: v.min,
+            max: v.max,
+            interval: v.interval,
+          };
+        }
+        return base;
+      }),
     };
 
     try {
@@ -225,7 +287,10 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
         await createNewItemApi(payload);
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
       } else {
-        if (!itemId) throw new Error('Missing itemId for edit');
+        if (!itemId) {
+          notifyHelper.error(t('items:edit.title'), 'Missing itemId for edit');
+          return;
+        }
         const updated: ItemTreeNodeDto = await updateItemApi(itemId, payload);
         //aggiorno la cache
         queryClient.setQueryData(['itemDef', itemId], updated);
@@ -267,11 +332,7 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
         {errors.valuesRoot && <p className="text-sm text-red-600">{errors.valuesRoot}</p>}
 
         <div className="space-y-3">
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={form.values.map((v) => v.id)} strategy={verticalListSortingStrategy}>
               {form.values.map((v, index) => {
                 const ve = errors.values?.[index];
@@ -283,11 +344,11 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
                     value={v}
                     error={ve}
                     removeValue={removeValue}
-                    updateValue={updateValue}
+                    updateValue={updateValue as (index: number, patch: Record<string, unknown>) => void}
                     disabledRemove={form.values.length === 1}
                     valueTypes={[
                       { value: 'float', label: 'float' },
-                      { value: 'float(2,2,)', label: 'float(2,2,)' },
+                      { value: 'float(2,2)', label: 'float(2,2)' },
                       { value: 'integer(3)', label: 'integer(3)' },
                       { value: 'picker', label: 'picker' },
                       { value: 'note', label: 'note' },

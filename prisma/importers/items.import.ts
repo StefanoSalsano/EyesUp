@@ -1,9 +1,9 @@
-import { PrismaClient, EyeScope } from "@prisma/client";
-import * as fs from "node:fs";
-import { parse } from "csv-parse/sync";
+import { PrismaClient, EyeScope } from '@prisma/client';
+import * as fs from 'node:fs';
+import { parse } from 'csv-parse/sync';
 
 type Row = Record<string, string>;
-const DELIM = ";";
+const DELIM = ';';
 
 function pick(r: Row, ...keys: string[]) {
   for (const k of keys) if (r[k] !== undefined) return r[k];
@@ -17,7 +17,7 @@ function toInt(v?: string, fallback?: number) {
 }
 
 function normStr(v?: string) {
-  if (v == null) return "";
+  if (v == null) return '';
   return String(v).trim();
 }
 
@@ -31,8 +31,8 @@ function normStr(v?: string) {
 function mapEyeScope(eyeRaw: string | undefined, legacyId: number): EyeScope {
   const s = normStr(eyeRaw).toLowerCase();
 
-  if (s === "" || s === "single") return EyeScope.single;
-  if (s === "double") return EyeScope.double;
+  if (s === '' || s === 'single') return EyeScope.single;
+  if (s === 'double') return EyeScope.double;
 
   // se mai dovesse comparire un valore nuovo nel CSV, lo vediamo subito
   console.warn(`⚠️ items: eye="${eyeRaw}" non previsto per legacy id=${legacyId}. Default => single`);
@@ -47,10 +47,10 @@ function mapEyeScope(eyeRaw: string | undefined, legacyId: number): EyeScope {
  * - ItemDef.eyeScope: mappato da items.eye (single/double)
  */
 export async function importItems(prisma: PrismaClient) {
-  const csvPath = "./resources/db-csv/items.csv";
+  const csvPath = './resources/db-csv/items.csv';
   console.log(`🧩 Import items da ${csvPath} ...`);
 
-  const content = fs.readFileSync(csvPath, "utf8");
+  const content = fs.readFileSync(csvPath, 'utf8');
   const rows = parse(content, {
     columns: true,
     skip_empty_lines: true,
@@ -61,8 +61,8 @@ export async function importItems(prisma: PrismaClient) {
 
   // 1) TemplateVersion legacy
   const tv = await prisma.templateVersion.upsert({
-    where: { name: "legacy-2019" },
-    create: { name: "legacy-2019" },
+    where: { name: 'legacy-2019' },
+    create: { name: 'legacy-2019' },
     update: {},
   });
 
@@ -70,15 +70,21 @@ export async function importItems(prisma: PrismaClient) {
   const legacyIdToItemDefId = new Map<number, number>();
 
   for (const r of rows) {
-    const legacyId = toInt(pick(r, "id"));
+    const legacyId = toInt(pick(r, 'id'));
     if (!legacyId) continue;
 
     const code = String(legacyId);
-    const label = normStr(pick(r, "label"));
-    const seq = toInt(pick(r, "seq"), 0) ?? 0;
+    const label = normStr(pick(r, 'label'));
+    const seq = toInt(pick(r, 'seq'), 0) ?? 0;
 
-    const eyeScope = mapEyeScope(pick(r, "eye"), legacyId);
-    const type = normStr(pick(r, "type")) || "unknown";
+    const eyeScope = mapEyeScope(pick(r, 'eye'), legacyId);
+    let type = normStr(pick(r, 'type')) || 'unknown';
+
+    // OVERRIDE per richiesta specifica: "TE E PACHIMETRIA" deve essere "input"
+    // anche se nel CSV è "picker,integer(3)"
+    if (label === 'TE E PACHIMETRIA') {
+      type = 'input';
+    }
 
     const item = await prisma.itemDef.upsert({
       where: {
@@ -97,7 +103,7 @@ export async function importItems(prisma: PrismaClient) {
         label,
         seq,
         eyeScope,
-        type
+        type,
         // NON tocco parentId qui
       },
       select: { id: true },
@@ -110,10 +116,10 @@ export async function importItems(prisma: PrismaClient) {
   let updatedParents = 0;
 
   for (const r of rows) {
-    const legacyId = toInt(pick(r, "id"));
+    const legacyId = toInt(pick(r, 'id'));
     if (!legacyId) continue;
 
-    const parentLegacy = toInt(pick(r, "item_id"), 0) ?? 0;
+    const parentLegacy = toInt(pick(r, 'item_id'), 0) ?? 0;
 
     const selfId = legacyIdToItemDefId.get(legacyId);
     if (!selfId) continue;
@@ -122,9 +128,7 @@ export async function importItems(prisma: PrismaClient) {
     if (parentLegacy && parentLegacy !== 0) {
       parentId = legacyIdToItemDefId.get(parentLegacy) ?? null;
       if (!parentId) {
-        console.warn(
-          `⚠️ items: parent legacy id=${parentLegacy} non trovato per item legacy id=${legacyId}`
-        );
+        console.warn(`⚠️ items: parent legacy id=${parentLegacy} non trovato per item legacy id=${legacyId}`);
       }
     }
 
@@ -136,7 +140,7 @@ export async function importItems(prisma: PrismaClient) {
   }
 
   console.log(
-    `✅ Items importati: ${legacyIdToItemDefId.size}/${rows.length} (parent risolti=${updatedParents})`
+    `✅ Items importati: ${legacyIdToItemDefId.size}/${rows.length} (parent risolti=${updatedParents})`,
   );
 
   return { templateVersionId: tv.id, legacyIdToItemDefId };

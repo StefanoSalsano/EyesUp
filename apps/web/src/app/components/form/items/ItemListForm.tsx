@@ -9,6 +9,7 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
 import Form from '@fe/app/components/form/Form';
 import { GeneralInfoSection } from '@fe/app/components/form/items/components/GeneralInfoSection';
+import { generateId } from '@fe/app/helpers/uuid';
 import { PlusIcon } from '@fe/app/icons';
 import {
   DndContext,
@@ -45,7 +46,10 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const ValueTypeEnum = useMemo(() => z.enum(['checkbutton', 'checkbutton_year', 'checkbutton_text', 'note']), []);
+  const ValueTypeEnum = useMemo(
+    () => z.enum(['checkbutton', 'checkbutton_year', 'checkbutton_text', 'note']),
+    [],
+  );
 
   const ValueSchema = useMemo(
     () =>
@@ -76,7 +80,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const emptyState: ItemListFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
-    values: [{ id: crypto.randomUUID(), label: '', type: 'checkbutton' }],
+    values: [{ id: generateId(), label: '', type: 'checkbutton' }],
   };
 
   // ✅ mappa initialData -> form state (edit)
@@ -90,11 +94,11 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
             .slice()
             .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
             .map((v: ValueDefDto) => ({
-              id: crypto.randomUUID(),
+              id: generateId(),
               label: v.label ?? '',
               type: (v.type as ValueType) ?? 'checkbutton',
             }))
-          : [{ id: crypto.randomUUID(), label: '', type: 'checkbutton' }],
+          : [{ id: generateId(), label: '', type: 'checkbutton' }],
     };
   }
 
@@ -111,7 +115,6 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
       setForm(mapItemToState(initialData));
       setErrors({});
     }
-
   }, [mode, initialData]);
 
   function setItemLabel(v: string) {
@@ -125,7 +128,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   function addValue() {
     setForm((p) => ({
       ...p,
-      values: [...p.values, { id: crypto.randomUUID(), label: '', type: 'checkbutton' }],
+      values: [...p.values, { id: generateId(), label: '', type: 'checkbutton' }],
     }));
   }
 
@@ -226,7 +229,10 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         await createNewItemApi(payload);
         notifyHelper.success(t('items:add.title'), t('items:add.success'));
       } else {
-        if (!itemId) throw new Error('Missing itemId for edit');
+        if (!itemId) {
+          notifyHelper.error(t('items:edit.title'), 'Missing itemId for edit');
+          return;
+        }
         const updated: ItemTreeNodeDto = await updateItemApi(itemId, payload);
         //aggiorno la cache
         queryClient.setQueryData(['itemDef', itemId], updated);
@@ -272,11 +278,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         {errors.valuesRoot && <p className="text-sm text-red-600">{errors.valuesRoot}</p>}
 
         <div className="space-y-3">
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={form.values.map((v) => v.id)} strategy={verticalListSortingStrategy}>
               {form.values.map((v, index) => {
                 const ve = errors.values?.[index];

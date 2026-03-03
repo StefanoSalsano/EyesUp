@@ -16,6 +16,8 @@ import { closestCenter, DndContext, DragEndEvent, PointerSensor, useSensor, useS
 import { reorderItemsApi } from '@fe/app/api/items.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
+import Input from '@fe/app/components/form/input/InputField';
+import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
 
 export function ItemsList() {
   const [isOpen, setIsOpen] = useState(false);
@@ -73,7 +75,6 @@ export function ItemsList() {
     navigate(`${ROUTES.ITEMS}/create/${type}`);
   };
 
-
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -129,157 +130,209 @@ export function ItemsList() {
       <PageBreadcrumb pageTitle={t('items:page.label')} />
 
       <div className="space-y-6">
-        <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:justify-between">
-          <div className="flex flex-col gap-3 sm:flex-row lg:block">
-            <div className="flex flex-wrap gap-3">
-              {/* --- Filtro Item --- */}
-              <div className="relative bg-white">
-                <button className="absolute top-1/2 left-4 -translate-y-1/2" type="button">
+        {/* Header Standardized */}
+        <div className="shadow-theme-xs mb-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5 xl:flex-row dark:border-gray-800 dark:bg-white/3">
+          <div className="flex w-full flex-col gap-3 sm:flex-row xl:max-w-3xl">
+            {/* Filter Item */}
+            <div className="relative w-full">
+              <div className="absolute top-1/2 left-4 z-10 -translate-y-1/2 text-gray-400">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <Input
+                placeholder={t('items:page.filters.itemLabel')}
+                value={itemFilter}
+                onChange={(e) => setItemFilter(e.target.value)}
+                className="border-gray-100 bg-gray-50 pl-11 focus:bg-white dark:border-gray-800 dark:bg-gray-800/50 dark:focus:bg-gray-800"
+              />
+              {itemFilter && (
+                <button
+                  onClick={() => setItemFilter('')}
+                  className="absolute top-1/2 right-4 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                >
                   <svg
-                    className="fill-gray-500 dark:fill-gray-400"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 20 20"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
                     fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
-                    <path
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z"
-                    />
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
                   </svg>
                 </button>
-                <input
-                  type="text"
-                  value={itemFilter}
-                  onChange={(e) => setItemFilter(e.target.value)}
-                  placeholder={t('items:page.filters.itemLabel')}
-                  className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-10 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden sm:w-[220px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
-                />
-              </div>
-
-              {/* --- Filtro Value --- */}
-              <div className="relative bg-white">
-                <button className="absolute top-1/2 left-4 -translate-y-1/2" type="button">
-                  <svg
-                    className="fill-gray-500 dark:fill-gray-400"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z"
-                    />
-                  </svg>
-                </button>
-                <input
-                  type="text"
-                  value={valueFilter}
-                  onChange={(e) => setValueFilter(e.target.value)}
-                  placeholder={t('items:page.filters.valueLabel')}
-                  className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-10 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden sm:w-[220px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
-                />
-              </div>
-
-              {/* ✅ feedback */}
-              {(isFetching || itemFilter !== debouncedItem || valueFilter !== debouncedValue) && (
-                <div className="flex items-center text-xs text-gray-400">
-                  <SpinnerOne size={20} />
-                </div>
               )}
             </div>
+
+            {/* Filter Value */}
+            <div className="relative w-full">
+              <div className="absolute top-1/2 left-4 z-10 -translate-y-1/2 text-gray-400">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <Input
+                placeholder={t('items:page.filters.valueLabel')}
+                value={valueFilter}
+                onChange={(e) => setValueFilter(e.target.value)}
+                className="border-gray-100 bg-gray-50 pl-11 focus:bg-white dark:border-gray-800 dark:bg-gray-800/50 dark:focus:bg-gray-800"
+              />
+              {valueFilter && (
+                <button
+                  onClick={() => setValueFilter('')}
+                  className="absolute top-1/2 right-4 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              )}
+            </div>
+
+            {/* Feedback Spinner */}
+            {(isFetching || itemFilter !== debouncedItem || valueFilter !== debouncedValue) && (
+              <div className="flex items-center justify-center sm:px-2">
+                <SpinnerOne size={20} />
+              </div>
+            )}
           </div>
 
-          <div className="relative">
+          <div className="flex w-full flex-wrap items-center justify-end gap-4 xl:w-auto">
+            <div className="hidden border-r border-gray-100 pr-4 text-right lg:block dark:border-gray-800">
+              <p className="text-xs font-bold tracking-widest text-gray-400 uppercase">
+                {t('items:page.total_count')}
+              </p>
+              <p className="text-xl font-bold text-gray-900 dark:text-white">{data?.items?.length ?? 0}</p>
+            </div>
+
             {isReorderMode ? (
-              <div className="flex items-center gap-3">
-                <Button variant="outline" onClick={handleCancelReorder}>
+              <div className="flex w-full items-center gap-3 sm:w-auto">
+                <Button variant="outline" className="flex-1 sm:flex-none" onClick={handleCancelReorder}>
                   {t('cancel')}
                 </Button>
-                <Button variant="primary" onClick={handleSaveOrder}>
+                <Button variant="primary" className="flex-1 sm:flex-none" onClick={handleSaveOrder}>
                   {t('save')}
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center gap-3 sm:w-auto">
                 <Button
                   variant="outline"
+                  size="sm"
                   onClick={() => setIsReorderMode(true)}
-                  className="flex items-center text-gray-700 dark:text-gray-400"
-                  // Disabilita se ci sono filtri attivi
+                  className="h-11 flex-1 border-gray-200 px-4 text-gray-700 sm:flex-none dark:border-gray-800 dark:text-gray-400"
                   disabled={!!itemFilter || !!valueFilter}
                 >
-                  {t('items:page.reorderList')}
+                  <span className="flex items-center gap-2">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                      <line x1="6" y1="19" x2="18" y2="19"></line>
+                    </svg>
+                    {t('items:page.reorderList')}
+                  </span>
                 </Button>
 
-                <div className="relative">
+                <div className="relative flex-1 sm:flex-none">
                   <Button
-                    variant={'primary'}
+                    variant="primary"
                     onClick={toggleDropdown}
-                    className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400"
+                    className="flex h-11 w-full items-center justify-center gap-2 px-6 sm:w-auto"
                   >
-                    <span className="text-theme-sm mr-1 block font-medium">{t('items:page.addCta')}</span>
+                    <span className="font-bold">{t('items:page.addCta')}</span>
                     <svg
-                      className={`stroke-gray-500 transition-transform duration-200 dark:stroke-gray-400 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
+                      className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                       width="18"
-                      height="20"
-                      viewBox="0 0 18 20"
+                      height="18"
+                      viewBox="0 0 24 24"
                       fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      <path
-                        d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+                      <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
                   </Button>
 
                   <Dropdown
                     isOpen={isOpen}
                     onClose={closeDropdown}
-                    className="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                    className="shadow-theme-lg dark:bg-gray-dark absolute right-0 z-50 mt-2 flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
                   >
                     <ul>
                       <li
-                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                         onClick={() => onItemClick('list')}
                       >
                         <ListIcon className={'text-2xl'} />
                         {t('items:types.list')}
                       </li>
                       <li
-                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                         onClick={() => onItemClick('text')}
                       >
                         <DocsIcon className={'text-2xl'} />
                         {t('items:types.text')}
                       </li>
                       <li
-                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                         onClick={() => onItemClick('input')}
                       >
                         <PaperPlaneIcon className={'text-2xl'} />
                         {t('items:types.input')}
                       </li>
                       <li
-                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                         onClick={() => onItemClick('picker')}
                       >
                         <TableIcon className={'text-2xl'} />
                         {t('items:types.picker')}
                       </li>
                       <li
-                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        className="group text-theme-sm flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                         onClick={() => onItemClick('father')}
                       >
                         <BoxIcon className={'text-2xl'} />
@@ -293,31 +346,73 @@ export function ItemsList() {
           </div>
         </div>
 
-        {/* ✅ SOLO area risultati cambia */}
-        {error ? (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-            <p className="font-medium text-red-700">{t('error')}</p>
-            <p className="mt-1 text-sm text-red-700/80">{String(error.message ?? t('error'))}</p>
-            <button
-              onClick={() => refetch()}
-              className="mt-3 inline-flex items-center rounded-md border px-3 py-1.5 text-sm hover:bg-red-100"
-            >
-              {t('retry')}
-            </button>
-          </div>
-        ) : !data?.items?.length ? (
-          <p className="font-medium">{t('items:page.empty')}</p>
-        ) : (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <ItemsTables
-              key={openTables ? 'open' : 'closed'} // ✅ quando cambia modalità, gli accordion nascono già corretti
-              items={isReorderMode ? localItems : data.items}
-              openTables={openTables}
-              isValueFilterActive={debouncedValue.trim().length > 2}
-              isReorderMode={isReorderMode}
-            />
-          </DndContext>
-        )}
+        <div className="min-h-[400px] space-y-6">
+          {isFetching && !data?.items?.length ? (
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
+              <SkeletonList />
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl border border-gray-200 bg-white p-20 text-center dark:border-gray-800 dark:bg-white/3">
+              <div className="inline-flex flex-col items-center">
+                <div className="mb-4 rounded-full bg-red-50 p-4 dark:bg-red-500/10">
+                  <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="text-red-500"
+                  >
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                </div>
+                <h4 className="mb-2 text-lg font-bold text-gray-900 dark:text-white">{t('error')}</h4>
+                <p className="mb-6 max-w-md text-sm text-gray-500 dark:text-gray-400">
+                  {String((error as { message?: string })?.message ?? t('items:page.errorLoading'))}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => refetch()}>
+                  {t('retry')}
+                </Button>
+              </div>
+            </div>
+          ) : !data?.items?.length ? (
+            <div className="rounded-2xl border border-gray-200 bg-white p-20 text-center text-sm text-gray-500 italic dark:border-gray-800 dark:bg-white/3">
+              <div className="mb-4 opacity-20">
+                <svg
+                  className="mx-auto"
+                  width="64"
+                  height="64"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              {t('items:page.empty')}
+            </div>
+          ) : (
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <ItemsTables
+                key={openTables ? 'open' : 'closed'} // ✅ quando cambia modalità, gli accordion nascono già corretti
+                items={isReorderMode ? localItems : data.items}
+                openTables={openTables}
+                isValueFilterActive={debouncedValue.trim().length > 2}
+                isReorderMode={isReorderMode}
+              />
+            </DndContext>
+          )}
+        </div>
       </div>
     </>
   );
