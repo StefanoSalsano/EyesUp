@@ -9,3 +9,4 @@ export * from './visit/visit.dto';
 export * from './visit/clinical-value.dto';
 export * from './visit/visit.enum';
 export * from './visit/visit-file.dto';
+export * from './drug/drug.types';

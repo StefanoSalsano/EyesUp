@@ -6,4 +6,7 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: { url: env('DATABASE_URL') },
+  seed: {
+    command: 'npx tsx prisma/seed.ts',
+  },
 });

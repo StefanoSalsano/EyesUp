@@ -43,6 +43,9 @@ services:
       PORT: '80'
       DATABASE_URL: 'postgresql://${PGUSER}:${PGPASSWORD}@postgres:5432/${PGDATABASE}'
 
+    volumes:
+      - eyesup_storage:/app/storage
+
     networks:
       - app-net
       - preview_net
@@ -57,6 +60,10 @@ services:
 
       # Service
       - 'traefik.http.services.${TRAEFIK_ROUTER}.loadbalancer.server.port=80'
+
+volumes:
+  eyesup_storage:
+    name: '${TRAEFIK_ROUTER}-storage'
 
 networks:
   app-net:

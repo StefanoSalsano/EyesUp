@@ -8,4 +8,6 @@ export const ROUTES = {
   RESET_PASSWORD: '/reset-password',
   RESET: '/reset',
   ITEMS: '/items',
+  DRUGS: '/drugs',
 };
+

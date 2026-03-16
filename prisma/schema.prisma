@@ -311,3 +311,22 @@ model ClinicalValue {
   @@index([valueDefId, valNum])
   @@map("clinical_values")
 }
+
+model Drug {
+  id Int @id @default(autoincrement())
+
+  name               String  @db.VarChar(255)
+  brand              String? @db.VarChar(255)
+  purpose            String? @db.Text
+  dosage             String? @db.Text
+  pharmaceuticalForm String? @db.VarChar(255) @map("pharmaceutical_form")
+  activeIngredient   String? @db.Text @map("active_ingredient")
+  excipients         String? @db.Text
+  notes              String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([name])
+  @@map("drugs")
+}

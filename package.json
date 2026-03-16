@@ -16,23 +16,26 @@
     "docker:clear:all": "docker system prune -af && docker volume prune -af",
     "db:up:dev": "docker compose --env-file .env.development -f docker/docker-compose.dev.yaml up -d",
     "db:down:dev": "docker compose --env-file .env.development -f docker/docker-compose.dev.yaml down",
-    "db:seed:dev": "dotenv -e .env.development -- prisma db seed",
-    "db:reset:dev": "dotenv -e .env.development -- prisma migrate reset --skip-seed -f",
-    "db:reset:seed:dev": "dotenv -e .env.development -- prisma migrate reset",
+    "db:seed:dev": "dotenv -e .env.development -- prisma db seed || prisma db seed",
+    "db:reset:dev": "dotenv -e .env.development -- prisma migrate reset --skip-seed -f || prisma migrate reset --skip-seed -f",
+    "db:reset:seed:dev": "dotenv -e .env.development -- prisma migrate reset || prisma migrate reset",
     "db:up:pre": "docker compose --env-file .env.preview -f docker/docker-compose.dev.yaml up -d",
     "db:down:pre": "docker compose --env-file .env.preview -f docker/docker-compose.dev.yaml down",
-    "db:seed:pre": "dotenv -e .env.preview -- prisma db seed",
-    "db:reset:pre": "dotenv -e .env.preview -- prisma migrate reset --skip-seed -f",
-    "db:reset:seed:pre": "dotenv -e .env.preview -- prisma migrate reset -f",
-    "prisma:migrate:dev": "dotenv -e .env.development -- prisma migrate dev",
-    "prisma:generate:dev": "dotenv -e .env.development -- prisma generate",
-    "prisma:studio:dev": "dotenv -e .env.development -- prisma studio",
-    "prisma:migrate:deploy:dev": "dotenv -e .env.development -- prisma migrate deploy",
-    "prisma:generate:pre": "dotenv -e .env.preview -- prisma generate",
-    "prisma:migrate:deploy:pre": "dotenv -e .env.preview -- prisma migrate deploy",
-    "be:test": "cross-env NODE_ENV=test pnpm nx test api --skip-nx-cache --runInBand --passWithNoTests",
+    "db:seed:pre": "dotenv -e .env.preview -- prisma db seed || prisma db seed",
+    "db:reset:pre": "dotenv -e .env.preview -- prisma migrate reset --skip-seed -f || prisma migrate reset --skip-seed -f",
+    "db:reset:seed:pre": "dotenv -e .env.preview -- prisma migrate reset -f || prisma migrate reset -f",
+    "prisma:migrate:dev": "dotenv -e .env.development -- prisma migrate dev || prisma migrate dev",
+    "prisma:generate:dev": "dotenv -e .env.development -- prisma generate || prisma generate",
+    "prisma:studio:dev": "dotenv -e .env.development -- prisma studio || prisma studio",
+    "prisma:migrate:deploy:dev": "dotenv -e .env.development -- prisma migrate deploy || prisma migrate deploy",
+    "prisma:generate:pre": "dotenv -e .env.preview -- prisma generate || prisma generate",
+    "prisma:migrate:deploy:pre": "dotenv -e .env.preview -- prisma migrate deploy || prisma migrate deploy",
+    "be:test": "env -u npm_config_verify_deps_before_run cross-env NODE_ENV=test nx test api --skip-nx-cache --runInBand --passWithNoTests",
     "be:test:watch": "cross-env NODE_ENV=test pnpm nx test api --watch",
     "be:test:ci": "cross-env NODE_ENV=test pnpm nx test api --runInBand"
+  },
+  "prisma": {
+    "seed": "npx tsx prisma/seed.ts"
   },
   "targets": {
     "format": {
@@ -159,7 +162,7 @@
     "handlebars": "^4.7.8",
     "i18next": "^25.7.3",
     "joi": "^18.0.1",
-    "multer": "^2.1.0",
+    "multer": "^2.1.1",
     "nodemailer": "7.0.11",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
@@ -193,8 +196,5 @@
       "react": "^16.8.0 || ^17 || ^18 || ^19",
       "react-dom": "^16.8.0 || ^17 || ^18 || ^19"
     }
-  },
-  "prisma": {
-    "seed": "npx tsx prisma/seed.ts"
   }
 }

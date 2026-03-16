@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "🐳 Preview UP (project-owned)"
+# Cleanup function that runs guaranteed on script exit (success or failure)
+cleanup() {
+  echo "🧹 Esecuzione pulizia finale (trap EXIT)..."
+  docker system prune -af && docker volume prune -f || true
+  echo "✅ Pulizia completata"
+}
+trap cleanup EXIT
 
 COMPOSE_FILE="docker/docker-compose.preview.yaml"
 ENV_FILE=".env.preview"
@@ -84,6 +90,8 @@ wait_for_api_container
 # ✅ PREVIEW: usa .env.preview
 run_with_retry "Prisma generate (preview)" pnpm prisma:generate:pre
 run_with_retry "Prisma migrate deploy (preview)" pnpm prisma:migrate:deploy:pre
+echo "🌱 Avvio seeding del database (preview)..."
 run_with_retry "DB seed (preview)" pnpm db:seed:pre
+echo "✅ Seeding completato con successo"
 
 echo "✅ Preview UP completata"

@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { importBuilds } from './importers/builds.import';
 import { importUsers } from './importers/users.import';
 import { seedUsers } from './seeds/users.seed';
+import { seedDrugs } from './seeds/drugs.seed';
 
 import { importPatients } from './importers/patients.import';
 import { importVisits } from './importers/visits.import';
@@ -37,6 +38,9 @@ async function main() {
   // 4) patients (patients.csv)
   await importPatients(prisma);
   await setSerial('patients', 'id');
+
+  // 4.5) drugs
+  await seedDrugs(prisma);
 
   // 5) items (creates TemplateVersion)
   const { legacyIdToItemDefId, templateVersionId } = await importItems(prisma);

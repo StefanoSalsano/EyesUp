@@ -3,6 +3,7 @@
 # =====================================================
 FROM node:22-alpine AS base
 RUN corepack enable
+RUN apk add --no-cache bash
 
 # =====================================================
 # STAGE 1 — BUILDER (pnpm install + nx build)
@@ -16,6 +17,7 @@ ENV NX_DAEMON=false
 COPY package.json pnpm-lock.yaml ./
 COPY nx.json ./
 COPY tsconfig*.json ./
+COPY prisma.config.ts ./
 
 COPY apps ./apps
 COPY libs ./libs
@@ -24,7 +26,7 @@ COPY resources ./resources
 
 RUN pnpm install --frozen-lockfile
 
-RUN pnpm prisma:generate:dev
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" pnpm prisma:generate:dev
 
 RUN pnpm nx build api --verbose
 RUN pnpm nx build web --verbose
@@ -41,6 +43,7 @@ COPY --from=builder /app/node_modules ./node_modules
 
 # ✅ Serve per migrations/seed a runtime
 COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma.config.ts ./
 
 # Resources per il seed del db
 COPY --from=builder /app/resources ./resources

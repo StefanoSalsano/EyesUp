@@ -1,0 +1,52 @@
+{
+    "page": {
+        "label": "Farmaci",
+        "list": "Lista dei farmaci",
+        "addCta": "Aggiungi Farmaco",
+        "empty": "Nessun farmaco trovato.",
+        "emptySearch": "Nessun farmaco corrisponde ai criteri di ricerca.",
+        "searchPlaceholder": "Cerca per nome, marca o principio attivo...",
+        "total_count": "farmaci in totale",
+        "add": "Aggiungi Farmaco",
+        "edit": "Modifica Farmaco",
+        "errorLoading": "Errore nel caricamento dei farmaci",
+        "backToList": "Torna alla lista",
+        "details": "Dettagli Farmaco",
+        "mainData": "Dati principali",
+        "composition": "Composizione",
+        "fields": {
+            "name": "Nome",
+            "brand": "Marca",
+            "purpose": "Scopo / Indicazione terapeutica",
+            "dosage": "Posologia",
+            "pharmaceuticalForm": "Forma Farmaceutica",
+            "activeIngredient": "Principio Attivo",
+            "excipients": "Eccipienti",
+            "notes": "Note",
+            "namePlaceholder": "Es. Tachipirina",
+            "brandPlaceholder": "Es. Angelini",
+            "purposePlaceholder": "Es. Antipiretico e analgesico",
+            "dosagePlaceholder": "Es. 1 compressa ogni 8 ore",
+            "pharmaceuticalFormPlaceholder": "Es. Compressa, Gocce, Sciroppo...",
+            "activeIngredientPlaceholder": "Es. Paracetamolo 1000mg",
+            "excipientsPlaceholder": "Es. Cellulosa microcristallina, amido...",
+            "notesPlaceholder": "Note aggiuntive sul farmaco..."
+        }
+    },
+    "add": {
+        "title": "Aggiungi nuovo farmaco",
+        "success": "Farmaco aggiunto",
+        "error": "Impossibile aggiungere il farmaco"
+    },
+    "edit": {
+        "title": "Modifica farmaco",
+        "success": "Farmaco modificato",
+        "error": "Impossibile modificare il farmaco"
+    },
+    "delete": {
+        "title": "Elimina farmaco",
+        "success": "Farmaco eliminato",
+        "error": "Impossibile cancellare il farmaco",
+        "areYouSure": "Sei sicuro di voler eliminare il farmaco <b>{{name}}</b>?"
+    }
+}

@@ -26,6 +26,10 @@ import { ItemFatherCreate } from '@fe/app/pages/Dashboard/Items/father/ItemFathe
 import { ItemFatherEdit } from '@fe/app/pages/Dashboard/Items/father/ItemFatherEdit';
 import { PatientVisitDetails } from '@fe/app/pages/Dashboard/Patients/Visits/PatientVisitDetails';
 import { visitLoader } from '@fe/app/router/loader/visits.loaders';
+import { DrugsList } from '@fe/app/pages/Dashboard/Drugs/DrugsList';
+import { DrugCreate } from '@fe/app/pages/Dashboard/Drugs/DrugCreate';
+import { DrugEdit } from '@fe/app/pages/Dashboard/Drugs/DrugEdit';
+import { drugLoader } from '@fe/app/router/loader/drugs.loaders';
 
 export const router = createBrowserRouter([
   {
@@ -90,6 +94,14 @@ export const router = createBrowserRouter([
         loader: itemLoader,
         element: <ItemFatherEdit />,
       },
+
+      { path: ROUTES.DRUGS, element: <DrugsList /> },
+      { path: `${ROUTES.DRUGS}/create`, element: <DrugCreate /> },
+      {
+        path: `${ROUTES.DRUGS}/edit/:id`,
+        loader: drugLoader,
+        element: <DrugEdit />,
+      },
     ],
   },
 
@@ -105,3 +117,4 @@ export const router = createBrowserRouter([
 
   { path: '*', element: <NotFound /> },
 ]);
+

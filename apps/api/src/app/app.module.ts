@@ -13,6 +13,7 @@ import { ItemsModule } from './modules/items/items.module';
 import { envConfig } from './config/env.config';
 import { mailerConfig } from './config/mailer.config';
 import { VisitsModule } from './modules/visits/visits.module';
+import { DrugsModule } from './modules/drugs/drugs.module';
 
 registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates'));
 
@@ -26,6 +27,7 @@ registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates
     PatientsModule,
     VisitsModule,
     ItemsModule,
+    DrugsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

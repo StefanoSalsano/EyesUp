@@ -55,6 +55,8 @@ import { ReactComponent as MoreDotIcon } from './moredot.svg';
 import { ReactComponent as AlertHexaIcon } from './alert-hexa.svg';
 import { ReactComponent as ErrorHexaIcon } from './info-hexa.svg';
 import { ReactComponent as MenuIcon } from './menu.svg';
+import { ReactComponent as PillIcon } from './pill.svg';
+import { ReactComponent as ItemsIcon } from './items.svg';
 
 export {
   ErrorHexaIcon,
@@ -114,4 +116,6 @@ export {
   AngleLeftIcon,
   AngleRightIcon,
   MenuIcon,
+  PillIcon,
+  ItemsIcon,
 };
