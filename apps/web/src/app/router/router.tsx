@@ -10,6 +10,7 @@ import { PatientEdit } from '@fe/app/pages/Dashboard/Patients/PatientEdit';
 import { ItemsList } from '@fe/app/pages/Dashboard/Items/ItemsList';
 import { ItemListCreate } from '@fe/app/pages/Dashboard/Items/list/ItemListCreate';
 import { ItemListEdit } from '@fe/app/pages/Dashboard/Items/list/ItemListEdit';
+import { Profile } from '@fe/app/pages/Dashboard/Profile/Profile';
 import SignIn from '@fe/app/pages/AuthPages/SignIn';
 import SignUp from '@fe/app/pages/AuthPages/SignUp';
 import RequestResetPassword from '@fe/app/pages/AuthPages/RequestResetPassword';
@@ -38,6 +39,8 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <Navigate to={ROUTES.DASHBOARD} replace /> },
       { path: '/dashboard', element: <Navigate to={ROUTES.PATIENTS} replace /> },
+      
+      { path: ROUTES.PROFILE, element: <Profile /> },
 
       { path: ROUTES.PATIENTS, element: <PatientsList /> },
       { path: `${ROUTES.PATIENTS}/create`, element: <PatientCreate /> },

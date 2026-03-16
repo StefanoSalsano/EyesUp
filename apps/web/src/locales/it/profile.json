@@ -1,0 +1,62 @@
+{
+  "title": "Il Mio Profilo - EyesUP",
+  "description": "Gestisci i tuoi dati personali e la sicurezza.",
+  "pageTitle": "Impostazioni Profilo",
+  "edit": "Modifica",
+  "editData": "Modifica Dati Personali",
+  "securityTitle": "Sicurezza / Password",
+  "securityDesc": "Aggiorna la tua password per mantenere sicuro il tuo account.",
+  "dataForm": {
+    "title": "Dati Anagrafici",
+    "description": "Aggiorna le informazioni del tuo profilo personale.",
+    "labels": {
+      "name": "Nome",
+      "email": "Email",
+      "role": "Ruolo"
+    },
+    "placeholders": {
+      "name": "Il tuo nome",
+      "email": "lamia@email.it"
+    },
+    "buttons": {
+      "saving": "Salvataggio in corso...",
+      "save": "Salva Modifiche"
+    },
+    "messages": {
+      "emailInUse": "Email già in uso",
+      "success": "Profilo aggiornato con successo",
+      "error": "Errore durante l'aggiornamento del profilo",
+      "roleReadOnly": "Ruolo non modificabile"
+    }
+  },
+  "passwordForm": {
+    "title": "Cambia Password",
+    "description": "Garantisci la sicurezza del tuo account aggiornando la password regolarmente.",
+    "labels": {
+      "current": "Password Attuale",
+      "new": "Nuova Password",
+      "confirm": "Conferma Nuova Password"
+    },
+    "placeholders": {
+      "current": "La tua vecchia password",
+      "new": "Minimo 8 caratteri",
+      "confirm": "Ripeti nuova password"
+    },
+    "buttons": {
+      "saving": "Salvataggio in corso...",
+      "update": "Aggiorna Password"
+    },
+    "messages": {
+      "incorrect": "Password attuale non corretta",
+      "success": "Password aggiornata con successo",
+      "error": "Errore durante l'aggiornamento della password"
+    }
+  },
+  "validation": {
+    "nameMin": "Richiesto minimo 2 caratteri",
+    "emailInvalid": "Email non valida",
+    "currentRequired": "La password attuale è obbligatoria",
+    "newMin": "Scrivi almeno 8 caratteri per la nuova password",
+    "mismatch": "Le password non coincidono"
+  }
+}
