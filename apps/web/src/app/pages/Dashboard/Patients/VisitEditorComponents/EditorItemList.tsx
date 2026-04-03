@@ -1,22 +1,11 @@
-import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
+import { ValueDefDto } from '@eyesup/contracts';
 import { useTranslation } from 'react-i18next';
 import { EditorEyeSection } from './EditorEyeSection';
 import Input from '@fe/app/components/form/input/InputField';
 import classNames from 'classnames';
+import { EditorProps } from './types';
 
-interface ValidationErrors {
-  missingValues: string[];
-  missingNodes: number[];
-}
-
-interface EditorItemListProps {
-  node: ItemTreeNodeDto;
-  values: Record<string, string | number | boolean>;
-  onChange: (valueDefId: number, eye: string, val: string | number | boolean) => void;
-  validationErrors?: ValidationErrors;
-}
-
-export const EditorItemList = ({ node, values, onChange, validationErrors }: EditorItemListProps) => {
+export const EditorItemList = ({ node, values, onChange, validationErrors }: EditorProps) => {
   const { t } = useTranslation();
   const isDouble = node.eyeScope === 'double';
 
@@ -49,8 +38,8 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
       'flex w-full items-center justify-between rounded-xl border p-4 transition-all duration-200 cursor-pointer min-h-[64px]',
       isChecked
         ? 'border-brand-500 bg-brand-50/50 text-brand-700 dark:border-brand-500 dark:bg-brand-900/20 dark:text-brand-400 shadow-sm'
-        : hasError 
-          ? 'border-red-500 bg-red-50 text-red-700 dark:border-red-500 dark:bg-red-900/10 dark:text-red-400' 
+        : hasError
+          ? 'border-red-500 bg-red-50 text-red-700 dark:border-red-500 dark:bg-red-900/10 dark:text-red-400'
           : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-sm dark:border-gray-800 dark:bg-white/5 dark:text-gray-300 dark:hover:border-gray-700',
     );
 
@@ -164,7 +153,7 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
             value={(values[textKey] as string) || (values[baseKey] as string) || ''}
             onChange={(e) => handleTextChange(e.target.value)}
             placeholder={t('common:addNotePlaceholder')}
-            className={classNames("focus:border-brand-500 focus:ring-brand-500 min-h-[100px] w-full rounded-xl border-gray-200 bg-gray-50 p-4 text-base dark:border-gray-800 dark:bg-gray-900/50 dark:text-white", hasError ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500" : "")}
+            className={classNames("focus:border-brand-500 focus:ring-brand-500 min-h-[100px] w-full rounded-xl border-gray-200 bg-gray-50 p-4 text-base dark:border-gray-800 dark:bg-gray-900/50 dark:text-white", hasError ? "border-red-500! focus:border-red-500! focus:ring-red-500!" : "")}
           />
         </div>
       );

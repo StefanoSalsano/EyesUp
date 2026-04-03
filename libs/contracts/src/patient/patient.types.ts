@@ -13,3 +13,12 @@ export interface PatientResponseDto {
   formattedAddress?: string;
   info?: string;
 }
+
+export interface PatientFiltersDto {
+  search?: string;
+  hasDraftVisit?: boolean;
+  startDate?: string;
+  endDate?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}

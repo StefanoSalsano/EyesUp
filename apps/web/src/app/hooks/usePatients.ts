@@ -1,17 +1,10 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
-import { Pagination, PaginationMeta, PatientResponseDto } from '@eyesup/contracts';
+import { Pagination, PaginationMeta, PatientFiltersDto, PatientResponseDto } from '@eyesup/contracts';
 import { fetchPatientsApi } from '../api/patients.api';
 
 const PAGE_SIZE = 20;
 
-export function usePatients(filters?: {
-  search?: string;
-  hasDraftVisit?: boolean;
-  startDate?: string;
-  endDate?: string;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-}) {
+export function usePatients(filters?: PatientFiltersDto) {
   return useInfiniteQuery<Pagination<PatientResponseDto>>({
     queryKey: ['patients', PAGE_SIZE, filters],
     initialPageParam: 1,

@@ -1,21 +1,11 @@
-import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
+import { ValueDefDto } from '@eyesup/contracts';
 import { useTranslation } from 'react-i18next';
 import { EditorEyeSection } from './EditorEyeSection';
 import Select from '@fe/app/components/form/Select';
 import Input from '@fe/app/components/form/input/InputField';
 import classNames from 'classnames';
+import { EditorProps } from './types';
 
-interface ValidationErrors {
-  missingValues: string[];
-  missingNodes: number[];
-}
-
-interface EditorItemPickerProps {
-  node: ItemTreeNodeDto;
-  values: Record<string, string | number | boolean>;
-  onChange: (valueDefId: number, eye: string, val: string | number | boolean) => void;
-  validationErrors?: ValidationErrors;
-}
 
 interface PickerExtra {
   key: string;
@@ -28,7 +18,7 @@ interface PickerMeta {
   extras?: PickerExtra[];
 }
 
-export const EditorItemPicker = ({ node, values, onChange, validationErrors }: EditorItemPickerProps) => {
+export const EditorItemPicker = ({ node, values, onChange, validationErrors }: EditorProps) => {
   const { t } = useTranslation();
 
   const isDouble = node.eyeScope === 'double';
@@ -119,7 +109,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
                     onChange={handleComplexChange}
                     defaultValue={validKey}
                     placeholder={`${t('common:select')} ${label}`}
-                    className={classNames("w-full bg-white dark:bg-gray-900", hasError && !validKey ? "!border-red-500 !ring-red-500" : "")}
+                    className={classNames("w-full bg-white dark:bg-gray-900", hasError && !validKey ? "border-red-500! ring-red-500!" : "")}
                   />
                 </div>
               );
@@ -187,7 +177,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}
             placeholder={`${t('common:select')} ${def.label}`}
-            className={classNames("w-full", hasError ? "!border-red-500 !ring-red-500" : "")}
+            className={classNames("w-full", hasError ? "border-red-500! ring-red-500!" : "")}
           />
           {hasError && <span className="text-xs text-red-500">{t('patients:page.fields.required', 'Campo obbligatorio')}</span>}
         </div>
@@ -224,7 +214,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}
             placeholder={`${t('common:select')} ${def.label}`}
-            className={classNames("w-full", hasError ? "!border-red-500 !ring-red-500" : "")}
+            className={classNames("w-full", hasError ? "border-red-500! ring-red-500!" : "")}
           />
           {hasError && <span className="text-xs text-red-500">{t('patients:page.fields.required', 'Campo obbligatorio')}</span>}
         </div>
@@ -248,7 +238,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
         <Input
           value={validKey}
           onChange={(e) => onChange(def.id, eye, e.target.value)}
-          className={classNames("bg-white dark:bg-gray-800", hasError ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500" : "")}
+          className={classNames("bg-white dark:bg-gray-800", hasError ? "border-red-500! focus:border-red-500! focus:ring-red-500!" : "")}
           placeholder={def.label}
         />
       </div>

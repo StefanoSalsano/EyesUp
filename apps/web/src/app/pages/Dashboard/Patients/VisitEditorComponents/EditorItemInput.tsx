@@ -1,23 +1,13 @@
-import { ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
+import { ValueDefDto } from '@eyesup/contracts';
 import { useTranslation } from 'react-i18next';
 import { EditorEyeSection } from './EditorEyeSection';
 import Input from '@fe/app/components/form/input/InputField';
 import Select from '@fe/app/components/form/Select';
 import classNames from 'classnames';
 
-interface ValidationErrors {
-  missingValues: string[];
-  missingNodes: number[];
-}
+import { EditorProps } from './types';
 
-interface EditorItemInputProps {
-  node: ItemTreeNodeDto;
-  values: Record<string, string | number | boolean>;
-  onChange: (valueDefId: number, eye: string, val: string | number | boolean) => void;
-  validationErrors?: ValidationErrors;
-}
-
-export const EditorItemInput = ({ node, values, onChange, validationErrors }: EditorItemInputProps) => {
+export const EditorItemInput = ({ node, values, onChange, validationErrors }: EditorProps) => {
   const { t } = useTranslation();
 
   const isDouble = node.eyeScope === 'double';

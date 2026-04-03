@@ -1,20 +1,9 @@
-import { ItemTreeNodeDto } from '@eyesup/contracts';
 import { EditorItemInput } from './EditorItemInput';
 import { EditorItemPicker } from './EditorItemPicker';
 
-interface ValidationErrors {
-  missingValues: string[];
-  missingNodes: number[];
-}
+import { EditorProps } from './types';
 
-interface EditorItemRendererProps {
-  node: ItemTreeNodeDto;
-  values: Record<string, string | number | boolean>;
-  onChange: (valueDefId: number, eye: string, val: string | number | boolean) => void;
-  validationErrors?: ValidationErrors;
-}
-
-export const EditorItemRenderer = ({ node, values, onChange, validationErrors }: EditorItemRendererProps) => {
+export const EditorItemRenderer = ({ node, values, onChange, validationErrors }: EditorProps) => {
   const itemType = node.type?.toLowerCase();
 
   if (itemType === 'text' || itemType === 'input') {

@@ -15,6 +15,7 @@ import { Modal } from '@fe/app/components/ui/modal';
 import classNames from 'classnames';
 import { EditorItemRenderer } from './VisitEditorComponents/EditorItemRenderer';
 import { EditorItemList } from './VisitEditorComponents/EditorItemList';
+import { ValidationErrors } from './VisitEditorComponents/types';
 import { useDropzone } from 'react-dropzone';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
@@ -31,10 +32,6 @@ interface VisitEditorProps {
   status?: string;
 }
 
-interface ValidationErrors {
-  missingValues: string[];
-  missingNodes: number[];
-}
 
 /**
  * Scorre ricorsivamente il template tree e raccoglie keys e nodi mancanti per i ValueDef
