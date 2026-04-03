@@ -7,6 +7,12 @@ import { Pagination, VisitResponseDto } from '@eyesup/contracts';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 import { RowSkeleton } from '@fe/app/helpers/ui/RowSkeleton';
 import Badge from '@fe/app/components/ui/badge/Badge';
+import { useState } from 'react';
+import { Modal } from '@fe/app/components/ui/modal';
+import Button from '@fe/app/components/ui/button/Button';
+import { deleteVisitApi, updateVisitApi } from '@fe/app/api/visits.api';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface Props {
   patientId: number;
@@ -19,6 +25,51 @@ export function PatientVisitsTab({ patientId }: Props) {
     patientId,
   });
 
+  const queryClient = useQueryClient();
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [visitToDelete, setVisitToDelete] = useState<VisitResponseDto | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
+  const [visitToClose, setVisitToClose] = useState<VisitResponseDto | null>(null);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const handleDeleteVisit = async () => {
+    if (!visitToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await deleteVisitApi(visitToDelete.id);
+      notifyHelper.success(t('success', 'Successo'), t('patients:visit.deleteSuccess', 'Visita eliminata con successo'));
+      queryClient.invalidateQueries({ queryKey: ['visits', patientId] });
+      setIsDeleteModalOpen(false);
+      setVisitToDelete(null);
+    } catch (e) {
+      console.error(e);
+      notifyHelper.error(t('error', 'Errore'), t('patients:visit.deleteError', "Errore durante l'eliminazione della visita"));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleCloseVisit = async () => {
+    if (!visitToClose) return;
+
+    setIsClosing(true);
+    try {
+      await updateVisitApi(String(visitToClose.id), { status: 'closed' });
+      notifyHelper.success(t('success', 'Successo'), t('patients:visit.closeSuccess', 'Visita chiusa con successo'));
+      queryClient.invalidateQueries({ queryKey: ['visits', patientId] });
+      setIsCloseModalOpen(false);
+      setVisitToClose(null);
+    } catch (e) {
+      console.error(e);
+      notifyHelper.error(t('error', 'Errore'), t('patients:visit.closeError', 'Errore durante la chiusura della visita'));
+    } finally {
+      setIsClosing(false);
+    }
+  };
+
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   // Flatten the pages and group by year
@@ -26,8 +77,16 @@ export function PatientVisitsTab({ patientId }: Props) {
     const pages = (data as InfiniteData<Pagination<VisitResponseDto>> | undefined)?.pages ?? [];
     const flatVisits = pages.flatMap((p) => p.data);
 
+    // Deduplicate visits by ID
+    const seenIds = new Set();
+    const uniqueVisits = flatVisits.filter((visit) => {
+      if (seenIds.has(visit.id)) return false;
+      seenIds.add(visit.id);
+      return true;
+    });
+
     const groups: { [year: string]: VisitResponseDto[] } = {};
-    flatVisits.forEach((visit) => {
+    uniqueVisits.forEach((visit) => {
       const year = new Date(visit.date).getFullYear().toString();
       if (!groups[year]) groups[year] = [];
       groups[year].push(visit);
@@ -174,9 +233,20 @@ export function PatientVisitsTab({ patientId }: Props) {
                       </div>
 
                       <div className="space-y-1.5">
+                        {visit.createdBy && (
+                          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                            <svg className="h-3.5 w-3.5 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            <span>
+                              {`${t('createdBy')}: `}<span className="font-semibold capitalize text-gray-600 dark:text-gray-300">{visit.createdBy}</span>
+                              {` · ${new Date(visit.createdAt).toLocaleDateString()} ${t('at')} ${new Date(visit.createdAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
+                            </span>
+                          </div>
+                        )}
                         <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                           <svg
-                            className="h-4 w-4 text-gray-400"
+                            className="h-3.5 w-3.5 shrink-0 text-gray-400"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -189,24 +259,86 @@ export function PatientVisitsTab({ patientId }: Props) {
                             />
                           </svg>
                           <span>
-                            {`${t('patients:page.lastUpdate')}: ${new Date(visit.updatedAt).toLocaleDateString()} ${t('at')} ${new Date(visit.updatedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
+                            {`${t('lastUpdate')}: `}
+                            {visit.updatedBy && <span className="font-semibold capitalize text-gray-600 dark:text-gray-300">{visit.updatedBy} · </span>}
+                            {`${new Date(visit.updatedAt).toLocaleDateString()} ${t('at')} ${new Date(visit.updatedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
                           </span>
                         </div>
-                        {/* You could add more info here like doctor name, reason, etc */}
+                        {visit.status === 'closed' && visit.closedBy && (
+                          <div className="flex items-center gap-2 text-xs text-red-400 dark:text-red-500">
+                            <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            <span>
+                              {`${t('closedBy')}: `}<span className="font-semibold capitalize">{visit.closedBy}</span>
+                              {visit.closedAt && ` · ${new Date(visit.closedAt).toLocaleDateString()} ${t('at')} ${new Date(visit.closedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    <div className="shrink-0 self-center">
-                      <div className="group-hover:text-brand-500 group-hover:border-brand-200 dark:group-hover:border-brand-500/30 flex h-10 w-10 items-center justify-center rounded-full border border-gray-100 text-gray-300 transition-all dark:border-gray-800">
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div className="flex shrink-0 items-center gap-3 self-center">
+                      {visit.status === 'draft' && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setVisitToClose(visit);
+                            setIsCloseModalOpen(true);
+                          }}
+                          className="hover:bg-brand-50! hover:text-brand-600! hover:border-brand-200! flex h-10 w-10 items-center justify-center rounded-xl border border-gray-100 text-gray-400 transition-all dark:border-gray-800 dark:text-gray-500"
+                          title={t('patients:visit.close', 'Chiudi Visita')}
+                        >
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                            />
+                          </svg>
+                        </button>
+                      )}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setVisitToDelete(visit);
+                          setIsDeleteModalOpen(true);
+                        }}
+                        className="hover:bg-error-50! hover:text-error-600! hover:border-error-200! flex h-10 w-10 items-center justify-center rounded-xl border border-gray-100 text-gray-400 transition-all dark:border-gray-800 dark:text-gray-500"
+                        title={t('common:delete', 'Elimina')}
+                      >
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
                           <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2.5}
-                            d="M9 5l7 7-7 7"
+                            fillRule="evenodd"
+                            clipRule="evenodd"
+                            d="M6.54142 3.7915C6.54142 2.54886 7.54878 1.5415 8.79142 1.5415H11.2081C12.4507 1.5415 13.4581 2.54886 13.4581 3.7915V4.0415H15.6252H16.666C17.0802 4.0415 17.416 4.37729 17.416 4.7915C17.416 5.20572 17.0802 5.5415 16.666 5.5415H16.3752V8.24638V13.2464V16.2082C16.3752 17.4508 15.3678 18.4582 14.1252 18.4582H5.87516C4.63252 18.4582 3.62516 17.4508 3.62516 16.2082V13.2464V8.24638V5.5415H3.3335C2.91928 5.5415 2.5835 5.20572 2.5835 4.7915C2.5835 4.37729 2.91928 4.0415 3.3335 4.0415H4.37516H6.54142V3.7915ZM14.8752 13.2464V8.24638V5.5415H13.4581H12.7081H7.29142H6.54142H5.12516V8.24638V13.2464V16.2082C5.12516 16.6224 5.46095 16.9582 5.87516 16.9582H14.1252C14.5394 16.9582 14.8752 16.6224 14.8752 16.2082V13.2464ZM8.04142 4.0415H11.9581V3.7915C11.9581 3.37729 11.6223 3.0415 11.2081 3.0415H8.79142C8.37721 3.0415 8.04142 3.37729 8.04142 3.7915V4.0415ZM8.3335 7.99984C8.74771 7.99984 9.0835 8.33562 9.0835 8.74984V13.7498C9.0835 14.1641 8.74771 14.4998 8.3335 14.4998C7.91928 14.4998 7.5835 14.1641 7.5835 13.7498V8.74984C7.5835 8.33562 7.91928 7.99984 8.3335 7.99984ZM12.4168 8.74984C12.4168 8.33562 12.081 7.99984 11.6668 7.99984C11.2526 7.99984 10.9168 8.33562 10.9168 8.74984V13.7498C10.9168 14.1641 11.2526 14.4998 11.6668 14.4998C12.081 14.4998 12.4168 14.1641 12.4168 13.7498V8.74984Z"
+                            fill="currentColor"
                           />
                         </svg>
-                      </div>
+                      </button>
+
+                      {/*<div className="group-hover:text-brand-500 group-hover:border-brand-200 dark:group-hover:border-brand-500/30 flex h-10 w-10 items-center justify-center rounded-full border border-gray-100 text-gray-300 transition-all dark:border-gray-800">*/}
+                      {/*  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">*/}
+                      {/*    <path*/}
+                      {/*      strokeLinecap="round"*/}
+                      {/*      strokeLinejoin="round"*/}
+                      {/*      strokeWidth={2.5}*/}
+                      {/*      d="M9 5l7 7-7 7"*/}
+                      {/*    />*/}
+                      {/*  </svg>*/}
+                      {/*</div>*/}
                     </div>
                   </div>
                 </div>
@@ -215,6 +347,111 @@ export function PatientVisitsTab({ patientId }: Props) {
           </div>
         </div>
       ))}
+
+      {/* Confirmation Modal */}
+      <Modal
+        showCloseButton={false}
+        isOpen={isDeleteModalOpen}
+        onClose={() => !isDeleting && setIsDeleteModalOpen(false)}
+        className="m-4 max-w-[500px]"
+      >
+        <div className="p-6">
+          <div className="mb-4 flex items-center justify-center h-12 w-12 rounded-full bg-red-50 mx-auto dark:bg-red-500/10">
+            <svg
+              className="h-6 w-6 text-red-600 dark:text-red-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+          </div>
+          <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
+            {t('patients:visit.deleteConfirmTitle', 'Elimina Visita')}
+          </h3>
+          <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
+            {t(
+              'patients:visit.deleteConfirmText',
+              'Sei sicuro di voler eliminare questa visita? Tutte le informazioni, i valori e i file allegati verranno persi. Questa azione non può essere annullata.',
+            )}
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-center"
+              onClick={() => setIsDeleteModalOpen(false)}
+              disabled={isDeleting}
+            >
+              {t('common:no', 'No')}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="w-full justify-center bg-red-600 border-red-600 hover:bg-red-700 hover:border-red-700 text-white"
+              onClick={handleDeleteVisit}
+              disabled={isDeleting}
+            >
+              {isDeleting ? t('common:deleting', 'Eliminazione...') : t('common:yes', 'Si')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Close Confirmation Modal */}
+      <Modal
+        showCloseButton={false}
+        isOpen={isCloseModalOpen}
+        onClose={() => !isClosing && setIsCloseModalOpen(false)}
+        className="m-4 max-w-[500px]"
+      >
+        <div className="p-6">
+          <div className="mb-4 flex items-center justify-center h-12 w-12 rounded-full bg-brand-50 mx-auto dark:bg-brand-500/10">
+            <svg
+              className="h-6 w-6 text-brand-600 dark:text-brand-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
+            {t('patients:visit.closeConfirmTitle', 'Chiudi Visita')}
+          </h3>
+          <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
+            {t(
+              'patients:visit.closeConfirmText',
+              'Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l\'operatore che l\'ha chiusa. La visita rimarrà comunque modificabile.'
+            )}
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-center"
+              onClick={() => setIsCloseModalOpen(false)}
+              disabled={isClosing}
+            >
+              {t('common:cancel', 'Annulla')}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="w-full justify-center"
+              onClick={handleCloseVisit}
+              disabled={isClosing}
+            >
+              {isClosing ? t('common:closing', 'Chiusura...') : t('common:confirm', 'Conferma')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Infinite Scroll Loader */}
       {hasNextPage && (

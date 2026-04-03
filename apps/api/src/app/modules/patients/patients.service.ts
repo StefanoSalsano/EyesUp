@@ -55,7 +55,7 @@ export class PatientsService {
   }
 
   async findAll(query: FindPatientsDto): Promise<Pagination<PatientResponseDto>> {
-    const { limit, page, search, hasDraftVisit, startDate, endDate } = query;
+    const { limit, page, search, hasDraftVisit, startDate, endDate, sortBy = 'updatedAt', sortOrder = 'desc' } = query;
 
     // --- Build Date Range Logic ---
     let dateFilterSql = Prisma.empty;
@@ -90,10 +90,24 @@ export class PatientsService {
       }
     }
 
-    if (search && search.trim().length > 0) {
-      // Normalize search term: replace multiple spaces with single space
-      const normalizedSearch = search.trim().replace(/\s+/g, ' ');
-      const searchTerm = `%${normalizedSearch}%`;
+    const isSearch = search && search.trim().length > 0;
+    const isLastVisitSort = sortBy === 'lastVisitDate';
+
+    if (isSearch || isLastVisitSort) {
+      let searchSql = Prisma.empty;
+      if (isSearch) {
+        // Normalize search term: replace multiple spaces with single space
+        const normalizedSearch = search.trim().replace(/\s+/g, ' ');
+        const searchTerm = `%${normalizedSearch}%`;
+        searchSql = Prisma.sql`AND (
+          LOWER(REGEXP_REPLACE(CONCAT(surname, ' ', name), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
+          OR LOWER(REGEXP_REPLACE(CONCAT(name, ' ', surname), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
+          OR LOWER(surname) LIKE LOWER(${searchTerm})
+          OR LOWER(name) LIKE LOWER(${searchTerm})
+          OR LOWER(fiscal_code) LIKE LOWER(${searchTerm})
+        )`;
+      }
+
       const offset = (page - 1) * limit;
 
       const draftSql = hasDraftVisit ? Prisma.sql`AND v.status = 'draft'` : Prisma.empty;
@@ -108,29 +122,32 @@ export class PatientsService {
             )`
           : Prisma.empty;
 
-      // Use raw SQL with REGEXP_REPLACE to normalize spaces in the DB field before comparison
-      // This ensures "Di   Pietro" in DB matches "Di Pietro" in search
+      const orderSql = (() => {
+        if (sortBy === 'lastName') {
+          return sortOrder === 'asc' ? Prisma.sql`ORDER BY surname ASC, name ASC` : Prisma.sql`ORDER BY surname DESC, name DESC`;
+        }
+        if (sortBy === 'lastVisitDate') {
+          return sortOrder === 'asc'
+            ? Prisma.sql`ORDER BY (SELECT MAX(date) FROM visits WHERE patient_id = patients.id) ASC NULLS LAST`
+            : Prisma.sql`ORDER BY (SELECT MAX(date) FROM visits WHERE patient_id = patients.id) DESC NULLS LAST`;
+        }
+        return sortOrder === 'asc' ? Prisma.sql`ORDER BY updated_at ASC` : Prisma.sql`ORDER BY updated_at DESC`;
+      })();
+
+      // Use raw SQL
       const patients = await this.db.prisma.$queryRaw<DBPatient[]>`
         SELECT patients.* FROM patients
-        WHERE
-          (LOWER(REGEXP_REPLACE(CONCAT(surname, ' ', name), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
-          OR LOWER(REGEXP_REPLACE(CONCAT(name, ' ', surname), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
-          OR LOWER(surname) LIKE LOWER(${searchTerm})
-          OR LOWER(name) LIKE LOWER(${searchTerm})
-          OR LOWER(fiscal_code) LIKE LOWER(${searchTerm}))
+        WHERE 1=1
+          ${searchSql}
           ${visitConditionSql}
-        ORDER BY name ASC
+        ${orderSql}
         LIMIT ${limit} OFFSET ${offset}
       `;
 
       const totalCountResult = await this.db.prisma.$queryRaw<{ count: bigint }[]>`
         SELECT COUNT(patients.*) as count FROM patients
-        WHERE
-          (LOWER(REGEXP_REPLACE(CONCAT(surname, ' ', name), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
-          OR LOWER(REGEXP_REPLACE(CONCAT(name, ' ', surname), '\\s+', ' ', 'g')) LIKE LOWER(${searchTerm})
-          OR LOWER(surname) LIKE LOWER(${searchTerm})
-          OR LOWER(name) LIKE LOWER(${searchTerm})
-          OR LOWER(fiscal_code) LIKE LOWER(${searchTerm}))
+        WHERE 1=1
+          ${searchSql}
           ${visitConditionSql}
       `;
 
@@ -170,7 +187,7 @@ export class PatientsService {
       };
     }
 
-    // If no search, use regular pagination
+    // If no search and no raw sort, use regular pagination
     if (hasDraftVisit) {
       baseWhereVisits.status = 'draft';
     }
@@ -184,10 +201,16 @@ export class PatientsService {
           }
         : {};
 
+    const orderByInput: Prisma.PatientOrderByWithRelationInput = (() => {
+      const order = sortOrder === 'asc' ? 'asc' : 'desc';
+      if (sortBy === 'lastName') return { surname: order };
+      return { updatedAt: order };
+    })();
+
     const result = await this.db.prisma.patient
       .paginate({
         where: baseWhere,
-        orderBy: { name: 'asc' },
+        orderBy: orderByInput,
       })
       .withPages({
         limit,

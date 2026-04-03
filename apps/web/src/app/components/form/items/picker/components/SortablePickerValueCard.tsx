@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { MenuIcon, TrashBinIcon } from '@fe/app/icons';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
+import Switch from '@fe/app/components/form/switch/Switch';
 import { PickerValueType } from '../ItemPickerForm.types';
 
 type SortablePickerValueCardProps = {
@@ -22,7 +23,12 @@ type SortablePickerValueCardProps = {
 
   onChangeLabel: (v: string) => void;
   onChangeType: (next: PickerValueType) => void;
+  onChangeIsPersistent: (v: boolean) => void;
+  onChangeIsRequired: (v: boolean) => void;
   onRemove: () => void;
+  
+  isPersistent: boolean;
+  isRequired: boolean;
 
   disableRemove: boolean;
 
@@ -42,8 +48,12 @@ export function SortablePickerValueCard({
   computedLabelForAdvanced,
   onChangeLabel,
   onChangeType,
+  onChangeIsPersistent,
+  onChangeIsRequired,
   onRemove,
   disableRemove,
+  isPersistent,
+  isRequired,
   simpleSection,
   advancedSection,
 }: SortablePickerValueCardProps) {
@@ -129,6 +139,23 @@ export function SortablePickerValueCard({
         <div className="mt-4">
           {isSimple && <div>{simpleSection}</div>}
           {isAdvanced && <div>{advancedSection}</div>}
+        </div>
+
+        <div className="mt-6 flex items-center gap-8 border-t border-gray-100 pt-5 dark:border-gray-800">
+          <div className="flex">
+            <Switch
+              label={t('forms:items.common.isPersistent')}
+              defaultChecked={isPersistent}
+              onChange={onChangeIsPersistent}
+            />
+          </div>
+          <div className="flex">
+            <Switch
+              label={t('forms:items.common.isRequired')}
+              defaultChecked={isRequired}
+              onChange={onChangeIsRequired}
+            />
+          </div>
         </div>
       </div>
     </div>

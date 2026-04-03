@@ -78,7 +78,9 @@
       "valueDefinitions": "Definizioni Valori",
       "valueIndex": "Valore #{{index}}",
       "dragToReorder": "Trascina per riordinare",
-      "remove": "Rimuovi"
+      "remove": "Rimuovi",
+      "isPersistent": "Persistente (mantieni il valore nelle visite successive)",
+      "isRequired": "Obbligatorio (richiede compilazione anche in bozza)"
     },
     "list": {
       "placeholderItem": "Es. Anamnesi",

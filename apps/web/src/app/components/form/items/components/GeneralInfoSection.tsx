@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { EyeScope } from '@eyesup/contracts';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
+import Switch from '@fe/app/components/form/switch/Switch';
 
 interface GeneralInfoSectionProps {
   itemLabel: string;
@@ -12,6 +13,10 @@ interface GeneralInfoSectionProps {
   error?: string;
   placeholder?: string;
   hideEyeScope?: boolean;
+  isPersistent?: boolean;
+  setIsPersistent?: (v: boolean) => void;
+  isRequired?: boolean;
+  setIsRequired?: (v: boolean) => void;
 }
 
 export function GeneralInfoSection({
@@ -22,6 +27,10 @@ export function GeneralInfoSection({
   error,
   placeholder,
   hideEyeScope = false,
+  isPersistent,
+  setIsPersistent,
+  isRequired,
+  setIsRequired,
 }: GeneralInfoSectionProps) {
   const { t } = useTranslation();
 
@@ -32,7 +41,7 @@ export function GeneralInfoSection({
         {t('forms:items.common.generalInfo')}
       </h3>
       <div className="grid gap-6 md:grid-cols-12">
-        <div className={hideEyeScope ? 'md:col-span-12' : 'md:col-span-8 lg:col-span-9'}>
+        <div className={hideEyeScope ? 'md:col-span-12' : 'md:col-span-6 lg:col-span-6'}>
           <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
             {t('label')}
           </Label>
@@ -45,7 +54,7 @@ export function GeneralInfoSection({
           {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
         </div>
         {!hideEyeScope && (
-          <div className="md:col-span-4 lg:col-span-3">
+          <div className="md:col-span-3 lg:col-span-3">
             <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
               {t('eyeScope')}
             </Label>
@@ -62,6 +71,24 @@ export function GeneralInfoSection({
           </div>
         )}
       </div>
+      {(setIsPersistent || setIsRequired) && (
+        <div className="mt-5 flex items-center gap-8 border-t border-gray-100 pt-5 dark:border-gray-800">
+          {setIsPersistent && (
+            <Switch
+              label={t('forms:items.common.isPersistent')}
+              defaultChecked={!!isPersistent}
+              onChange={setIsPersistent}
+            />
+          )}
+          {setIsRequired && (
+            <Switch
+              label={t('forms:items.common.isRequired')}
+              defaultChecked={!!isRequired}
+              onChange={setIsRequired}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

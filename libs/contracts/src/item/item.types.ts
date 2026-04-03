@@ -4,6 +4,7 @@ export interface ValueDefDto {
   id: number;
   itemDefId: number;
   legacyId?: number | null;
+  code?: string | null;
   label: string;
   seq: number;
   type: string;
@@ -13,6 +14,8 @@ export interface ValueDefDto {
   dataJson: unknown | null;
   metaJson: unknown | null;
   def: string | null;
+  isPersistent?: boolean | null;
+  isRequired?: boolean | null;
   dictionaryId: number | null;
 }
 
@@ -21,11 +24,15 @@ export type ItemTreeNodeDto = {
   templateVersionId: number;
   type: string;
   parentId: number | null;
+  code?: string | null;
   eyeScope: EyeScope;
   label: string;
   seq: number;
   description: string | null;
   status: ItemStatus;
+  // Optional item-level flags (used by text items)
+  isPersistent?: boolean;
+  isRequired?: boolean;
   children: ItemTreeNodeDto[];
   values: ValueDefDto[];
 };
@@ -45,6 +52,8 @@ export interface CreateValueDefDto {
   dataJson?: unknown | null;
   metaJson?: unknown | null;
   def?: string | null;
+  isPersistent?: boolean;
+  isRequired?: boolean;
   dictionaryId?: number | null;
 }
 

@@ -3,11 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { EditorEyeSection } from './EditorEyeSection';
 import Select from '@fe/app/components/form/Select';
 import Input from '@fe/app/components/form/input/InputField';
+import classNames from 'classnames';
+
+interface ValidationErrors {
+  missingValues: string[];
+  missingNodes: number[];
+}
 
 interface EditorItemPickerProps {
   node: ItemTreeNodeDto;
   values: Record<string, string | number | boolean>;
   onChange: (valueDefId: number, eye: string, val: string | number | boolean) => void;
+  validationErrors?: ValidationErrors;
 }
 
 interface PickerExtra {
@@ -21,7 +28,7 @@ interface PickerMeta {
   extras?: PickerExtra[];
 }
 
-export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerProps) => {
+export const EditorItemPicker = ({ node, values, onChange, validationErrors }: EditorItemPickerProps) => {
   const { t } = useTranslation();
 
   const isDouble = node.eyeScope === 'double';
@@ -44,6 +51,8 @@ export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerPro
     } catch {
       // ignore
     }
+
+    const hasError = validationErrors?.missingValues.includes(key);
 
     // --- 1. Complex Picker (DataJson + MetaJson) ---
     if (def.dataJson && def.label && def.label.includes('|')) {
@@ -91,7 +100,7 @@ export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerPro
             {labels.map((label, index) => {
               // Build options for this column
               const options = [
-                { value: '', label: '- Seleziona -' }, // Reset option
+                { value: '', label: `- ${t('common:select')} -` }, // Reset option
                 ...keys.map((k) => {
                   const valStr = mapping[k];
                   const parts = valStr ? valStr.split('|') : [];
@@ -109,8 +118,8 @@ export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerPro
                     options={options}
                     onChange={handleComplexChange}
                     defaultValue={validKey}
-                    placeholder={`Seleziona ${label}`}
-                    className="w-full bg-white dark:bg-gray-900"
+                    placeholder={`${t('common:select')} ${label}`}
+                    className={classNames("w-full bg-white dark:bg-gray-900", hasError && !validKey ? "!border-red-500 !ring-red-500" : "")}
                   />
                 </div>
               );
@@ -143,37 +152,51 @@ export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerPro
 
     // --- 2. Standard Select (No pipes, just flat list) ---
     if (def.dataJson) {
-      let options: { value: string; label: string }[] = [];
+      let options: { value: string; label: string }[] = [{ value: '', label: `— ${t('common:none')} —` }];
       try {
         const mapping =
           typeof def.dataJson === 'string'
             ? JSON.parse(def.dataJson)
             : (def.dataJson as Record<string, string>);
 
-        options = Object.keys(mapping).map((k) => ({
-          value: k,
-          label: mapping[k] || k,
-        }));
+        options = [
+          { value: '', label: `— ${t('common:none')} —` },
+          ...Object.keys(mapping).map((k) => ({
+            value: k,
+            label: mapping[k] || k,
+          })),
+        ];
       } catch (e) {
         console.error('Error parsing dataJson for picker', e);
       }
       return (
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
+            {def.isPersistent && (
+              <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
+                  <circle cx="12" cy="12" r="3" fill="currentColor" />
+                </svg>
+              </span>
+            )}
+          </div>
           <Select
             options={options}
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}
-            placeholder={`Seleziona ${def.label}`}
-            className="w-full"
+            placeholder={`${t('common:select')} ${def.label}`}
+            className={classNames("w-full", hasError ? "!border-red-500 !ring-red-500" : "")}
           />
+          {hasError && <span className="text-xs text-red-500">{t('patients:page.fields.required', 'Campo obbligatorio')}</span>}
         </div>
       );
     }
 
     // --- 3. Simple Picker (Interval) ---
     if (def.min !== null && def.max !== null && def.interval !== null) {
-      const options: { value: string; label: string }[] = [];
+      const options: { value: string; label: string }[] = [{ value: '', label: `— ${t('common:none')} —` }];
       // Handle floating point precision issues
       const precision = String(def.interval).split('.')[1]?.length || 0;
       const factor = Math.pow(10, precision);
@@ -185,14 +208,25 @@ export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerPro
 
       return (
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
+            {def.isPersistent && (
+              <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
+                  <circle cx="12" cy="12" r="3" fill="currentColor" />
+                </svg>
+              </span>
+            )}
+          </div>
           <Select
             options={options}
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}
-            placeholder={`Seleziona ${def.label}`}
-            className="w-full"
+            placeholder={`${t('common:select')} ${def.label}`}
+            className={classNames("w-full", hasError ? "!border-red-500 !ring-red-500" : "")}
           />
+          {hasError && <span className="text-xs text-red-500">{t('patients:page.fields.required', 'Campo obbligatorio')}</span>}
         </div>
       );
     }
@@ -200,11 +234,21 @@ export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerPro
     // --- 4. Fallback Input ---
     return (
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
+          {def.isPersistent && (
+            <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
+                <circle cx="12" cy="12" r="3" fill="currentColor" />
+              </svg>
+            </span>
+          )}
+        </div>
         <Input
           value={validKey}
           onChange={(e) => onChange(def.id, eye, e.target.value)}
-          className="bg-white dark:bg-gray-800"
+          className={classNames("bg-white dark:bg-gray-800", hasError ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500" : "")}
           placeholder={def.label}
         />
       </div>
@@ -214,7 +258,9 @@ export const EditorItemPicker = ({ node, values, onChange }: EditorItemPickerPro
   return (
     <div className="mb-6 rounded-lg border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-white/5">
       <div className="mb-4 flex items-center justify-between">
-        <h4 className="text-lg font-bold text-gray-900 dark:text-white">{node.label}</h4>
+        <div className="flex items-center gap-2">
+          <h4 className="text-lg font-bold text-gray-900 dark:text-white">{node.label}</h4>
+        </div>
         {isDouble && (
           <div className="hidden text-[10px] font-bold tracking-widest text-gray-400 uppercase sm:block">
             {t('common:doubleEyeScope')}

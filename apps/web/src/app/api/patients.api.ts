@@ -4,7 +4,7 @@ import { Pagination, PatientResponseDto } from '@eyesup/contracts';
 export async function fetchPatientsApi(
   page: number,
   limit = 20,
-  filters?: { search?: string; hasDraftVisit?: boolean; startDate?: string; endDate?: string },
+  filters?: { search?: string; hasDraftVisit?: boolean; startDate?: string; endDate?: string; sortBy?: string; sortOrder?: 'asc' | 'desc' },
 ): Promise<Pagination<PatientResponseDto>> {
   const res = await http.get<Pagination<PatientResponseDto>>('/patients', {
     params: { page, limit, ...filters },

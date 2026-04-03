@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePatients } from '@fe/app/hooks/usePatients';
 import { InfiniteData } from '@tanstack/react-query';
 import { Pagination, PatientResponseDto } from '@eyesup/contracts';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useModal } from '@fe/app/hooks/useModal';
 import { Modal } from '@fe/app/components/ui/modal';
 import { deletePatientApi } from '@fe/app/api/patients.api';
@@ -19,13 +19,36 @@ import Badge from '@fe/app/components/ui/badge/Badge';
 import Input from '@fe/app/components/form/input/InputField';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 import DatePicker from '@fe/app/components/form/date-picker';
-
+import Select from '@fe/app/components/form/Select';
 export function PatientsList() {
-  const [searchValue, setSearchValue] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [hasDraftVisit, setHasDraftVisit] = useState(false);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
+  const [debouncedSearch, setDebouncedSearch] = useState(searchValue);
+  const [hasDraftVisit, setHasDraftVisit] = useState(searchParams.get('draft') === 'true');
+  const [startDate, setStartDate] = useState(searchParams.get('start') || '');
+  const [endDate, setEndDate] = useState(searchParams.get('end') || '');
+  const [sortValue, setSortValue] = useState(searchParams.get('sort') || 'updatedAt_desc');
+
+  const updateSearchParams = useCallback(
+    (key: string, value: string | boolean | undefined) => {
+      setSearchParams(
+        (prev) => {
+          if (value === undefined || value === '' || value === false) {
+            prev.delete(key);
+          } else {
+            prev.set(key, String(value));
+          }
+          return prev;
+        },
+        { replace: true, preventScrollReset: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  const [sortBy, sortOrder] = sortValue.split('_');
 
   // Debounce logic
   useEffect(() => {
@@ -33,10 +56,11 @@ export function PatientsList() {
     if (searchValue.length === 0 || searchValue.length >= 3) {
       const handler = setTimeout(() => {
         setDebouncedSearch(searchValue);
+        updateSearchParams('q', searchValue);
       }, 500);
       return () => clearTimeout(handler);
     }
-  }, [searchValue]);
+  }, [searchValue, updateSearchParams]);
 
   const { data, error, isLoading, isFetchingNextPage, isFetching, hasNextPage, fetchNextPage, refetch } =
     usePatients({
@@ -44,8 +68,9 @@ export function PatientsList() {
       hasDraftVisit: hasDraftVisit ? true : undefined,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
+      sortBy,
+      sortOrder: sortOrder as 'asc' | 'desc',
     });
-  const navigate = useNavigate();
   const { isOpen, openModal, closeModal } = useModal();
   const [selectedPatient, setSelectedPatient] = useState<PatientResponseDto | null>(null);
   const { t } = useTranslation();
@@ -53,8 +78,18 @@ export function PatientsList() {
   // lista piatta
   const result = useMemo(() => {
     const pages = (data as InfiniteData<Pagination<PatientResponseDto>> | undefined)?.pages ?? [];
+    const flatItems = pages.flatMap((p) => p.data);
+
+    // Deduplicate items by ID
+    const seenIds = new Set();
+    const uniqueItems = flatItems.filter((item) => {
+      if (seenIds.has(item.id)) return false;
+      seenIds.add(item.id);
+      return true;
+    });
+
     return {
-      items: pages.flatMap((p) => p.data),
+      items: uniqueItems,
       total: pages[0]?.meta?.totalCount ?? 0,
     };
   }, [data]);
@@ -99,12 +134,49 @@ export function PatientsList() {
       setSelectedPatient(null);
 
       // 1) invalida cache → nuova chiamata al BE e lista aggiornata
-      await queryClient.invalidateQueries({ queryKey: ['patients', 20] });
-    } catch (e) {
+      await queryClient.invalidateQueries({ queryKey: ['patients'] });
+    } catch (e: any) {
       console.error(e);
-      notifyHelper.error(t('error'), t('patients:delete.error'));
+      let msg = t('patients:delete.error');
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        msg = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+      notifyHelper.error(t('error'), msg);
     }
   };
+
+  const handleStartDateChange = useCallback(
+    (_: Date[], dateStr: string) => {
+      setStartDate(dateStr);
+      updateSearchParams('start', dateStr);
+    },
+    [updateSearchParams],
+  );
+
+  const handleEndDateChange = useCallback(
+    (_: Date[], dateStr: string) => {
+      setEndDate(dateStr);
+      updateSearchParams('end', dateStr);
+    },
+    [updateSearchParams],
+  );
+
+  const handleClearDates = useCallback(() => {
+    setStartDate('');
+    setEndDate('');
+    updateSearchParams('start', '');
+    updateSearchParams('end', '');
+    // Also clear the DOM inputs directly since DatePicker isn't fully controlled
+    const startInput = document.getElementById('startDateFilter') as HTMLElement & {
+      _flatpickr?: { clear: () => void };
+    };
+    const endInput = document.getElementById('endDateFilter') as HTMLElement & {
+      _flatpickr?: { clear: () => void };
+    };
+    if (startInput && startInput._flatpickr) startInput._flatpickr.clear();
+    if (endInput && endInput._flatpickr) endInput._flatpickr.clear();
+  }, [updateSearchParams]);
 
   return (
     <>
@@ -136,7 +208,9 @@ export function PatientsList() {
               )}
             </div>
             <Input
-              placeholder={t('patients:page.searchPlaceholder') || 'Cerca per nome o cognome...'}
+              placeholder={
+                t('patients:page.searchPlaceholder') || 'Cerca per nome, cognome o codice fiscale...'
+              }
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               className="border-gray-100 bg-gray-50 pl-11 focus:bg-white dark:border-gray-800 dark:bg-gray-800/50 dark:focus:bg-gray-800"
@@ -160,6 +234,25 @@ export function PatientsList() {
                   <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
               </button>
+            )}
+            {searchValue.length > 0 && searchValue.length < 3 && (
+              <div className="animate-in fade-in slide-in-from-top-1 absolute top-full left-0 z-20 mt-1 flex items-center gap-1.5 rounded-md border border-amber-100 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-600 shadow-sm dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-500">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                {t('common:search.minChars', 'Inserisci almeno 3 caratteri')}
+              </div>
             )}
           </div>
 
@@ -200,8 +293,12 @@ export function PatientsList() {
           <Button
             size="sm"
             variant={hasDraftVisit ? 'primary' : 'outline'}
-            onClick={() => setHasDraftVisit(!hasDraftVisit)}
-            className="flex-shrink-0 !rounded-full transition-all"
+            onClick={() => {
+              const newValue = !hasDraftVisit;
+              setHasDraftVisit(newValue);
+              updateSearchParams('draft', newValue);
+            }}
+            className="shrink-0 rounded-full! transition-all"
           >
             <div className="flex items-center gap-1.5">
               <svg
@@ -233,7 +330,7 @@ export function PatientsList() {
                 placeholder={t('patients:page.startDateFilter')}
                 defaultDate={startDate || undefined}
                 maxDate={endDate || undefined}
-                onChange={(_, dateStr) => setStartDate(dateStr)}
+                onChange={handleStartDateChange}
               />
             </div>
             <span className="hidden text-gray-400 sm:inline">-</span>
@@ -243,36 +340,62 @@ export function PatientsList() {
                 placeholder={t('patients:page.endDateFilter')}
                 defaultDate={endDate || undefined}
                 minDate={startDate || undefined}
-                onChange={(_, dateStr) => setEndDate(dateStr)}
+                onChange={handleEndDateChange}
               />
             </div>
             {(startDate || endDate) && (
               <button
-                onClick={() => {
-                  setStartDate('');
-                  setEndDate('');
-                  // Also clear the DOM inputs directly since DatePicker isn't fully controlled
-                  const startInput = document.getElementById('startDateFilter') as HTMLElement & {
-                    _flatpickr?: { clear: () => void };
-                  };
-                  const endInput = document.getElementById('endDateFilter') as HTMLElement & {
-                    _flatpickr?: { clear: () => void };
-                  };
-                  if (startInput && startInput._flatpickr) startInput._flatpickr.clear();
-                  if (endInput && endInput._flatpickr) endInput._flatpickr.clear();
-                }}
+                onClick={handleClearDates}
                 className="ml-auto text-xs font-semibold text-gray-400 transition-colors hover:text-gray-600 sm:ml-2 dark:hover:text-gray-300"
               >
                 {t('patients:page.clear')}
               </button>
             )}
           </div>
+
+          <div className="hidden h-6 w-px bg-gray-200 sm:block dark:bg-gray-700"></div>
+
+          <div className="group relative ml-auto w-full shrink-0 sm:w-64">
+            {/* The Select component comes with appearance-none, so we add a custom arrow here that is pointer-events-none */}
+            <Select
+              options={[
+                { value: 'updatedAt_desc', label: t('patients:sort.updatedAt', 'Ultimo aggiornamento') },
+                {
+                  value: 'lastVisitDate_desc',
+                  label: t('patients:sort.lastVisitDate', 'Data ultima visita'),
+                },
+                { value: 'lastName_asc', label: t('patients:sort.lastName', 'Alfabetico (A-Z)') },
+              ]}
+              defaultValue={sortValue}
+              onChange={(val) => {
+                setSortValue(val);
+                updateSearchParams('sort', val);
+              }}
+              className="h-10! border-gray-200! bg-gray-50 py-2! pl-10! text-sm! font-medium transition-colors hover:bg-white dark:border-gray-700/50! dark:bg-gray-800/50 dark:hover:bg-gray-800"
+            />
+            {/* Sort Icon on the left */}
+            <div className="group-hover:text-brand-500 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400 transition-colors">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+                <polyline points="18 14 12 20 6 14"></polyline>
+              </svg>
+            </div>
+          </div>
         </div>
       </div>
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div className="bg-white dark:bg-transparent">
-          {isLoading ? (
-            <div className="p-6 pt-0">
+          {isLoading && !items.length ? (
+            <div className="p-6">
               <SkeletonList />
             </div>
           ) : error ? (
@@ -329,14 +452,14 @@ export function PatientsList() {
               {items.map((p: PatientResponseDto) => (
                 <li
                   key={p.id}
-                  className="group cursor-pointer px-4 py-5 transition-all duration-200 hover:bg-gray-50/50 sm:px-6 dark:hover:bg-white/[0.02]"
+                  className="group cursor-pointer px-4 py-5 transition-all duration-200 hover:bg-gray-50/50 sm:px-6 dark:hover:bg-white/2"
                   onClick={() => navigate(`${ROUTES.PATIENTS}/${p.id}`)}
                 >
                   <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
                     {/* Patient Info Group */}
                     <div className="flex flex-1 items-start gap-4">
                       {/* Avatar With Initials */}
-                      <div className="flex-shrink-0">
+                      <div className="shrink-0">
                         <div className="bg-brand-50 dark:bg-brand-500/10 border-brand-100 dark:border-brand-500/20 flex h-14 w-14 items-center justify-center rounded-2xl border shadow-sm transition-shadow duration-300 group-hover:shadow-md">
                           <span className="text-brand-600 dark:text-brand-400 text-xl font-bold tracking-wider uppercase">
                             {p.surname?.[0]}
@@ -440,7 +563,7 @@ export function PatientsList() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 h-10 w-10 !min-w-[40px] rounded-xl border-gray-200 !p-0 dark:border-gray-700"
+                        className="hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 h-10 w-10 min-w-10! rounded-xl border-gray-200 p-0! dark:border-gray-700"
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(`${ROUTES.PATIENTS}/edit/${p.id}`);
@@ -464,7 +587,7 @@ export function PatientsList() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="hover:!bg-error-50 hover:!text-error-600 hover:!border-error-200 h-10 w-10 !min-w-[40px] rounded-xl border-gray-200 !p-0 dark:border-gray-700"
+                        className="hover:bg-error-50! hover:text-error-600! hover:border-error-200! h-10 w-10 min-w-10! rounded-xl border-gray-200 p-0! dark:border-gray-700"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleOpenModal(p);

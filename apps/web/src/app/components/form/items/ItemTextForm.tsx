@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
+import { useMe } from '@fe/app/hooks/useMe';
 import { EyeScope, FormMode, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
@@ -33,6 +34,8 @@ type ValueType = 'text';
 type ItemTextFormState = {
   itemLabel: string;
   eyeScope: EyeScope;
+  isPersistent: boolean;
+  isRequired: boolean;
   values: { id: string; label: string; type: ValueType }[];
 };
 
@@ -45,6 +48,8 @@ interface ItemTextFormProps {
 export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: user } = useMe();
+  const templateVersionId = user?.build?.templateVersionId ?? 1;
 
   const ValueSchema = useMemo(
     () =>
@@ -60,6 +65,8 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
       z.object({
         itemLabel: z.string().min(1, t('validation:required')),
         eyeScope: z.enum(EyeScope),
+        isPersistent: z.boolean().optional().default(false),
+        isRequired: z.boolean().optional().default(false),
         values: z.array(ValueSchema).min(1, t('validation:addAlmostOneValue')),
       }),
     [t, ValueSchema],
@@ -75,6 +82,8 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
   const emptyState: ItemTextFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
+    isPersistent: false,
+    isRequired: false,
     values: [{ id: generateId(), label: '', type: 'text' }],
   };
 
@@ -82,6 +91,8 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
     return {
       itemLabel: item?.label ?? '',
       eyeScope: (item?.eyeScope as EyeScope) ?? EyeScope.double,
+      isPersistent: item?.isPersistent ?? false,
+      isRequired: item?.isRequired ?? false,
       values:
         Array.isArray(item?.values) && item.values.length
           ? item.values
@@ -116,6 +127,14 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
 
   function setEyeScope(v: EyeScope) {
     setForm((p) => ({ ...p, eyeScope: v }));
+  }
+
+  function setIsPersistent(v: boolean) {
+    setForm((p) => ({ ...p, isPersistent: v }));
+  }
+
+  function setIsRequired(v: boolean) {
+    setForm((p) => ({ ...p, isRequired: v }));
   }
 
   function addValue() {
@@ -206,10 +225,12 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
     if (!res.ok) return;
 
     const payload = {
-      templateVersionId: 1,
+      templateVersionId,
       type: 'text',
       label: res.data.itemLabel,
       eyeScope: res.data.eyeScope,
+      isPersistent: res.data.isPersistent,
+      isRequired: res.data.isRequired,
       values: res.data.values.map((v, seq) => ({
         seq,
         label: v.label,
@@ -236,10 +257,20 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
         queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
       });
 
-      navigate('/items');
-    } catch (e: unknown) {
+      if (mode === 'edit') {
+        navigate(-1);
+      } else {
+        navigate('/items');
+      }
+    } catch (e: any) {
       console.error(e);
-      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      let message = e instanceof Error ? e.message : 'Errore inatteso';
+      
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+      
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }
@@ -250,8 +281,12 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
       <GeneralInfoSection
         itemLabel={form.itemLabel}
         eyeScope={form.eyeScope}
+        isPersistent={form.isPersistent}
+        isRequired={form.isRequired}
         setItemLabel={setItemLabel}
         setEyeScope={setEyeScope}
+        setIsPersistent={setIsPersistent}
+        setIsRequired={setIsRequired}
         error={errors.itemLabel}
       />
 

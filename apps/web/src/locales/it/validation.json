@@ -5,5 +5,6 @@
   "invalidEmail": "Email non valida",
   "addAlmostOneValue": "Inserisci almeno un valore",
   "pswMinCharacters": "La password deve avere almeno {{value}} caratteri",
-  "pswNotMatch": "Le password non coincidono"
+  "pswNotMatch": "Le password non coincidono",
+  "unexpectedError": "Errore inatteso"
 }

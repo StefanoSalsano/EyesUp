@@ -9,12 +9,12 @@ export async function visitLoader({ params }: { params: { patientId?: string; vi
   const visitId = params.visitId;
   if (!patientId || !visitId) throw redirect(ROUTES.PATIENTS);
 
-  const patient = await queryClient.ensureQueryData({
+  const patient = await queryClient.fetchQuery({
     queryKey: ['patient', patientId],
     queryFn: () => getPatientByIdApi(patientId),
   });
 
-  const visit = await queryClient.ensureQueryData({
+  const visit = await queryClient.fetchQuery({
     queryKey: ['visit', visitId],
     queryFn: () => getVisitByIdApi(visitId),
   });

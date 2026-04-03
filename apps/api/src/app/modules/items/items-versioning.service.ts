@@ -54,6 +54,12 @@ export class ItemsVersioningService {
       },
     });
 
+    // Update any builds currently using this template to the new one
+    await this.db.prisma.build.updateMany({
+      where: { templateVersionId: oldVersionId },
+      data: { templateVersionId: newVersion.id },
+    });
+
     const rootItems = await this.db.prisma.itemDef.findMany({
       where: {
         templateVersionId: oldVersionId,
@@ -121,6 +127,8 @@ export class ItemsVersioningService {
           dataJson: v.dataJson as Prisma.InputJsonValue,
           metaJson: v.metaJson as Prisma.InputJsonValue,
           def: v.def,
+          isPersistent: v.isPersistent,
+          isRequired: v.isRequired,
           dictionaryId: v.dictionaryId,
         })),
       });

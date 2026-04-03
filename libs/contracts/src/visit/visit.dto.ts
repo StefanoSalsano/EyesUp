@@ -10,7 +10,10 @@ export class VisitResponseDto {
   status!: VisitStatus;
   createdAt!: string;
   updatedAt!: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   closedBy?: string | null;
+  closedAt?: string | null;
 }
 
 export class VisitListQueryDto {

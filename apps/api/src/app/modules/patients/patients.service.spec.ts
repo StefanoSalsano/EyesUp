@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PatientsService } from './patients.service';
 import { PrismaService } from '@eyesup/db';
 import { ConfigModule } from '@nestjs/config';
-import { PatientGender } from '@eyesup/contracts';
+import { PatientGender, PatientResponseDto } from '@eyesup/contracts';
 
 describe('PatientsService', () => {
   let service: PatientsService;
@@ -23,10 +23,11 @@ describe('PatientsService', () => {
 
   it('CRUD patient', async () => {
     // CREATE
+    const cf = `TEST_CF_${Date.now()}`;
     const created = await service.create({
       name: 'Mario',
       surname: 'Rossi',
-      fiscalCode: `TEST_CF_${Date.now()}`,
+      fiscalCode: cf,
       gender: PatientGender.Male,
       ethnicity: 'EU',
       birthDate: new Date('1990-01-01').toISOString(),
@@ -54,5 +55,138 @@ describe('PatientsService', () => {
     // DELETE
     const deleted = await service.remove(patientId);
     expect(deleted.id).toBe(patientId);
+  });
+
+  describe('Validation & Constraints', () => {
+    it('should throw ConflictException on duplicate fiscalCode', async () => {
+      const cf = `DUP_CF_${Date.now()}`;
+      const dto = {
+        name: 'John',
+        surname: 'Doe',
+        fiscalCode: cf,
+        gender: PatientGender.Male,
+        ethnicity: 'EU',
+        birthDate: new Date('1980-05-05').toISOString(),
+        birthPlace: 'London',
+        email: 'john@doe.com',
+        phoneCountry: '+44',
+        phoneMain: '12345678',
+        formattedAddress: 'London',
+        info: null,
+      };
+
+      await service.create(dto);
+      await expect(service.create(dto)).rejects.toThrow(); // Should be ConflictException
+    });
+  });
+
+  describe('Search & Filters', () => {
+    let p1: PatientResponseDto, p2: PatientResponseDto;
+
+    beforeAll(async () => {
+      p1 = await service.create({
+        name: 'Gianluca',
+        surname: 'Vialli',
+        fiscalCode: `VIAL90_${Date.now()}`,
+        gender: PatientGender.Male,
+        ethnicity: 'IT',
+        birthDate: new Date('1964-07-09').toISOString(),
+        birthPlace: 'Cremona',
+        email: 'vialli@samp.it',
+        phoneCountry: '+39',
+        phoneMain: '111',
+        formattedAddress: 'Cremona',
+        info: null,
+      });
+      p2 = await service.create({
+        name: 'Roberto',
+        surname: 'Mancini',
+        fiscalCode: `MANC91_${Date.now()}`,
+        gender: PatientGender.Male,
+        ethnicity: 'IT',
+        birthDate: new Date('1964-11-27').toISOString(),
+        birthPlace: 'Jesi',
+        email: 'mancini@samp.it',
+        phoneCountry: '+39',
+        phoneMain: '222',
+        formattedAddress: 'Jesi',
+        info: null,
+      });
+    });
+
+    afterAll(async () => {
+      await service.remove(p1.id);
+      await service.remove(p2.id);
+    });
+
+    it('should search by name or surname', async () => {
+      const result = await service.findAll({ page: 1, limit: 10, search: 'Gianl' });
+      expect(result.data.some((p) => p.id === p1.id)).toBeTruthy();
+      expect(result.data.some((p) => p.id === p2.id)).toBeFalsy();
+    });
+
+    it('should search by full name (concatenated)', async () => {
+      const result = await service.findAll({ page: 1, limit: 10, search: 'Mancini Rob' });
+      expect(result.data.some((p) => p.id === p2.id)).toBeTruthy();
+    });
+
+    it('should search by fiscal code', async () => {
+      const result = await service.findAll({ page: 1, limit: 10, search: 'MANC91' });
+      expect(result.data.some((p) => p.id === p2.id)).toBeTruthy();
+    });
+
+    it('should return empty list for non-matching search', async () => {
+      const result = await service.findAll({ page: 1, limit: 10, search: 'Zlatan' });
+      expect(result.data.some((p) => p.id === p1.id || p.id === p2.id)).toBeFalsy();
+    });
+  });
+
+  describe('Sorting & Pagination Metadata', () => {
+    it('should sort alphabetically by lastName', async () => {
+      const stamp = Date.now();
+      const a = await service.create({
+        name: 'Z',
+        surname: 'Z-Surname',
+        fiscalCode: `Z_${stamp}`,
+        gender: PatientGender.Other,
+        ethnicity: 'X',
+        birthDate: new Date().toISOString(),
+        birthPlace: 'X',
+        email: 'z@test.it',
+        phoneCountry: '1',
+        phoneMain: '1',
+        formattedAddress: 'X',
+        info: null,
+      });
+      const b = await service.create({
+        name: 'A',
+        surname: 'A-Surname',
+        fiscalCode: `A_${stamp}`,
+        gender: PatientGender.Other,
+        ethnicity: 'X',
+        birthDate: new Date().toISOString(),
+        birthPlace: 'X',
+        email: 'a@test.it',
+        phoneCountry: '1',
+        phoneMain: '1',
+        formattedAddress: 'X',
+        info: null,
+      });
+
+      const result = await service.findAll({ page: 1, limit: 10, sortBy: 'lastName', sortOrder: 'asc' });
+      const indexA = result.data.findIndex((p) => p.id === b.id);
+      const indexZ = result.data.findIndex((p) => p.id === a.id);
+      expect(indexA).toBeLessThan(indexZ);
+
+      await service.remove(a.id);
+      await service.remove(b.id);
+    });
+
+    it('should provide correct pagination meta', async () => {
+      const result = await service.findAll({ page: 1, limit: 1 });
+      expect(result.meta.currentPage).toBe(1);
+      expect(result.meta.totalCount).toBeDefined();
+      expect(result.meta.pageCount).toBeDefined();
+    });
   });
 });

@@ -9,6 +9,8 @@ export class ClinicalValueResponseDto {
   valBool?: boolean | null;
   valNum?: number | null;
   valText?: string | null;
+  isPersistent?: boolean | null; // Included when fetching from a visit with valueDef details
+  code?: string | null; // The invariant code used for mapping values between template versions
   createdAt!: string; // ISO date string
   updatedAt!: string; // ISO date string
 }

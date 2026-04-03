@@ -7,7 +7,7 @@ export async function drugLoader({ params }: { params: { id?: string } }) {
     const id = params.id;
     if (!id) throw redirect(ROUTES.DRUGS);
 
-    const drug = await queryClient.ensureQueryData({
+    const drug = await queryClient.fetchQuery({
         queryKey: ['drug', id],
         queryFn: () => getDrugByIdApi(id),
     });

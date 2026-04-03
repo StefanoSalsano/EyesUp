@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsBoolean } from 'class-validator';
+import { IsOptional, IsString, IsBoolean, IsIn } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { FindAllDto } from '../../../dto/find-all.dto';
 
@@ -19,4 +19,14 @@ export class FindPatientsDto extends FindAllDto {
   @IsOptional()
   @IsString()
   endDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['updatedAt', 'lastVisitDate', 'lastName'])
+  sortBy?: 'updatedAt' | 'lastVisitDate' | 'lastName';
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['asc', 'desc'])
+  sortOrder?: 'asc' | 'desc';
 }

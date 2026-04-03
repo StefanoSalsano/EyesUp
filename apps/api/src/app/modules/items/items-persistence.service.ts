@@ -189,6 +189,8 @@ export class ItemsPersistenceService {
         dataJson: v.dataJson ?? null,
         metaJson: v.metaJson ?? null,
         def: v.def ?? null,
+        isPersistent: v.isPersistent ?? false,
+        isRequired: v.isRequired ?? false,
         dictionaryId: v.dictionaryId ?? null,
       })) ?? []
     );
@@ -231,6 +233,8 @@ export class ItemsPersistenceService {
           dataJson: (v.dataJson as Prisma.InputJsonValue) ?? null,
           metaJson: (v.metaJson as Prisma.InputJsonValue) ?? null,
           def: v.def ?? null,
+          isPersistent: v.isPersistent ?? false,
+          isRequired: v.isRequired ?? false,
           dictionaryId: v.dictionaryId ?? null,
         })),
       });

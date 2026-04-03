@@ -89,9 +89,50 @@ wait_for_api_container
 
 # ✅ PREVIEW: usa .env.preview
 run_with_retry "Prisma generate (preview)" pnpm prisma:generate:pre
+
+# RIPRISTINO DATABASE DA DUMP (Velocizzazione)
+DUMP_FILE="resources/db-dump/dump.backup"
+if [ -f "$DUMP_FILE" ]; then
+  echo "📂 Dump file trovato in $DUMP_FILE. Avvio ripristino veloce..."
+  
+  # Estraiamo solo le variabili necessarie senza sporcare l'ambiente globale
+  LOCAL_PGUSER=$(grep '^PGUSER=' "$ENV_FILE" | cut -d'=' -f2)
+  LOCAL_PGDATABASE=$(grep '^PGDATABASE=' "$ENV_FILE" | cut -d'=' -f2)
+  
+  echo "⏳ Reset del database $LOCAL_PGDATABASE per una pulizia totale..."
+  
+  # Usiamo psql per eliminare e ricreare il database. 
+  docker exec -i "${TRAEFIK_ROUTER}-postgres" psql -U "${LOCAL_PGUSER:-eyesup}" -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${LOCAL_PGDATABASE:-eyesup}';" || true
+  docker exec -i "${TRAEFIK_ROUTER}-postgres" psql -U "${LOCAL_PGUSER:-eyesup}" -d postgres -c "DROP DATABASE IF EXISTS ${LOCAL_PGDATABASE:-eyesup};"
+  docker exec -i "${TRAEFIK_ROUTER}-postgres" psql -U "${LOCAL_PGUSER:-eyesup}" -d postgres -c "CREATE DATABASE ${LOCAL_PGDATABASE:-eyesup} OWNER ${LOCAL_PGUSER:-eyesup};"
+
+  echo "⏳ Ripristino dati dal dump (formato Custom)..."
+  # Usiamo --verbose per vedere cosa succede
+  cat "$DUMP_FILE" | docker exec -i "${TRAEFIK_ROUTER}-postgres" pg_restore \
+    -v \
+    -U "${LOCAL_PGUSER:-eyesup}" \
+    -d "${LOCAL_PGDATABASE:-eyesup}" \
+    --no-owner \
+    --no-privileges 2>&1 | tee /tmp/pg_restore.log || {
+      echo "⚠️ pg_restore ha riportato avvisi o errori. Controlla /tmp/pg_restore.log nel container."
+    }
+  
+  # Verifica se sono state create tabelle
+  echo "📊 Conteggio tabelle nel database ${LOCAL_PGDATABASE}:"
+  docker exec -i "${TRAEFIK_ROUTER}-postgres" psql -U "${LOCAL_PGUSER:-eyesup}" -d "${LOCAL_PGDATABASE:-eyesup}" -c "SELECT count(*) as total_tables FROM information_schema.tables WHERE table_schema = 'public';"
+
+  # Piccolo soffio di vita per permettere a Postgres di riprendersi
+  sleep 2
+  
+  # Verifichiamo che l'API sia ancora sani e pronta
+  wait_for_db
+  wait_for_api_container
+else
+  echo "⚠️ Dump file non trovato in $DUMP_FILE, eseguo il seeding tradizionale..."
+  run_with_retry "DB seed (preview)" pnpm db:seed:pre
+fi
+
+# Dopo il restore (o il seed), eseguiamo le migrazioni per allineare lo schema
 run_with_retry "Prisma migrate deploy (preview)" pnpm prisma:migrate:deploy:pre
-echo "🌱 Avvio seeding del database (preview)..."
-run_with_retry "DB seed (preview)" pnpm db:seed:pre
-echo "✅ Seeding completato con successo"
 
 echo "✅ Preview UP completata"

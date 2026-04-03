@@ -6,7 +6,7 @@ import Input from '../../../components/form/input/InputField';
 import Button from '../../../components/ui/button/Button';
 import { EyeCloseIcon, EyeIcon } from '../../../icons';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 
@@ -33,14 +33,14 @@ export function PasswordUpdateForm({ onSuccess }: { onSuccess?: () => void }) {
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       });
-      toast.success(t('passwordForm.messages.success'));
+      notifyHelper.success(t('passwordForm.title'), t('passwordForm.messages.success'));
       reset(); // pulisci i campi dopo un successo
       onSuccess?.();
     } catch (err: unknown) {
       if (isAxiosError(err) && err.response?.status === 403) {
         setError('currentPassword', { type: 'server', message: 'passwordForm.messages.incorrect' });
       } else {
-        toast.error(t('passwordForm.messages.error'));
+        notifyHelper.error(t('passwordForm.title'), t('passwordForm.messages.error'));
       }
     }
   };

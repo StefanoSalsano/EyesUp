@@ -4,7 +4,8 @@ import { z } from 'zod';
 
 export const updateProfileSchema = z.object({
   name: z.string().min(2, 'validation.nameMin').max(100),
-  email: z.string().email('validation.emailInvalid'),
+  surname: z.string().min(2, 'validation.nameMin').max(100),
+  email: z.email('validation.emailInvalid'),
 });
 
 export const updatePasswordSchema = z.object({
@@ -21,7 +22,7 @@ export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
 
 export function useUpdateProfile() {
   const qc = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (payload: UpdateProfileInput) => {
       const { data } = await http.post('/auth/profile', payload);
@@ -50,3 +51,18 @@ export function useCheckEmail() {
     },
   });
 }
+
+export function useConfirmEmailChange() {
+  return useMutation({
+    mutationFn: async (token: string) => {
+      const { data } = await http.post<{
+        ok: boolean;
+        email: string;
+      }>('/auth/confirm-email-change', { token });
+      return data;
+    },
+  });
+}
+
+
+

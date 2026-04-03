@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Label from '../form/Label';
 import Input from '../form/input/InputField';
@@ -53,9 +54,11 @@ export default function ResetPasswordForm() {
       navigate('/signin');
     },
     onError: (err: unknown) => {
-      const anyErr = err as { response?: { data?: any } };
-      const msg = anyErr?.response?.data?.message;
-      notifyHelper.error(t('auth:reset.error'), msg);
+      const axiosErr = err as AxiosError<{ message?: string | string[] }>;
+      let msg = axiosErr?.response?.data?.message;
+      if (Array.isArray(msg)) msg = msg[0];
+
+      notifyHelper.error(t('auth:reset.error'), msg || t('validation:unexpectedError'));
     },
   });
 
@@ -97,12 +100,12 @@ export default function ResetPasswordForm() {
                 </div>
                 <div>
                   <Label>
-                    {t('form:auth:confirmPsw.label')} <span className="text-error-500">*</span>{' '}
+                    {t('forms:auth.confirmPsw.label')} <span className="text-error-500">*</span>{' '}
                   </Label>
                   <div className="relative">
                     <Input
                       type={showPasswords ? 'text' : 'password'}
-                      placeholder={t('form:auth:confirmPsw.placeholder')}
+                      placeholder={t('forms:auth.confirmPsw.placeholder')}
                       {...register('confirmPassword')}
                       aria-invalid={!!errors.confirmPassword}
                       error={!!errors.confirmPassword}
@@ -117,7 +120,7 @@ export default function ResetPasswordForm() {
                     {errors.root.message}
                   </div>
                 )}
-                <Switch label="Mostra Password" defaultChecked={showPasswords} onChange={setShowPasswords} />
+                <Switch label={t('auth:showPassword')} defaultChecked={showPasswords} onChange={setShowPasswords} />
                 <Button
                   className="w-full"
                   size="sm"

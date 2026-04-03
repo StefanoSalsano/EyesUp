@@ -160,6 +160,11 @@ export async function importValues(prisma: PrismaClient, legacyItemIdToItemDefId
     const seq = toInt(pick(r, 'seq'), 0) ?? 0;
     const type = normStr(pick(r, 'type')) || 'unknown';
 
+    if (type === 'space' || label.toUpperCase() === 'SPACE') {
+      skipped++;
+      continue;
+    }
+
     const min = toFloatOrNull(pick(r, 'min'));
     const max = toFloatOrNull(pick(r, 'max'));
     const interval = toFloatOrNull(pick(r, 'interval'));

@@ -294,4 +294,92 @@ describe('ItemsService', () => {
       expect(r2.seq).toBe(2);
     });
   });
+
+  describe('Additional Functionality', () => {
+    it('should find all items with pagination', async () => {
+      await service.create({
+        templateVersionId: TEST_TEMPLATE_ID,
+        label: 'FindMe',
+        type: 'text',
+        values: [{ label: 'v', type: 'text' }],
+      });
+
+      const result = await service.findAll({ page: 1, limit: 10 });
+      expect(result.data).toBeDefined();
+      expect(result.meta).toBeDefined();
+      expect(result.data.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('should get the item tree', async () => {
+      await service.create({
+        templateVersionId: TEST_TEMPLATE_ID,
+        label: 'TreeItem',
+        type: 'text',
+        values: [{ label: 'v', type: 'text' }],
+      });
+
+      const tree = await service.getTree(TEST_TEMPLATE_ID, {});
+      expect(tree.items).toBeDefined();
+      expect(tree.items.length).toBeGreaterThanOrEqual(1);
+    });
+  });
+
+  describe('Versioning & Forking', () => {
+    it('should fork the template when modifying a used version', async () => {
+      // Create a patient first
+      const patient = await prisma.prisma.patient.create({
+        data: {
+          name: 'Test',
+          surname: 'Patient',
+          fiscalCode: `TSTPAT${Date.now()}`,
+          gender: 'M',
+          ethnicity: 'Caucasian',
+          birthDate: new Date(),
+          birthPlace: 'TestCity',
+        },
+      });
+
+      // 1. Create an item in the current version
+      const item = await service.create({
+        templateVersionId: TEST_TEMPLATE_ID,
+        label: 'Original Item',
+        type: 'text',
+        values: [{ label: 'v', type: 'text' }],
+      });
+
+      // 2. Create a Visit using this template version to "lock" it
+      const visit = await prisma.prisma.visit.create({
+        data: {
+          templateVersionId: TEST_TEMPLATE_ID,
+          patientId: patient.id,
+          date: new Date(),
+          status: 'draft',
+        },
+      });
+
+      // 3. Update the item - this should trigger a fork
+      const updated = await service.update(item.id, { label: 'Forked Label' });
+
+      // 4. Verify version changed
+      expect(updated.templateVersionId).not.toBe(TEST_TEMPLATE_ID);
+      expect(updated.label).toBe('Forked Label');
+
+      // 5. Verify the old version still has the old item label
+      const oldVersionItem = await prisma.prisma.itemDef.findUnique({ where: { id: item.id } });
+      expect(oldVersionItem?.label).toBe('Original Item');
+
+      // Cleanup
+      await prisma.prisma.visit.delete({ where: { id: visit.id } });
+      await prisma.prisma.patient.delete({ where: { id: patient.id } });
+
+      // Cleanup the NEW template version created by the fork
+      await prisma.prisma.valueDef.deleteMany({
+        where: { itemDef: { templateVersionId: updated.templateVersionId } },
+      });
+      await prisma.prisma.itemDef.deleteMany({
+        where: { templateVersionId: updated.templateVersionId },
+      });
+      await prisma.prisma.templateVersion.delete({ where: { id: updated.templateVersionId } });
+    });
+  });
 });

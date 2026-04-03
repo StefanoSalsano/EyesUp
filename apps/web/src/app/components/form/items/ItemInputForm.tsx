@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
+import { useMe } from '@fe/app/hooks/useMe';
 import { EyeScope, FormMode, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
@@ -40,6 +41,8 @@ type ItemInputFormState = {
     min?: number;
     max?: number;
     interval?: number;
+    isPersistent?: boolean;
+    isRequired?: boolean;
   }[];
 };
 
@@ -52,6 +55,8 @@ interface ItemInputFormProps {
 export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: user } = useMe();
+  const templateVersionId = user?.build?.templateVersionId ?? 1;
 
   const ValueSchema = useMemo(
     () =>
@@ -59,6 +64,8 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
         z.object({
           label: z.string().min(1, t('validation:required')),
           type: z.enum(['float', 'float(2,2)', 'integer(3)', 'note']),
+          isPersistent: z.boolean().optional().default(false),
+          isRequired: z.boolean().optional().default(false),
         }),
         z.object({
           label: z.string().min(1, t('validation:required')),
@@ -66,6 +73,8 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
           min: z.number(),
           max: z.number(),
           interval: z.number().positive(),
+          isPersistent: z.boolean().optional().default(false),
+          isRequired: z.boolean().optional().default(false),
         }),
       ]),
     [t],
@@ -91,7 +100,7 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
   const emptyState: ItemInputFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
-    values: [{ id: generateId(), label: '', type: 'float' }],
+    values: [{ id: generateId(), label: '', type: 'float', isPersistent: false, isRequired: false }],
   };
 
   const normalizeNumber = useCallback((v: unknown) => {
@@ -122,8 +131,10 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
                 min: normalizeNumber(v.min) || 0,
                 max: normalizeNumber(v.max) || 1,
                 interval: normalizeNumber(v.interval) || 0.1,
+                isPersistent: v.isPersistent ?? false,
+                isRequired: v.isRequired ?? false,
               }))
-            : [{ id: generateId(), label: '', type: fallbackType }],
+            : [{ id: generateId(), label: '', type: fallbackType, isPersistent: false, isRequired: false }],
       };
     },
     [normalizeNumber],
@@ -163,6 +174,8 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
           min: 0,
           max: 1,
           interval: 0.1,
+          isPersistent: false,
+          isRequired: false,
         },
       ],
     }));
@@ -260,7 +273,7 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
     if (!res.ok) return;
 
     const payload = {
-      templateVersionId: 1,
+      templateVersionId,
       type: 'input',
       label: res.data.itemLabel,
       eyeScope: res.data.eyeScope,
@@ -269,6 +282,8 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
           seq,
           label: v.label,
           type: v.type,
+          isPersistent: v.isPersistent,
+          isRequired: v.isRequired,
         };
         if (v.type === 'picker') {
           return {
@@ -301,10 +316,20 @@ export function ItemInputForm({ mode, itemId, initialData }: ItemInputFormProps)
         queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
       });
 
-      navigate('/items');
-    } catch (e: unknown) {
+      if (mode === 'edit') {
+        navigate(-1);
+      } else {
+        navigate('/items');
+      }
+    } catch (e: any) {
       console.error(e);
-      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      let message = e instanceof Error ? e.message : 'Errore inatteso';
+      
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+      
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }

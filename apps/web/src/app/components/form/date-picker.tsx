@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import flatpickr from 'flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import Label from './Label';
@@ -7,6 +7,7 @@ import Hook = flatpickr.Options.Hook;
 import DateOption = flatpickr.Options.DateOption;
 import * as React from 'react';
 import { Italian } from 'flatpickr/dist/l10n/it';
+import Instance = flatpickr.Instance;
 
 type PropsType = {
   id: string;
@@ -22,6 +23,19 @@ type PropsType = {
   maxDate?: DateOption;
 };
 
+// Helper to handle date parsing/formatting consistently
+const parseDate = (d: DateOption | undefined): Date | undefined => {
+  if (!d) return undefined;
+  if (d instanceof Date) {
+    return isNaN(d.getTime()) ? undefined : d;
+  }
+  if (typeof d === 'string') {
+    const date = new Date(d);
+    return isNaN(date.getTime()) ? undefined : date;
+  }
+  return undefined;
+};
+
 export default function DatePicker({
   id,
   mode,
@@ -35,28 +49,70 @@ export default function DatePicker({
   minDate,
   maxDate,
 }: PropsType) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fpInstance = useRef<Instance | null>(null);
+
+  // Initial build
   useEffect(() => {
-    const flatPickr = flatpickr(`#${id}`, {
+    if (!inputRef.current) return;
+
+    fpInstance.current = flatpickr(inputRef.current, {
       mode: mode || 'single',
       static: true,
       monthSelectorType: 'static',
       locale: Italian,
       allowInput: true,
-      dateFormat: 'Y-m-d',
-      altInput: true,
-      altFormat: 'd/m/Y',
-      defaultDate,
-      minDate,
-      maxDate,
-      onChange,
+      dateFormat: 'd/m/Y', // User friendly format
+      defaultDate: parseDate(defaultDate),
+      minDate: parseDate(minDate),
+      maxDate: parseDate(maxDate),
+      onChange: (selectedDates, _, instance) => {
+        if (onChange) {
+          // Internal value is always Y-m-d for the API/Parents
+          const internalValue = selectedDates[0] ? instance.formatDate(selectedDates[0], 'Y-m-d') : '';
+          if (typeof onChange === 'function') {
+            (onChange as (selectedDates: Date[], dateStr: string, instance: Instance) => void)(
+              selectedDates,
+              internalValue,
+              instance
+            );
+          }
+        }
+      },
     });
 
     return () => {
-      if (!Array.isArray(flatPickr)) {
-        flatPickr.destroy();
+      if (fpInstance.current) {
+        fpInstance.current.destroy();
+        fpInstance.current = null;
       }
     };
-  }, [mode, onChange, id, defaultDate, minDate, maxDate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Incremental updates without rebuilding the whole input
+  useEffect(() => {
+    if (fpInstance.current) {
+      fpInstance.current.set('minDate', parseDate(minDate));
+    }
+  }, [minDate]);
+
+  useEffect(() => {
+    if (fpInstance.current) {
+      fpInstance.current.set('maxDate', parseDate(maxDate));
+    }
+  }, [maxDate]);
+
+  useEffect(() => {
+    if (fpInstance.current) {
+      const parsed = parseDate(defaultDate);
+      if (parsed) {
+        fpInstance.current.setDate(parsed, false);
+      } else {
+        fpInstance.current.clear();
+      }
+    }
+  }, [defaultDate]);
 
   return (
     <div>
@@ -64,6 +120,7 @@ export default function DatePicker({
 
       <div className="relative">
         <input
+          ref={inputRef}
           id={id}
           placeholder={placeholder}
           className={`shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/20 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${

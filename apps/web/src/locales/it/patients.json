@@ -6,7 +6,7 @@
     "empty": "Nessun paziente trovato.",
     "emptySearch": "Nessun paziente corrisponde ai criteri di ricerca.",
     "clear": "Pulisci filtri",
-    "searchPlaceholder": "Cerca per nome o cognome...",
+    "searchPlaceholder": "Cerca per nome, cognome o codice fiscale...",
     "draftVisitFilter": "Pazienti con visite in bozze",
     "startDateFilter": "Da data visita",
     "endDateFilter": "A data visita",
@@ -23,6 +23,7 @@
     "noVisits": "Non ci sono visite registrate per questo paziente.",
     "lastUpdate": "Ultimo aggiornamento",
     "addVisit": "Aggiungi visita",
+    "editVisit": "Modifica visita",
     "patientPersonalData": "Anagrafica paziente",
     "visitOf": "Visita del",
     "visitDetails": "Dettagli visita",
@@ -56,5 +57,21 @@
     "success": "Paziente eliminato",
     "error": "Impossibile cancellare il paziente",
     "areYouSure": "Sei sicuro di voler eliminare il paziente <b>{{name}} {{surname}}</b>"
+  },
+  "visit": {
+    "dropFilesHint": "Lascia i file per aggiungerli alla visita",
+    "isPersistentBadge": "Valore persistente",
+    "isRequiredBadge": "Obbligatorio",
+    "missingRequiredTitle": "Campi obbligatori mancanti",
+    "delete": "Elimina Visita",
+    "deleteConfirmTitle": "Elimina Visita",
+    "deleteConfirmText": "Sei sicuro di voler eliminare questa visita? Tutte le informazioni, i valori e i file allegati verranno persi. Questa azione non può essere annullata.",
+    "deleteSuccess": "Visita eliminata con successo",
+    "deleteError": "Errore durante l'eliminazione della visita",
+    "close": "Chiudi Visita",
+    "closeConfirmTitle": "Chiudi Visita",
+    "closeConfirmText": "Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l'operatore che l'ha chiusa. La visita rimarrà comunque modificabile.",
+    "closeSuccess": "Visita chiusa con successo",
+    "closeError": "Errore durante la chiusura della visita"
   }
 }

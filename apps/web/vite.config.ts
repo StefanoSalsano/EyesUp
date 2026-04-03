@@ -5,7 +5,7 @@ import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 import svgr from 'vite-plugin-svgr';
 
 export default defineConfig(() => ({
-  base: './',
+  base: '/',
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/web',
   server: {

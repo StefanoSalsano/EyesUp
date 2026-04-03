@@ -10,12 +10,19 @@ import { ListIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/router/routes';
 import Badge from '@fe/app/components/ui/badge/Badge';
 import { VisitEditor } from './VisitEditor';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, InfiniteData } from '@tanstack/react-query';
+import { Pagination, VisitResponseDto } from '@eyesup/contracts';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { getLastVisitPersistentValuesApi, getLatestTemplateApi } from '@fe/app/api/visits.api';
+
+// Flag per disabilitare il limite di una visita al giorno (utile per i test, da configurare nell'env)
+const ALLOW_MULTIPLE_VISITS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_VISITS === 'true';
 
 export function PatientDetails() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'visits' | 'info'>('visits');
   const [isVisitEditorOpen, setIsVisitEditorOpen] = useState(false);
+  const [persistentInitialValues, setPersistentInitialValues] = useState<Record<string, string | number | boolean>>({});
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -31,6 +38,43 @@ export function PatientDetails() {
   };
 
   const { patient } = useLoaderData() as { id: string; patient: PatientResponseDto };
+
+  const handleAddVisitClick = async () => {
+    const queries = queryClient.getQueriesData<InfiniteData<Pagination<VisitResponseDto>>>({
+      queryKey: ['visits', patient.id],
+    });
+
+    let hasVisitToday = false;
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+
+    for (const [, visitsData] of queries) {
+      if (visitsData && visitsData.pages) {
+        const found = visitsData.pages.some(page =>
+          page.data.some(visit => visit.date.startsWith(todayStr))
+        );
+        if (found) {
+          hasVisitToday = true;
+          break;
+        }
+      }
+    }
+
+    if (!ALLOW_MULTIPLE_VISITS_PER_DAY && hasVisitToday) {
+      notifyHelper.error(
+        t('error', 'Errore'),
+        t('patients:visit.duplicateError', 'Non è possibile creare più di una visita per lo stesso paziente nello stesso giorno.')
+      );
+      return;
+    }
+
+    // Carica i valori persistenti dall'ultima visita del paziente
+    const { id: latestTemplateId } = await getLatestTemplateApi();
+    const persistent = await getLastVisitPersistentValuesApi(patient.id, latestTemplateId);
+    setPersistentInitialValues(persistent);
+
+    setIsVisitEditorOpen(true);
+  };
 
   // No loading/error handling needed inside component with loaders (usually)
   // unless we want to handle partial data, but here loader blocks.
@@ -171,7 +215,7 @@ export function PatientDetails() {
             >
               {t('patients:page.edit')}
             </Button>
-            <Button variant="primary" size="sm" onClick={() => setIsVisitEditorOpen(true)}>
+            <Button variant="primary" size="sm" onClick={handleAddVisitClick}>
               {t('patients:page.addVisit')}
             </Button>
           </div>
@@ -225,6 +269,8 @@ export function PatientDetails() {
           queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
         }}
         patientId={patient.id}
+        initialValues={persistentInitialValues}
+        status="draft"
       />
     </>
   );

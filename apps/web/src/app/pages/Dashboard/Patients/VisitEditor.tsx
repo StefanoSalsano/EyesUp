@@ -1,7 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '@fe/app/components/ui/button/Button';
 import { useTranslation } from 'react-i18next';
-import { updateVisitApi, createVisitApi, getLatestTemplateApi, getVisitFilesApi, deleteVisitFileApi } from '@fe/app/api/visits.api';
+import {
+  createVisitApi,
+  deleteVisitFileApi,
+  getLatestTemplateApi,
+  getVisitFilesApi,
+  updateVisitApi
+} from '@fe/app/api/visits.api';
 import { itemsTreeApi } from '@fe/app/api/items.api';
 import { ItemTreeNodeDto, VisitFileResponseDto } from '@eyesup/contracts';
 import { getStorageUrl } from '@fe/app/api/http/axios';
@@ -11,6 +17,7 @@ import { EditorItemRenderer } from './VisitEditorComponents/EditorItemRenderer';
 import { EditorItemList } from './VisitEditorComponents/EditorItemList';
 import { useDropzone } from 'react-dropzone';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
 
 interface VisitEditorProps {
   isOpen: boolean;
@@ -21,6 +28,98 @@ interface VisitEditorProps {
   initialValues?: Record<string, string | number | boolean>;
   template?: ItemTreeNodeDto[];
   initialNodeId?: number;
+  status?: string;
+}
+
+interface ValidationErrors {
+  missingValues: string[];
+  missingNodes: number[];
+}
+
+/**
+ * Scorre ricorsivamente il template tree e raccoglie keys e nodi mancanti per i ValueDef
+ * marcati come isRequired === true che non hanno un valore compilato nei `values` correnti.
+ *
+ * Gestisce le chiavi composite usate dall'editor:
+ *   - input/text/picker:  `${id}_${eye}`
+ *   - checkbutton:        `${id}_${eye}_bool`  (EditorItemList.handleBoolChange)
+ *   - checkbutton_year/text: `${id}_${eye}_bool` + `${id}_${eye}_text`
+ *   - note:               `${id}_${eye}_text`
+ */
+function getValidationErrors(
+  nodes: ItemTreeNodeDto[],
+  values: Record<string, string | number | boolean>,
+): ValidationErrors {
+  const missingValues: string[] = [];
+  const missingNodes = new Set<number>();
+
+
+  function isValueFilled(id: number, eye: string, type: string): boolean {
+    const baseKey = `${id}_${eye}`;
+    const boolKey = `${baseKey}_bool`;
+    const textKey = `${baseKey}_text`;
+    const t = type?.toLowerCase();
+
+    if (t === 'checkbutton') {
+      // If interacted, use boolKey, otherwise fallback to baseKey
+      return values[boolKey] !== undefined ? values[boolKey] === true : values[baseKey] === true;
+    }
+
+    if (t === 'checkbutton_year' || t === 'checkbutton_text') {
+      const isChecked = values[boolKey] !== undefined ? values[boolKey] === true : values[baseKey] === true;
+      const text = values[textKey] !== undefined ? (values[textKey] as string) : ((values[baseKey] as string) || '');
+      return isChecked && text.trim() !== '';
+    }
+
+    if (t === 'note') {
+      const text = values[textKey] !== undefined ? (values[textKey] as string) : ((values[baseKey] as string) || '');
+      return text.trim() !== '';
+    }
+
+    // input, text, picker, float, integer, ecc.
+    const val = values[baseKey];
+    return val !== undefined && val !== null && val !== '' && val !== false;
+  }
+
+  function walk(node: ItemTreeNodeDto, pathIds: number[]): boolean {
+    const currentPath = [...pathIds, node.id];
+    let nodeHasError = false;
+
+    for (const valueDef of node.values ?? []) {
+      if (!valueDef.isRequired) continue;
+
+      const eyeScope = node.eyeScope;
+      const eyes = eyeScope === 'double' ? ['left', 'right'] : ['none'];
+
+      for (const eye of eyes) {
+        if (!isValueFilled(valueDef.id, eye, valueDef.type)) {
+          missingValues.push(`${valueDef.id}_${eye}`);
+          nodeHasError = true;
+        }
+      }
+    }
+
+    for (const child of node.children ?? []) {
+      if (walk(child, currentPath)) {
+        nodeHasError = true;
+      }
+    }
+
+    if (nodeHasError) {
+      currentPath.forEach((id) => missingNodes.add(id));
+      return true;
+    }
+    return false;
+  }
+
+  for (const root of nodes) {
+    walk(root, []);
+  }
+
+  return {
+    missingValues,
+    missingNodes: Array.from(missingNodes),
+  };
 }
 
 export function VisitEditor({
@@ -32,12 +131,14 @@ export function VisitEditor({
   initialValues,
   template,
   initialNodeId,
+  status = 'draft',
 }: VisitEditorProps) {
   const { t } = useTranslation();
   const [tree, setTree] = useState<ItemTreeNodeDto[]>([]);
   const [loading, setLoading] = useState(false);
   // Store values as a flat map with composite keys
   const [values, setValues] = useState<Record<string, string | number | boolean>>({});
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({ missingValues: [], missingNodes: [] });
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [navigationStack, setNavigationStack] = useState<ItemTreeNodeDto[]>([]);
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -87,27 +188,49 @@ export function VisitEditor({
   // Current group is the last item in the stack
   const currentGroup = navigationStack.length > 0 ? navigationStack[navigationStack.length - 1] : null;
 
-  useEffect(() => {
-    if (isOpen) {
-      setHasScrolled(false);
-      if (template) {
-        setTree(template);
-      } else {
-        loadTemplate();
-      }
+  // Keep refs pointing to latest prop values so we can read them inside effects
+  // WITHOUT adding them as dependencies (prevents mid-session resets).
+  const latestInitialValuesRef = useRef(initialValues);
+  const latestTemplateRef = useRef(template);
+  const latestVisitIdRef = useRef(visitId);
+  latestInitialValuesRef.current = initialValues;
+  latestTemplateRef.current = template;
+  latestVisitIdRef.current = visitId;
 
-      if (initialValues) {
-        setValues(initialValues);
-      } else {
-        setValues({});
-      }
-      setPendingFiles([]);
-      setExistingFiles([]);
-      if (visitId) {
-        getVisitFilesApi(visitId).then(setExistingFiles).catch(console.error);
-      }
+  // Track previous isOpen to only initialize when the editor OPENS (false→true),
+  // NOT on every render caused by parent re-renders.
+  const prevIsOpenRef = useRef(false);
+
+  useEffect(() => {
+    const justOpened = isOpen && !prevIsOpenRef.current;
+    prevIsOpenRef.current = isOpen;
+
+    if (!justOpened) return;
+
+    // Read prop values from refs so the effect doesn't depend on their references.
+    const iv = latestInitialValuesRef.current;
+    const tmpl = latestTemplateRef.current;
+    const vid = latestVisitIdRef.current;
+
+    setHasScrolled(false);
+    setSelectedGroupId(null);
+    setNavigationStack([]);
+    setValidationErrors({ missingValues: [], missingNodes: [] });
+
+    if (tmpl) {
+      setTree(tmpl);
+    } else {
+      setTree([]);
+      loadTemplate();
     }
-  }, [isOpen, template, initialValues, visitId]);
+
+    setValues(iv ?? {});
+    setPendingFiles([]);
+    setExistingFiles([]);
+    if (vid) {
+      getVisitFilesApi(vid).then(setExistingFiles).catch(console.error);
+    }
+  }, [isOpen]); // ← ONLY isOpen — prevents mid-session resets on parent re-renders
 
   // Handle initial deep linking (initialNodeId)
   useEffect(() => {
@@ -212,7 +335,16 @@ export function VisitEditor({
     try {
       setLoading(true);
 
-      // Temporary map to aggregate composite values
+      // ── Validazione campi obbligatori ────────────────────────────────────────
+      const errors = getValidationErrors(tree, values);
+      if (errors.missingValues.length > 0) {
+        setValidationErrors(errors);
+        setLoading(false);
+        return;
+      }
+      setValidationErrors({ missingValues: [], missingNodes: [] });
+      // ────────────────────────────────────────────────────────────────────────
+
       const aggregatedValues: Record<
         string,
         {
@@ -249,13 +381,24 @@ export function VisitEditor({
         }
       });
 
-      const valuesArray = Object.values(aggregatedValues).map((agg) => ({
-        ...agg,
-        // Ensure 'value' is present to satisfy strict typing if necessary,
-        // prioritizing text, then num, then bool as the "main" value.
-        // This satisfies the CreateVisitDto requirement for 'value'.
-        value: agg.valText ?? agg.valNum ?? agg.valBool ?? '',
-      }));
+      const valuesArray = Object.values(aggregatedValues)
+        .map((agg) => ({
+          ...agg,
+          // Prioritize text, then num, then bool as the "main" value.
+          value: agg.valText ?? agg.valNum ?? agg.valBool ?? '',
+        }))
+        .filter((agg) => {
+          // If a checkbox is present and explicitly unchecked (false), the item is considered removed
+          // regardless of any leftover text or numeric values.
+          if (agg.valBool === false) return false;
+
+          // Otherwise, only send records with meaningful content.
+          return (
+            agg.valBool === true ||
+            (typeof agg.valText === 'string' && agg.valText !== '') ||
+            agg.valNum != null
+          );
+        });
 
       let savedVisitId = visitId;
       if (visitId) {
@@ -279,8 +422,13 @@ export function VisitEditor({
 
       onSuccess();
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to save visit', error);
+      if (error.response?.status === 400 && error.response?.data?.message) {
+        notifyHelper.error(t('error', 'Errore'), error.response.data.message);
+      } else {
+        notifyHelper.error(t('error', 'Errore'), t('common:genericError', 'Si è verificato un errore imprevisto.'));
+      }
     } finally {
       setLoading(false);
     }
@@ -300,6 +448,16 @@ export function VisitEditor({
       [`${valueDefId}_${eye}`]: val,
     }));
   };
+
+  // Aggiorna dinamicamente gli errori di validazione mentre l'utente compila i campi (se ci sono errori attivi)
+  useEffect(() => {
+    setValidationErrors((prev) => {
+      if (prev.missingValues.length > 0) {
+        return getValidationErrors(tree, values);
+      }
+      return prev;
+    });
+  }, [values, tree]);
 
   // Auto-scroll the sidebar to the selected group when opening via deep link
   useEffect(() => {
@@ -327,6 +485,7 @@ export function VisitEditor({
     // although the top-level iteration is changed.
 
     const itemType = item.type.toLowerCase();
+    const hasError = validationErrors.missingNodes.includes(item.id);
 
     if (itemType === 'father' || itemType === 'list') {
       return (
@@ -334,10 +493,18 @@ export function VisitEditor({
           id={`node-${item.id}`}
           key={item.id}
           onClick={() => pushToStack(item)}
-          className="mb-3 flex cursor-pointer scroll-mt-24 items-center justify-between rounded-lg border border-gray-100 bg-white p-4 transition hover:bg-gray-50 dark:border-gray-800 dark:bg-white/5 dark:hover:bg-white/10"
+          className={classNames(
+            "mb-3 flex cursor-pointer scroll-mt-24 items-center justify-between rounded-lg border p-4 transition",
+            hasError
+              ? "border-red-500 bg-red-50 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/10 dark:hover:bg-red-900/20"
+              : "border-gray-100 bg-white hover:bg-gray-50 dark:border-gray-800 dark:bg-white/5 dark:hover:bg-white/10"
+          )}
         >
-          <span className="font-semibold text-gray-900 dark:text-white">{item.label}</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-gray-400">
+          <div className="flex items-center gap-2">
+            <span className={classNames("font-semibold", hasError ? "text-red-700 dark:text-red-400" : "text-gray-900 dark:text-white")}>{item.label}</span>
+            {hasError && <div className="h-2 w-2 rounded-full bg-red-500" title={t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti')}></div>}
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className={hasError ? "text-red-400" : "text-gray-400"}>
             <path
               d="M9 18L15 12L9 6"
               stroke="currentColor"
@@ -352,7 +519,7 @@ export function VisitEditor({
 
     return (
       <div id={`node-${item.id}`} key={item.id} className="scroll-mt-24">
-        <EditorItemRenderer node={item} values={values} onChange={handleValueChange} />
+        <EditorItemRenderer node={item} values={values} onChange={handleValueChange} validationErrors={validationErrors} />
       </div>
     );
   };
@@ -378,19 +545,21 @@ export function VisitEditor({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">{t('common:dropFilesHere')}</h3>
-              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Lascia i file per aggiungerli alla visita</p>
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t('patients:visit.dropFilesHint')}</p>
             </div>
           </div>
         )}
         {/* Header */}
         <div className="flex items-center justify-between border-b bg-white px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white">{t('patients:page.addVisit')}</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+            {visitId ? t('patients:page.editVisit') : t('patients:page.addVisit')}
+          </h3>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={onClose}>
               {t('common:cancel')}
             </Button>
             <Button variant="primary" size="sm" onClick={handleSave} disabled={loading}>
-              {t('patients:page.saveDraft')}
+              {status === 'closed' ? t('common:save') : t('patients:page.saveDraft')}
             </Button>
           </div>
         </div>
@@ -398,128 +567,150 @@ export function VisitEditor({
         {/* Content Area - Split View */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {/* Sidebar (Navigation) */}
-          <div id="editor-sidebar" className="w-1/4 overflow-y-auto border-r bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-black/20">
-            <nav className="space-y-1">
-              {tree.map((group) => (
-                <button
-                  id={`sidebar-group-${group.id}`}
-                  key={group.id}
-                  onClick={() => setSelectedGroupId(group.id)}
-                  className={classNames(
-                    'flex w-full items-center rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors',
-                    selectedGroupId === group.id
-                      ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-400 border-brand-200 dark:border-brand-800 border'
-                      : 'border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white',
-                  )}
-                >
-                  {group.label}
-                </button>
-              ))}
-            </nav>
+          <div id="editor-sidebar" className="flex w-1/4 flex-col border-r bg-gray-50/50 dark:border-gray-800 dark:bg-black/20">
+            {/* Scrollable Navigation */}
+            <div className="flex-1 overflow-y-auto p-4">
+              <nav className="space-y-1">
+                {tree.map((group) => {
+                  const hasError = validationErrors.missingNodes.includes(group.id);
+                  return (
+                    <button
+                      id={`sidebar-group-${group.id}`}
+                      key={group.id}
+                      onClick={() => setSelectedGroupId(group.id)}
+                      className={classNames(
+                        'flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors',
+                        selectedGroupId === group.id
+                          ? (hasError ? 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800' : 'bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-400 border-brand-200 dark:border-brand-800 border')
+                          : (hasError ? 'border border-transparent text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/10' : 'border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white'),
+                      )}
+                    >
+                      <span>{group.label}</span>
+                      {hasError && <div className="h-2 w-2 rounded-full bg-red-500" title={t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti')}></div>}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
 
-            {/* File Upload Zone / Pending Files */}
-            <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
-              <div className="mb-3 flex items-center justify-between">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Allegati</h4>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                  {pendingFiles.length + existingFiles.length}
-                </span>
+            {/* Fixed Bottom Summary (Legend & Files) */}
+            <div className="border-t border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+              {/* Legend */}
+              <div className="mb-6">
+                <h4 className="mb-3 text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('patients:visit.legend', 'Legenda')}
+                </h4>
+                <div className="flex flex-wrap gap-4">
+                  <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-red-50 text-red-500 ring-1 ring-inset ring-red-500/10 dark:bg-red-900/20 font-bold">*</div>
+                    <span>{t('patients:visit.isRequiredBadge')}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-50 text-sky-500 ring-1 ring-inset ring-sky-500/10 dark:bg-sky-900/20">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
+                        <circle cx="12" cy="12" r="3" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <span>{t('patients:visit.isPersistentBadge')}</span>
+                  </div>
+                </div>
               </div>
 
-              {/* The clickable zone to open file browser manually */}
-              <button
-                onClick={() => {
-                  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
-                  if (input) input.click();
-                }}
-                className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-600 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-brand-800 dark:hover:bg-brand-900/10 dark:hover:text-brand-400"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 4v16m-8-8h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Scegli file...
-              </button>
-
-              {(existingFiles.length > 0 || pendingFiles.length > 0) && (
-                <div className="space-y-2">
-                  {/* Render existing files */}
-                  {existingFiles.map((file) => {
-                    const isImage = file.type === 'image';
-                    const isDeleting = deletingFileIds.has(Number(file.id));
-                    return (
-                      <div key={`existing-${file.id}`} className={classNames("flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900", isDeleting ? "opacity-50 pointer-events-none" : "")}>
-                        <div className="flex w-0 flex-1 items-center gap-2">
-                          {isImage ? (
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
-                              <img src={getStorageUrl(file.path)} alt="" className="h-full w-full object-cover" />
-                            </div>
-                          ) : (
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400">
-                              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                              </svg>
-                            </div>
-                          )}
-                          <span className="truncate text-gray-700 dark:text-gray-300" title={file.filename}>
-                            {file.filename}
-                          </span>
-                          <span className="shrink-0 text-[9px] font-bold tracking-wider text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded uppercase dark:bg-brand-900/30 dark:text-brand-400">Salvato</span>
-                        </div>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); removeExistingFile(Number(file.id)); }}
-                          className="ml-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800 transition disabled:opacity-50"
-                          disabled={isDeleting}
-                        >
-                          {isDeleting ? (
-                            <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                          ) : (
-                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })}
-
-                  {/* Render pending files */}
-                  {pendingFiles.map((file, idx) => {
-                    const isImage = file.type.startsWith('image/');
-                    return (
-                      <div key={`pending-${idx}`} className="flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900">
-                        <div className="flex w-0 flex-1 items-center gap-2">
-                          {isImage ? (
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
-                              <img src={URL.createObjectURL(file)} alt="" className="h-full w-full object-cover" />
-                            </div>
-                          ) : (
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400">
-                              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                              </svg>
-                            </div>
-                          )}
-                          <span className="truncate text-gray-700 dark:text-gray-300" title={file.name}>
-                            {file.name}
-                          </span>
-                          <span className="shrink-0 text-[9px] font-bold tracking-wider text-orange-500 bg-orange-50 px-1.5 py-0.5 rounded uppercase dark:bg-orange-900/30 dark:text-orange-400">Nuovo</span>
-                        </div>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); removeFile(idx); }}
-                          className="ml-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800 transition"
-                        >
-                          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        </button>
-                      </div>
-                    );
-                  })}
+              {/* File Upload Zone */}
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <h4 className="text-xs font-bold tracking-widest text-gray-400 uppercase">{t('common:attachments')}</h4>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
+                    {pendingFiles.length + existingFiles.length}
+                  </span>
                 </div>
-              )}
+
+                <button
+                  onClick={() => {
+                    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+                    if (input) input.click();
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-2 text-xs font-medium text-gray-600 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-brand-800 dark:hover:bg-brand-900/10 dark:hover:text-brand-400"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 4v16m-8-8h16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {t('common:chooseFiles')}
+                </button>
+
+                {(existingFiles.length > 0 || pendingFiles.length > 0) && (
+                  <div className="mt-3 max-h-40 space-y-2 overflow-y-auto pr-1">
+                    {/* Existing Files */}
+                    {existingFiles.map((file) => {
+                      const isImage = file.type === 'image';
+                      const isDeleting = deletingFileIds.has(Number(file.id));
+                      return (
+                        <div key={`existing-${file.id}`} className={classNames("flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900", isDeleting ? "opacity-50" : "")}>
+                          <div className="flex w-0 flex-1 items-center gap-2">
+                            {isImage ? (
+                              <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
+                                <img src={getStorageUrl(file.path)} alt="" className="h-full w-full object-cover" />
+                              </div>
+                            ) : (
+                              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400">
+                                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              </div>
+                            )}
+                            <span className="truncate text-[11px] text-gray-700 dark:text-gray-300" title={file.filename}>
+                              {file.filename}
+                            </span>
+                          </div>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); removeExistingFile(Number(file.id)); }}
+                            className="ml-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800 transition"
+                            disabled={isDeleting}
+                          >
+                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </div>
+                      );
+                    })}
+
+                    {/* Pending Files */}
+                    {pendingFiles.map((file, idx) => {
+                      const isImage = file.type.startsWith('image/');
+                      return (
+                        <div key={`pending-${idx}`} className="flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900">
+                          <div className="flex w-0 flex-1 items-center gap-2">
+                            {isImage ? (
+                              <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
+                                <img src={URL.createObjectURL(file)} alt="" className="h-full w-full object-cover" />
+                              </div>
+                            ) : (
+                              <div className="flex h-6 w-6 items-center justify-center rounded bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400">
+                                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              </div>
+                            )}
+                            <span className="truncate text-[11px] text-gray-700 dark:text-gray-300" title={file.name}>
+                              {file.name}
+                            </span>
+                          </div>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); removeFile(idx); }}
+                            className="ml-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800 transition"
+                          >
+                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -600,7 +791,7 @@ export function VisitEditor({
                       ) : currentGroup.type === 'list' ? (
                         // LIST ITEM: Render the list group using EditorItemList
                         <div id={`node-${currentGroup.id}`} className="scroll-mt-24">
-                          <EditorItemList node={currentGroup} values={values} onChange={handleValueChange} />
+                          <EditorItemList node={currentGroup} values={values} onChange={handleValueChange} validationErrors={validationErrors} />
                         </div>
                       ) : (
                         renderItem(currentGroup)

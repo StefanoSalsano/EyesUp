@@ -10,40 +10,48 @@ import DatePicker from './date-picker';
 import { PhoneInput } from 'react-international-phone';
 import TextArea from './input/TextArea';
 import Button from '../ui/button/Button';
-import { useEffect, useRef } from 'react';
-import i18n from 'i18next';
+import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { removeAttributesNullsHelper } from '@fe/app/helpers/obj.helper';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { EnvelopeIcon } from '@fe/app/icons';
 import { FormMode } from '@eyesup/contracts';
-import { checkFiscalCodeUniqueApi, createPatientApi, updatePatientApi } from '@fe/app/api/patients.api';
+import {
+  checkFiscalCodeUniqueApi,
+  createPatientApi,
+  CreatePatientDto,
+  updatePatientApi,
+} from '@fe/app/api/patients.api';
 import { ROUTES } from '@fe/app/router/routes';
+import { TFunction } from 'i18next';
 
-const t = i18n.t.bind(i18n);
-
-export const patientSchema = z.object({
-  surname: z.string().trim().min(1, t('validation:required')),
-  name: z.string().trim().min(1, t('validation:required')),
-  fiscalCode: z
-    .string()
-    .min(1, t('validation:required'))
-    .transform((s) => s?.toUpperCase().trim())
-    .refine((s) => (s ? /^[A-Z0-9]{8,20}$/.test(s) : true), {
-      message: t('validation:invalidFiscalCode'),
+export const getPatientSchema = (t: TFunction) =>
+  z.object({
+    surname: z.string().trim().min(1, t('validation:required')),
+    name: z.string().trim().min(1, t('validation:required')),
+    fiscalCode: z
+      .string()
+      .min(1, t('validation:required'))
+      .transform((s) => s?.toUpperCase().trim()),
+    gender: z.nativeEnum(PatientGender, {
+      message: t('validation:required'),
     }),
-  gender: z.enum(PatientGender, t('validation:required')),
-  birthDate: z.date(t('validation:required')),
-  birthPlace: z.string().min(1, t('validation:required')),
-  ethnicity: z.enum(PatientEthnicity, t('validation:required')),
-  email: z.email(t('validation:invalidEmail')).optional().or(z.literal('')),
-  phoneCountry: z.string().trim().min(1),
-  phoneMain: z.string().trim().min(8, t('validation:required')),
-  formattedAddress: z.string().trim().optional().or(z.literal('')),
-  info: z.string().trim().optional().or(z.literal('')),
-});
+    birthDate: z.date({
+      message: t('validation:required'),
+    }),
+    birthPlace: z.string().min(1, t('validation:required')),
+    ethnicity: z.nativeEnum(PatientEthnicity, {
+      message: t('validation:required'),
+    }),
+    email: z.email(t('validation:invalidEmail')).optional().or(z.literal('')),
+    phoneCountry: z.string().trim().min(1),
+    phoneMain: z.string().trim().min(8, t('validation:required')),
+    formattedAddress: z.string().trim().optional().or(z.literal('')),
+    info: z.string().trim().optional().or(z.literal('')),
+  });
 
-export type PatientFormData = z.infer<typeof patientSchema>;
+export type PatientFormData = z.infer<ReturnType<typeof getPatientSchema>>;
 
 export function mapPatientToForm(data: PatientResponseDto): Partial<PatientFormData> {
   // Map gender from backend (might be 'M'/'F' or 'male'/'female') to frontend enum
@@ -76,6 +84,9 @@ interface PatientFormProps {
 export function PatientForm(props: PatientFormProps) {
   const { mode, initialData, formKey } = props;
   const navigate = useNavigate();
+  const { t } = useTranslation();
+
+  const patientSchema = useMemo(() => getPatientSchema(t), [t]);
 
   const {
     register,
@@ -142,7 +153,12 @@ export function PatientForm(props: PatientFormProps) {
   });
 
   const onSubmit = async (data: PatientFormData) => {
-    const payload = removeAttributesNullsHelper(data);
+    const formattedData: CreatePatientDto = {
+      ...data,
+      birthDate: data.birthDate.toISOString(),
+    };
+    const payload = removeAttributesNullsHelper(formattedData) as CreatePatientDto;
+
     try {
       if (mode === 'create') {
         await createPatientApi(payload);
@@ -150,13 +166,21 @@ export function PatientForm(props: PatientFormProps) {
       } else if (mode === 'edit' && formKey) {
         await updatePatientApi(payload, formKey);
         await queryClient.invalidateQueries({ queryKey: ['patient', formKey] });
+        await queryClient.invalidateQueries({ queryKey: ['patients'] });
         notifyHelper.success(t('patients:edit.title'), t('patients:edit.success'));
       }
       navigate(ROUTES.PATIENTS);
-    } catch (e: unknown) {
-      console.error(e);
-      const message = e instanceof Error ? e.message : 'Errore inatteso';
-      notifyHelper.error(t('patients:add.title'), message);
+    } catch (e: any) {
+      console.log(e);
+      let message = e instanceof Error ? e.message : t('validation:unexpectedError');
+      
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+
+      const title = mode === 'create' ? t('patients:add.title') : t('patients:edit.title');
+      notifyHelper.error(title, message);
     }
   };
 
@@ -245,9 +269,11 @@ export function PatientForm(props: PatientFormProps) {
             placeholder="dd/mm/yyyy"
             error={!!errors.birthDate}
             hint={errors.birthDate ? errors.birthDate.message : ''}
-            defaultDate={new Date(watch('birthDate'))}
-            onChange={(dates, currentDateString) => {
-              setValue('birthDate', new Date(currentDateString));
+            defaultDate={watch('birthDate')}
+            onChange={(dates) => {
+              if (dates[0]) {
+                setValue('birthDate', dates[0]);
+              }
             }}
           />
         </div>

@@ -73,4 +73,11 @@ export class AuthController {
   reset(@Body() dto: ResetPasswordDto) {
     return this.auth.resetPassword(dto.token, dto.newPassword);
   }
+
+  @Post('confirm-email-change')
+  @HttpCode(200)
+  confirmEmailChange(@Body() dto: { token: string }) {
+    return this.auth.confirmEmailChange(dto.token);
+  }
 }
+

@@ -19,6 +19,9 @@
     "db:seed:dev": "dotenv -e .env.development -- prisma db seed || prisma db seed",
     "db:reset:dev": "dotenv -e .env.development -- prisma migrate reset --skip-seed -f || prisma migrate reset --skip-seed -f",
     "db:reset:seed:dev": "dotenv -e .env.development -- prisma migrate reset || prisma migrate reset",
+    "db:dump:dev": "mv resources/db-dump/dump.backup \"resources/db-dump/dump.backup.$(date +%Y%m%d_%H%M%S)\" 2>/dev/null || true && docker exec eyesup-postgres-dev pg_dump -Fc -U eyesup -d eyesup > resources/db-dump/dump.backup",
+    "db:restore:dev": "docker exec -i eyesup-postgres-dev pg_restore -c -v -U eyesup -d eyesup --no-owner --no-privileges < resources/db-dump/dump.backup",
+    "db:restore:pre": "docker exec -i eyesup-postgres-dev pg_restore -c -v -U eyesup -d eyesup --no-owner --no-privileges < resources/db-dump/dump.backup",
     "db:up:pre": "docker compose --env-file .env.preview -f docker/docker-compose.dev.yaml up -d",
     "db:down:pre": "docker compose --env-file .env.preview -f docker/docker-compose.dev.yaml down",
     "db:seed:pre": "dotenv -e .env.preview -- prisma db seed || prisma db seed",
@@ -159,11 +162,11 @@
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "flatpickr": "^4.6.13",
-    "handlebars": "^4.7.8",
+    "handlebars": "4.7.9",
     "i18next": "^25.7.3",
     "joi": "^18.0.1",
     "multer": "^2.1.1",
-    "nodemailer": "7.0.11",
+    "nodemailer": "8.0.4",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "react": "19.0.0",
@@ -196,5 +199,21 @@
       "react": "^16.8.0 || ^17 || ^18 || ^19",
       "react-dom": "^16.8.0 || ^17 || ^18 || ^19"
     }
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "@parcel/watcher",
+      "@prisma/client",
+      "@prisma/engines",
+      "@scarf/scarf",
+      "@swc/core",
+      "argon2",
+      "bcrypt",
+      "esbuild",
+      "nx",
+      "prisma",
+      "unrs-resolver"
+    ]
   }
 }

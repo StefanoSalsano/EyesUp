@@ -54,4 +54,10 @@ vitest.config.*.timestamp*
 #Docs
 .cursorrules
 docs
+.agents
+
+#Storage
 storage
+
+#Resources
+resources/db-csv

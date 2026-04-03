@@ -13,6 +13,9 @@ import { ModuleRef } from '@nestjs/core';
 import { ItemsService } from '../items/items.service';
 import { VisitDetailsResponseDto, VisitFileResponseDto } from '@eyesup/contracts';
 
+// Flag per disabilitare il limite di una visita al giorno (utile per i test, da configurare nell'env)
+const ALLOW_MULTIPLE_VISITS_PER_DAY = process.env.ALLOW_MULTIPLE_VISITS === 'true';
+
 @Injectable()
 export class VisitsService {
   constructor(
@@ -43,7 +46,10 @@ export class VisitsService {
         date: visit.date.toISOString(),
         createdAt: visit.createdAt.toISOString(),
         updatedAt: visit.updatedAt.toISOString(),
+        createdBy: visit.createdBy,
+        updatedBy: visit.updatedBy,
         closedBy: visit.closedBy,
+        closedAt: visit.closedAt?.toISOString() ?? null,
       })),
       meta,
     };
@@ -80,6 +86,7 @@ export class VisitsService {
 
     const values = await this.db.prisma.clinicalValue.findMany({
       where: { visitId: id },
+      include: { valueDef: { select: { isPersistent: true, code: true } } },
     });
 
     return {
@@ -89,7 +96,10 @@ export class VisitsService {
         date: visit.date.toISOString(),
         createdAt: visit.createdAt.toISOString(),
         updatedAt: visit.updatedAt.toISOString(),
+        createdBy: visit.createdBy,
+        updatedBy: visit.updatedBy,
         closedBy: visit.closedBy,
+        closedAt: visit.closedAt?.toISOString() ?? null,
       },
       template: tree,
       values: values.map((v) => ({
@@ -98,6 +108,8 @@ export class VisitsService {
         createdAt: v.createdAt.toISOString(),
         updatedAt: v.updatedAt.toISOString(),
         eye: v.eye as unknown as EyeSide,
+        isPersistent: v.valueDef?.isPersistent ?? false,
+        code: v.valueDef?.code ?? null,
       })),
     };
   }
@@ -208,7 +220,7 @@ export class VisitsService {
     }
   }
 
-  async create(dto: CreateVisitDto): Promise<VisitResponseDto> {
+  async create(dto: CreateVisitDto, userId?: number): Promise<VisitResponseDto> {
     const patient = await this.db.prisma.patient.findUnique({
       where: { id: dto.patientId },
     });
@@ -225,22 +237,113 @@ export class VisitsService {
       throw new NotFoundException('No template version found. Cannot create visit.');
     }
 
+    // Check for duplicate visit on the same day
+    const targetDate = new Date(dto.date);
+    const startOfDay = new Date(targetDate);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(targetDate);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const existingVisit = await this.db.prisma.visit.findFirst({
+      where: {
+        patientId: dto.patientId,
+        date: {
+          gte: startOfDay,
+          lte: endOfDay,
+        },
+      },
+    });
+
+    if (!ALLOW_MULTIPLE_VISITS_PER_DAY && existingVisit) {
+      throw new BadRequestException('Ci dispiace, esiste già una visita per questo paziente in questa data.');
+    }
+
+    // Retrieve previous visit to inherit persistent values
+    let inheritedValuesToCreate: {
+      patient: { connect: { id: number } };
+      valueDef: { connect: { id: number } };
+      valText: string | null;
+      valNum: number | null;
+      valBool: boolean | null;
+      eye: 'none' | 'left' | 'right';
+    }[] = [];
+    const previousVisit = await this.db.prisma.visit.findFirst({
+      where: { patientId: dto.patientId },
+      orderBy: { date: 'desc' },
+      include: {
+        clinicalValues: {
+          include: {
+            valueDef: {
+              include: { itemDef: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (previousVisit) {
+      const explicitValueDefIds = new Set(dto.values?.map((v) => v.valueDefId) || []);
+
+      const inheritedCv = previousVisit.clinicalValues.filter(
+        (cv) =>
+          cv.valueDef?.isPersistent === true &&
+          !explicitValueDefIds.has(cv.valueDefId)
+      );
+
+      inheritedValuesToCreate = inheritedCv.map((cv) => ({
+        patient: { connect: { id: dto.patientId } },
+        valueDef: { connect: { id: cv.valueDefId } },
+        valText: cv.valText,
+        valNum: cv.valNum,
+        valBool: cv.valBool,
+        eye: (cv.eye as unknown as 'none' | 'left' | 'right') || 'none',
+      }));
+    }
+
+    // Merge explicitly provided values with inherited values
+    const valuesToCreate = [
+      ...(dto.values
+        ? dto.values.map((v) => ({
+            patient: { connect: { id: dto.patientId } },
+            valueDef: { connect: { id: v.valueDefId } },
+            valText: typeof v.value === 'string' ? v.value : null,
+            valNum: typeof v.value === 'number' ? v.value : null,
+            valBool: typeof v.value === 'boolean' ? v.value : null,
+            eye: (v.eye as unknown as 'none' | 'left' | 'right') || 'none',
+          }))
+        : []),
+      ...inheritedValuesToCreate,
+    ];
+
+    let creatorName: string | null = null;
+    let closedBy: string | null = null;
+    let closedAt: Date | null = null;
+
+    if (userId) {
+      const user = await this.db.prisma.user.findUnique({ where: { id: userId } });
+      if (user) {
+        creatorName = [user.name, user.surname].filter(Boolean).join(' ') || user.email;
+      }
+    }
+
+    if (dto.status === 'closed' && creatorName) {
+      closedBy = creatorName;
+      closedAt = new Date();
+    }
+
     const visit = await this.db.prisma.visit.create({
       data: {
         patient: { connect: { id: dto.patientId } },
         date: new Date(dto.date),
         status: (dto.status as unknown as PrismaVisitStatus) ?? PrismaVisitStatus.draft,
         templateVersion: { connect: { id: latestTemplate.id } },
-        ...(dto.values && {
+        createdBy: creatorName,
+        updatedBy: creatorName,
+        closedBy,
+        closedAt,
+        ...(valuesToCreate.length > 0 && {
           clinicalValues: {
-            create: dto.values.map((v) => ({
-              patient: { connect: { id: dto.patientId } },
-              valueDef: { connect: { id: v.valueDefId } },
-              valText: typeof v.value === 'string' ? v.value : null,
-              valNum: typeof v.value === 'number' ? v.value : null,
-              valBool: typeof v.value === 'boolean' ? v.value : null,
-              eye: (v.eye as unknown as 'none' | 'left' | 'right') || 'none',
-            })),
+            create: valuesToCreate,
           },
         }),
       },
@@ -252,10 +355,13 @@ export class VisitsService {
       date: visit.date.toISOString(),
       createdAt: visit.createdAt.toISOString(),
       updatedAt: visit.updatedAt.toISOString(),
+      createdBy: visit.createdBy,
+      updatedBy: visit.updatedBy,
       closedBy: visit.closedBy,
+      closedAt: visit.closedAt?.toISOString() ?? null,
     };
   }
-  async update(id: number, dto: UpdateVisitDto): Promise<VisitResponseDto> {
+  async update(id: number, dto: UpdateVisitDto, userId?: number): Promise<VisitResponseDto> {
     const visit = await this.db.prisma.visit.findUnique({
       where: { id },
     });
@@ -264,11 +370,30 @@ export class VisitsService {
       throw new NotFoundException(`Visit with ID ${id} not found`);
     }
 
+    let updaterName: string | null = null;
+    let closedBy = visit.closedBy;
+    let closedAt = visit.closedAt;
+
+    if (userId) {
+      const user = await this.db.prisma.user.findUnique({ where: { id: userId } });
+      if (user) {
+        updaterName = [user.name, user.surname].filter(Boolean).join(' ') || user.email;
+      }
+    }
+
+    if (dto.status === 'closed' && visit.status !== 'closed') {
+      closedBy = updaterName ?? closedBy;
+      closedAt = new Date();
+    }
+
     const updated = await this.db.prisma.visit.update({
       where: { id },
       data: {
         ...(dto.date && { date: new Date(dto.date) }),
         ...(dto.status && { status: dto.status as unknown as PrismaVisitStatus }),
+        ...(updaterName && { updatedBy: updaterName }),
+        ...(closedBy !== visit.closedBy && { closedBy }),
+        ...(closedAt !== visit.closedAt && { closedAt }),
         ...(dto.values && {
           clinicalValues: {
             deleteMany: {},
@@ -291,17 +416,31 @@ export class VisitsService {
       date: updated.date.toISOString(),
       createdAt: updated.createdAt.toISOString(),
       updatedAt: updated.updatedAt.toISOString(),
+      createdBy: updated.createdBy,
+      updatedBy: updated.updatedBy,
       closedBy: updated.closedBy,
+      closedAt: updated.closedAt?.toISOString() ?? null,
     };
   }
 
   async remove(id: number): Promise<VisitResponseDto> {
     const visit = await this.db.prisma.visit.findUnique({
       where: { id },
+      include: { files: true },
     });
 
     if (!visit) {
       throw new NotFoundException(`Visit with ID ${id} not found`);
+    }
+
+    // Delete physical files
+    if (visit.files && visit.files.length > 0) {
+      for (const file of visit.files) {
+        const fullPath = join(process.cwd(), 'storage', file.path);
+        await fs.unlink(fullPath).catch(err => {
+          console.error(`Error deleting physical file during visit deletion: ${fullPath}`, err);
+        });
+      }
     }
 
     const deleted = await this.db.prisma.visit.delete({
@@ -314,7 +453,10 @@ export class VisitsService {
       date: deleted.date.toISOString(),
       createdAt: deleted.createdAt.toISOString(),
       updatedAt: deleted.updatedAt.toISOString(),
+      createdBy: deleted.createdBy,
+      updatedBy: deleted.updatedBy,
       closedBy: deleted.closedBy,
+      closedAt: deleted.closedAt?.toISOString() ?? null,
     };
   }
 

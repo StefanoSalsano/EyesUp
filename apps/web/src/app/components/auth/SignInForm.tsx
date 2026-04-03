@@ -13,18 +13,21 @@ import { http } from '../../api/http/axios';
 import { setAccessToken, setRefreshToken } from '../../auth/token';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
-
-const loginSchema = z.object({
-  email: z.email('Email non valida'),
-  password: z.string().min(8, 'Minimo 8 caratteri'),
-  remember: z.boolean().optional(),
-});
-type LoginInput = z.infer<typeof loginSchema>;
+import { AxiosError } from 'axios';
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { login } = useAuth();
+  const { t } = useTranslation(['auth', 'validation']);
+
+  const loginSchema = z.object({
+    email: z.string().min(1, t('validation:required')).email(t('validation:invalidEmail')),
+    password: z.string().min(8, t('validation:pswMinCharacters', { value: 8 })),
+    remember: z.boolean().optional(),
+  });
+  type LoginInput = z.infer<typeof loginSchema>;
 
   const {
     register,
@@ -40,8 +43,6 @@ export default function SignInForm() {
   });
 
   const remember = watch('remember');
-  const { login } = useAuth();
-  const { t } = useTranslation();
 
   const loginMutation = useMutation({
     mutationFn: async (payload: LoginInput) => {
@@ -61,8 +62,8 @@ export default function SignInForm() {
       navigate('/dashboard');
     },
     onError: (err: unknown) => {
-      const anyErr = err as { response?: { data?: any } };
-      const msg = anyErr?.response?.data?.message ?? 'Credenziali non valide';
+      const axiosErr = err as AxiosError<{ message?: string }>;
+      const msg = axiosErr?.response?.data?.message ?? 'Credenziali non valide';
       setError('root', { type: 'server', message: msg });
     },
   });

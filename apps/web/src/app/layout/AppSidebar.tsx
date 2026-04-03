@@ -215,7 +215,7 @@ const AppSidebar: React.FC = () => {
           <img
             src="/images/logo/logo.png"
             alt="Logo"
-            className={`transition-all duration-300 ${isExpanded || isHovered || isMobileOpen ? 'h-10 w-10' : 'h-10 w-10'
+            className={`transition-all duration-300 min-w-10 ${isExpanded || isHovered || isMobileOpen ? 'h-10 w-10' : 'h-10 w-10'
               }`}
           />
           {(isExpanded || isHovered || isMobileOpen) && (

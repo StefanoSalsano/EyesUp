@@ -10,6 +10,7 @@ import { FormFooter } from '../picker/components/FormFooter';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
+import { useMe } from '@fe/app/hooks/useMe';
 import { useNavigate } from 'react-router-dom';
 import {
   ItemFatherFormProps,
@@ -191,6 +192,8 @@ function mapItemToState(item: ItemTreeNodeDto): ItemFatherFormState {
 export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: user } = useMe();
+  const templateVersionId = user?.build?.templateVersionId ?? 1;
 
   const [form, setForm] = useState<ItemFatherFormState>(() => {
     if (mode === 'edit' && initialData) return mapItemToState(initialData);
@@ -545,14 +548,14 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
 
     const payload = {
       ...initialData,
-      templateVersionId: form.templateVersionId,
+      templateVersionId,
       type: 'father',
       label: res.data.itemLabel,
       eyeScope: res.data.eyeScope,
       values: [],
       children: (form.children ?? []).map((child, seq) => ({
         id: child.id,
-        templateVersionId: form.templateVersionId,
+        templateVersionId,
         seq,
         type: child.type,
         label: child.label,
@@ -579,10 +582,20 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
       });
 
-      navigate('/items');
-    } catch (e: unknown) {
+      if (mode === 'edit') {
+        navigate(-1);
+      } else {
+        navigate('/items');
+      }
+    } catch (e: any) {
       console.error(e);
-      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      let message = e instanceof Error ? e.message : 'Errore inatteso';
+      
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+      
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }

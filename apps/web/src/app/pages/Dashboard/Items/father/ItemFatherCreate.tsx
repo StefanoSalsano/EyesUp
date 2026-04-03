@@ -2,13 +2,15 @@ import PageMeta from '@fe/app/components/common/PageMeta';
 import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
 import { ItemFatherForm } from '@fe/app/components/form/items/father/ItemFatherForm';
+import { useNavigate } from 'react-router-dom';
 
 export function ItemFatherCreate() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
     <div>
       <PageMeta title="EyesUP" description={t('items:page.add.father')} />
-      <PageBreadcrumb pageTitle={t('items:page.add.father')} />
+      <PageBreadcrumb pageTitle={t('items:page.add.father')} onBack={() => navigate(-1)} />
       <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div className="border-b p-5 lg:p-6">
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">

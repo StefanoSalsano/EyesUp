@@ -29,9 +29,14 @@ export function useItemActions(item: ItemTreeNodeDto, initialOpen = false) {
         queryKey: ['itemDefsTree', item.templateVersionId, 'ACTIVE', ''],
       });
       navigate(ROUTES.ITEMS);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      notifyHelper.error(t('error'), t('items:delete.error'));
+      let msg = t('items:delete.error');
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        msg = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+      notifyHelper.error(t('error'), msg);
     }
   };
 

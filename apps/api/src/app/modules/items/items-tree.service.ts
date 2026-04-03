@@ -8,6 +8,7 @@ interface ItemDefRow {
   templateVersionId: number;
   type: string;
   parentId: number | null;
+  code: string | null;
   eyeScope: EyeScope | null;
   label: string;
   seq: number;
@@ -30,6 +31,7 @@ export class ItemsTreeService {
         templateVersionId: true,
         type: true,
         parentId: true,
+        code: true,
         eyeScope: true,
         label: true,
         seq: true,

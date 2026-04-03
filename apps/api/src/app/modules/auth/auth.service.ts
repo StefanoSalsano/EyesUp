@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, UnauthorizedException, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
@@ -89,11 +89,31 @@ export class AuthService {
         role: true,
         createdAt: true,
         updatedAt: true,
+        build: {
+          select: {
+            id: true,
+            templateVersionId: true,
+          },
+        },
       },
     });
 
     if (!user) {
       throw new UnauthorizedException('Utente non trovato');
+    }
+
+    if (user.build && !user.build.templateVersionId) {
+      const latestTemplate = await this.db.prisma.templateVersion.findFirst({
+        orderBy: { createdAt: 'desc' },
+      });
+      if (latestTemplate) {
+        user.build.templateVersionId = latestTemplate.id;
+        // Persist the association to the build
+        await this.db.prisma.build.update({
+          where: { id: user.build.id },
+          data: { templateVersionId: latestTemplate.id },
+        });
+      }
     }
 
     return user;
@@ -111,19 +131,22 @@ export class AuthService {
     const userToUpdate = await this.db.prisma.user.findUnique({ where: { id: userId } });
     if (!userToUpdate) throw new UnauthorizedException('Utente non trovato');
 
-    if (dto.email !== userToUpdate.email) {
+    const isEmailChange = dto.email !== userToUpdate.email;
+    if (isEmailChange) {
       const existing = await this.db.prisma.user.findUnique({ where: { email: dto.email } });
       if (existing && existing.id !== userId) {
         throw new ConflictException('Email già in uso');
       }
     }
 
-    return this.db.prisma.user.update({
+
+    const updated = await this.db.prisma.user.update({
       where: { id: userId },
       data: {
         name: dto.name,
-        email: dto.email,
+        surname: dto.surname,
       },
+
       select: {
         id: true,
         email: true,
@@ -131,9 +154,107 @@ export class AuthService {
         role: true,
         createdAt: true,
         updatedAt: true,
+        build: {
+          select: {
+            id: true,
+            templateVersionId: true,
+          },
+        },
       },
     });
+
+    if (updated.build && !updated.build.templateVersionId) {
+      const latestTemplate = await this.db.prisma.templateVersion.findFirst({
+        orderBy: { createdAt: 'desc' },
+      });
+      if (latestTemplate) {
+        updated.build.templateVersionId = latestTemplate.id;
+        await this.db.prisma.build.update({
+          where: { id: updated.build.id },
+          data: { templateVersionId: latestTemplate.id },
+        });
+      }
+    }
+
+    if (isEmailChange) {
+      await this.initiateEmailChange(userId, dto.email, updated.name);
+    }
+
+    return updated;
   }
+
+  private async initiateEmailChange(userId: number, newEmail: string, name: string | null) {
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = sha256(token);
+    const validityMinutes = Number(this.config.get<string>('EMAIL_CHANGE_TTL_MIN', '60'));
+    const expiresAt = new Date(Date.now() + validityMinutes * 60 * 1000);
+
+    // Revoke previous pending changes
+    await this.db.prisma.emailChange.updateMany({
+      where: { userId, usedAt: null, expiresAt: { gt: new Date() } },
+      data: { expiresAt: new Date() },
+    });
+
+    await this.db.prisma.emailChange.create({
+      data: { userId, newEmail, tokenHash, expiresAt },
+    });
+
+    const appUrl = this.config.get<string>('APP_URL', 'http://localhost:5173');
+    const confirmUrl = `${appUrl}/confirm-email?token=${token}`;
+
+    await this.mailService.sendEmailChangeConfirmation({
+      to: newEmail,
+      newEmail,
+      confirmUrl,
+      appName: this.config.get<string>('APP_NAME', 'EyesUP'),
+      validityMinutes,
+      userFirstName: name,
+      supportEmail: this.config.get<string>('SUPPORT_EMAIL', 'support@eyesup.local'),
+    });
+  }
+
+  async confirmEmailChange(token: string) {
+    const tokenHash = sha256(token);
+
+    const ec = await this.db.prisma.emailChange.findFirst({
+      where: {
+        tokenHash,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    if (!ec) {
+      throw new UnauthorizedException('Token non valido o scaduto');
+    }
+
+    // Check if email is already in use by another user now
+    const existing = await this.db.prisma.user.findUnique({ where: { email: ec.newEmail } });
+    if (existing && existing.id !== ec.userId) {
+      throw new ConflictException('Email già in uso da un altro account');
+    }
+
+    await this.db.prisma.$transaction([
+      this.db.prisma.user.update({
+        where: { id: ec.userId },
+        data: { email: ec.newEmail, emailVerifiedAt: new Date() },
+      }),
+      this.db.prisma.emailChange.update({
+        where: { id: ec.id },
+        data: { usedAt: new Date() },
+      }),
+      // Revoke all tokens to force re-login with new email
+      this.db.prisma.refreshToken.updateMany({
+        where: { userId: ec.userId, revokedAt: null, expiresAt: { gt: new Date() } },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+
+    return { ok: true, email: ec.newEmail };
+  }
+
+
+
 
   async updatePassword(userId: number, dto: UpdatePasswordDto) {
     const user = await this.db.prisma.user.findUnique({ where: { id: userId } });
@@ -220,7 +341,7 @@ export class AuthService {
 
   async requestReset(email: string) {
     const user = await this.db.prisma.user.findUnique({ where: { email } });
-    if (!user) return { ok: true }; // privacy
+    if (!user) throw new NotFoundException('Indirizzo email non presente in database');
 
     const token = randomBytes(32).toString('hex');
     const tokenHash = sha256(token);
@@ -241,7 +362,7 @@ export class AuthService {
     await this.mailService.sendPasswordReset({
       to: user.email,
       resetUrl,
-      appName: process.env.APP_NAME ?? 'EyesUp',
+      appName: process.env.APP_NAME ?? 'EyesUP',
       validityMinutes: Number(process.env.RESET_TOKEN_TTL_MIN ?? 60),
       userFirstName: user.name,
       supportEmail: process.env.SUPPORT_EMAIL ?? 'support@eyesup.local',

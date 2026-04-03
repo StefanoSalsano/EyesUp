@@ -45,4 +45,32 @@ export class MailService {
       },
     });
   }
+
+  async sendEmailChangeConfirmation(params: {
+    to: string;
+    newEmail: string;
+    confirmUrl: string;
+    appName: string;
+    validityMinutes: number;
+    userFirstName?: string | null;
+    supportEmail: string;
+  }) {
+    const { to, newEmail, confirmUrl, appName, validityMinutes, userFirstName, supportEmail } = params;
+
+    await this.mailer.sendMail({
+      to,
+      subject: `[${appName}] Conferma il tuo nuovo indirizzo email`,
+      template: 'auth/email-change',
+      context: {
+        appName,
+        newEmail,
+        confirmUrl,
+        validityMinutes,
+        userFirstName: userFirstName ?? 'Utente',
+        supportEmail,
+        year: new Date().getFullYear(),
+      },
+    });
+  }
 }
+

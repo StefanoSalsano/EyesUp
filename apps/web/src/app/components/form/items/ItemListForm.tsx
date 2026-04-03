@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import Button from '@fe/app/components/ui/button/Button';
 import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
+import { useMe } from '@fe/app/hooks/useMe';
 import { EyeScope, FormMode, ItemTreeNodeDto, ValueDefDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
@@ -33,7 +34,7 @@ type ValueType = 'checkbutton' | 'checkbutton_year' | 'checkbutton_text' | 'note
 type ItemListFormState = {
   itemLabel: string;
   eyeScope: EyeScope;
-  values: { id: string; label: string; type: ValueType }[];
+  values: { id: string; label: string; type: ValueType; isPersistent?: boolean; isRequired?: boolean }[];
 };
 
 interface ItemListFormProps {
@@ -45,6 +46,8 @@ interface ItemListFormProps {
 export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: user } = useMe();
+  const templateVersionId = user?.build?.templateVersionId ?? 1;
 
   const ValueTypeEnum = useMemo(
     () => z.enum(['checkbutton', 'checkbutton_year', 'checkbutton_text', 'note']),
@@ -56,6 +59,8 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
       z.object({
         label: z.string().min(1, t('validation:required')),
         type: ValueTypeEnum,
+        isPersistent: z.boolean().optional().default(false),
+        isRequired: z.boolean().optional().default(false),
       }),
     [t, ValueTypeEnum],
   );
@@ -80,7 +85,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const emptyState: ItemListFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
-    values: [{ id: generateId(), label: '', type: 'checkbutton' }],
+    values: [{ id: generateId(), label: '', type: 'checkbutton', isPersistent: false, isRequired: false }],
   };
 
   // ✅ mappa initialData -> form state (edit)
@@ -97,8 +102,10 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
               id: generateId(),
               label: v.label ?? '',
               type: (v.type as ValueType) ?? 'checkbutton',
+              isPersistent: v.isPersistent ?? false,
+              isRequired: v.isRequired ?? false,
             }))
-          : [{ id: generateId(), label: '', type: 'checkbutton' }],
+          : [{ id: generateId(), label: '', type: 'checkbutton', isPersistent: false, isRequired: false }],
     };
   }
 
@@ -128,7 +135,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   function addValue() {
     setForm((p) => ({
       ...p,
-      values: [...p.values, { id: generateId(), label: '', type: 'checkbutton' }],
+      values: [...p.values, { id: generateId(), label: '', type: 'checkbutton', isPersistent: false, isRequired: false }],
     }));
   }
 
@@ -213,7 +220,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
     if (!res.ok) return;
 
     const payload = {
-      templateVersionId: 1,
+      templateVersionId,
       type: 'list',
       label: res.data.itemLabel,
       eyeScope: res.data.eyeScope,
@@ -221,6 +228,8 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         seq,
         label: v.label,
         type: v.type,
+        isPersistent: v.isPersistent,
+        isRequired: v.isRequired,
       })),
     };
 
@@ -247,10 +256,20 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         await queryClient.invalidateQueries({ queryKey: ['itemDef', itemId] });
       }
 
-      navigate('/items');
-    } catch (e: unknown) {
+      if (mode === 'edit') {
+        navigate(-1);
+      } else {
+        navigate('/items');
+      }
+    } catch (e: any) {
       console.error(e);
-      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      let message = e instanceof Error ? e.message : 'Errore inatteso';
+      
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+      
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }

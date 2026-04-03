@@ -9,6 +9,12 @@ export class UpdateProfileDto {
   name: string;
 
   @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  surname: string;
+
+  @ApiProperty()
   @IsEmail()
   email: string;
 }

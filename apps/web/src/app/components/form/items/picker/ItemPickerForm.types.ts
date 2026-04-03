@@ -32,6 +32,8 @@ export type PickerAdvancedValueState = {
   label: string;
   type: 'picker_advanced';
   config: PickerConfig;
+  isPersistent?: boolean;
+  isRequired?: boolean;
 };
 
 export type PickerSimpleValueState = {
@@ -41,12 +43,16 @@ export type PickerSimpleValueState = {
   min: number;
   max: number;
   interval: number;
+  isPersistent?: boolean;
+  isRequired?: boolean;
 };
 
 export type NoteValueState = {
   id: string;
   label: string;
   type: 'note';
+  isPersistent?: boolean;
+  isRequired?: boolean;
 };
 
 export type ItemPickerFormValueState = PickerAdvancedValueState | PickerSimpleValueState | NoteValueState;

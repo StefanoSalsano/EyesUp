@@ -3,10 +3,11 @@ import PageBreadcrumb from '@fe/app/components/common/PageBreadCrumb';
 import { useTranslation } from 'react-i18next';
 import { ItemTreeNodeDto } from '@eyesup/contracts';
 import { useItemTree } from '@fe/app/hooks/useItemTree';
+import { useMe } from '@fe/app/hooks/useMe';
 import Button from '@fe/app/components/ui/button/Button';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BoxIcon, DocsIcon, ListIcon, PaperPlaneIcon, TableIcon } from '@fe/app/icons';
 import { ROUTES } from '@fe/app/router/routes';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
@@ -18,17 +19,39 @@ import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import Input from '@fe/app/components/form/input/InputField';
 import { SkeletonList } from '@fe/app/helpers/ui/SkeletonList';
-
 export function ItemsList() {
+  const { data: user } = useMe();
+  const templateVersionId = user?.build?.templateVersionId ?? 1;
+
   const [isOpen, setIsOpen] = useState(false);
   const [isReorderMode, setIsReorderMode] = useState(false);
   // Optimistic UI state
   const [localItems, setLocalItems] = useState<ItemTreeNodeDto[]>([]);
 
-  const [itemFilter, setItemFilter] = useState('');
-  const [valueFilter, setValueFilter] = useState('');
-  const [debouncedItem, setDebouncedItem] = useState('');
-  const [debouncedValue, setDebouncedValue] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const [itemFilter, setItemFilter] = useState(searchParams.get('item') || '');
+  const [valueFilter, setValueFilter] = useState(searchParams.get('value') || '');
+  const [debouncedItem, setDebouncedItem] = useState(itemFilter);
+  const [debouncedValue, setDebouncedValue] = useState(valueFilter);
+
+  const updateSearchParams = useCallback(
+    (key: string, value: string | boolean | undefined) => {
+      setSearchParams(
+        (prev) => {
+          if (value === undefined || value === '' || value === false) {
+            prev.delete(key);
+          } else {
+            prev.set(key, String(value));
+          }
+          return prev;
+        },
+        { replace: true, preventScrollReset: true },
+      );
+    },
+    [setSearchParams],
+  );
 
   // ✅ filtro attivo solo dalla 3a lettera
   const effectiveFilters = useMemo(() => {
@@ -45,11 +68,13 @@ export function ItemsList() {
     const t = setTimeout(() => {
       setDebouncedItem(effectiveFilters.itemLabel);
       setDebouncedValue(effectiveFilters.valueLabel);
+      updateSearchParams('item', itemFilter);
+      updateSearchParams('value', valueFilter);
     }, 400);
     return () => clearTimeout(t);
-  }, [effectiveFilters]);
+  }, [effectiveFilters, itemFilter, valueFilter, updateSearchParams]);
 
-  const { data, error, isFetching, refetch } = useItemTree(1, {
+  const { data, error, isFetching, refetch } = useItemTree(templateVersionId, {
     itemLabel: debouncedItem,
     valueLabel: debouncedValue,
   });
@@ -59,9 +84,7 @@ export function ItemsList() {
     if (!isReorderMode && data?.items) {
       setLocalItems(data.items);
     }
-  }, [data, isReorderMode]);
-
-  const navigate = useNavigate();
+  }, [data]);
   const { t } = useTranslation();
 
   function toggleDropdown() {
@@ -103,9 +126,14 @@ export function ItemsList() {
       setIsReorderMode(false);
       // Invalidate query to ensure fresh data
       await queryClient.invalidateQueries({ queryKey: ['itemDefsTree'] });
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      notifyHelper.error(t('error'), t('items:reorder.error'));
+      let msg = t('items:reorder.error');
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        msg = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+      notifyHelper.error(t('error'), msg);
     }
   };
 
@@ -136,19 +164,25 @@ export function ItemsList() {
             {/* Filter Item */}
             <div className="relative w-full">
               <div className="absolute top-1/2 left-4 z-10 -translate-y-1/2 text-gray-400">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
+                {((isFetching && (debouncedItem || debouncedValue)) ||
+                  (itemFilter.trim().length >= 3 && itemFilter !== debouncedItem) ||
+                  (valueFilter.trim().length >= 3 && valueFilter !== debouncedValue)) ? (
+                  <SpinnerOne size={18} />
+                ) : (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                )}
               </div>
               <Input
                 placeholder={t('items:page.filters.itemLabel')}
@@ -175,6 +209,12 @@ export function ItemsList() {
                     <line x1="6" y1="6" x2="18" y2="18"></line>
                   </svg>
                 </button>
+              )}
+              {itemFilter.length > 0 && itemFilter.length < 3 && (
+                <div className="absolute top-full left-0 mt-1 flex animate-in fade-in slide-in-from-top-1 items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-600 dark:bg-amber-500/10 dark:text-amber-500 z-20 shadow-sm border border-amber-100 dark:border-amber-500/20">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                  {t('common:search.minChars', 'Inserisci almeno 3 caratteri')}
+                </div>
               )}
             </div>
 
@@ -220,15 +260,15 @@ export function ItemsList() {
                   </svg>
                 </button>
               )}
+              {valueFilter.length > 0 && valueFilter.length < 3 && (
+                <div className="absolute top-full left-0 mt-1 flex animate-in fade-in slide-in-from-top-1 items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-600 dark:bg-amber-500/10 dark:text-amber-500 z-20 shadow-sm border border-amber-100 dark:border-amber-500/20">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                  {t('common:search.minChars', 'Inserisci almeno 3 caratteri')}
+                </div>
+              )}
             </div>
 
-            {/* Feedback Spinner */}
-            {(isFetching || itemFilter !== debouncedItem || valueFilter !== debouncedValue) && (
-              <div className="flex items-center justify-center sm:px-2">
-                <SpinnerOne size={20} />
-              </div>
-            )}
-          </div>
+            </div>
 
           <div className="flex w-full flex-wrap items-center justify-end gap-4 xl:w-auto">
             <div className="hidden border-r border-gray-100 pr-4 text-right lg:block dark:border-gray-800">

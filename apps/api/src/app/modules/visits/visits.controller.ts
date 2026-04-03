@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, UseGuards, Param, ParseIntPipe, UseInterceptors, UploadedFiles, Delete, Patch } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, UseGuards, Param, ParseIntPipe, UseInterceptors, UploadedFiles, Delete, Patch, Request } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Express } from 'express';
 import 'multer';
@@ -15,8 +15,8 @@ export class VisitsController {
   constructor(private readonly visitsService: VisitsService) { }
 
   @Post()
-  create(@Body() createVisitDto: CreateVisitDto): Promise<VisitResponseDto> {
-    return this.visitsService.create(createVisitDto);
+  create(@Request() req: { user: { userId: number } }, @Body() createVisitDto: CreateVisitDto): Promise<VisitResponseDto> {
+    return this.visitsService.create(createVisitDto, req.user.userId);
   }
 
   @Get()
@@ -36,10 +36,16 @@ export class VisitsController {
 
   @Patch(':id')
   update(
+    @Request() req: { user: { userId: number } },
     @Param('id', ParseIntPipe) id: number,
     @Body() updateVisitDto: UpdateVisitDto,
   ): Promise<VisitResponseDto> {
-    return this.visitsService.update(id, updateVisitDto);
+    return this.visitsService.update(id, updateVisitDto, req.user.userId);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number): Promise<VisitResponseDto> {
+    return this.visitsService.remove(id);
   }
 
   @Get(':id/files')

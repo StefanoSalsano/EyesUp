@@ -41,7 +41,6 @@ export default function ItemsTables({
       } = {},
     ) => {
       const commonProps = {
-        key: item.id,
         item,
         isOpen,
         isReorderMode,
@@ -50,16 +49,16 @@ export default function ItemsTables({
 
       switch (item.type) {
         case 'father':
-          return <FatherAccordion {...commonProps} forceOpenChildren={isValueFilterActive} />;
+          return <FatherAccordion key={item.id} {...commonProps} forceOpenChildren={isValueFilterActive} />;
         case 'list':
-          return <ItemListTable {...commonProps} />;
+          return <ItemListTable key={item.id} {...commonProps} />;
         case 'text':
-          return <ItemTextTable {...commonProps} />;
+          return <ItemTextTable key={item.id} {...commonProps} />;
         case 'picker':
-          return <ItemPickerTable {...commonProps} />;
+          return <ItemPickerTable key={item.id} {...commonProps} />;
         case 'input':
         default:
-          return <ItemInputTable {...commonProps} />;
+          return <ItemInputTable key={item.id} {...commonProps} />;
       }
     };
 

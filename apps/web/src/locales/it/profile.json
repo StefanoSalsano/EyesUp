@@ -11,11 +11,13 @@
     "description": "Aggiorna le informazioni del tuo profilo personale.",
     "labels": {
       "name": "Nome",
+      "surname": "Cognome",
       "email": "Email",
       "role": "Ruolo"
     },
     "placeholders": {
       "name": "Il tuo nome",
+      "surname": "Il tuo cognome",
       "email": "lamia@email.it"
     },
     "buttons": {
@@ -25,7 +27,9 @@
     "messages": {
       "emailInUse": "Email già in uso",
       "success": "Profilo aggiornato con successo",
+      "emailChangeInitiated": "Profilo salvato. Clicca sull'email di conferma per apportare la modifica.",
       "error": "Errore durante l'aggiornamento del profilo",
+
       "roleReadOnly": "Ruolo non modificabile"
     }
   },

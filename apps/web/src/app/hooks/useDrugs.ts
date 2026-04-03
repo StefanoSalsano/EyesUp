@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { DrugResponseDto, Pagination, PaginationMeta } from '@eyesup/contracts';
 import { fetchDrugsApi } from '../api/drugs.api';
 
@@ -17,5 +17,6 @@ export function useDrugs(filters?: { search?: string }) {
                 (m.currentPage < (m.pageCount ?? Infinity) ? m.currentPage + 1 : undefined)
             );
         },
+        placeholderData: keepPreviousData,
     });
 }

@@ -84,5 +84,29 @@ export async function seedUsers(prisma: PrismaClient) {
     },
   });
 
-  console.log('✅ 2 utenti creati con le loro build (USR-001/002). Totale build: 50 BLD + 2 USR = 52');
+  await prisma.user.upsert({
+    where: { email: 'fabio.patriarca@goonitalia.it' },
+    update: {
+      passwordHash,
+      role: 'responsabile',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+    },
+    create: {
+      email: 'fabio.patriarca@goonitalia.it',
+      passwordHash,
+      role: 'responsabile',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+      build: { connect: { id: userBuild2.id } },
+    },
+  });
+
+  console.log('✅ 3 utenti creati con le loro build (USR-001/002). Totale build: 50 BLD + 3 USR = 53');
 }

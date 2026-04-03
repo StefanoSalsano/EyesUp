@@ -7,7 +7,7 @@ export async function itemLoader({ params }: { params: { id?: string } }) {
   const id: string | undefined = params.id;
   if (!id) throw redirect(ROUTES.ITEMS);
 
-  const item = await queryClient.ensureQueryData({
+  const item = await queryClient.fetchQuery({
     queryKey: ['itemDef', id],
     queryFn: () => getItemByIdApi(id),
   });

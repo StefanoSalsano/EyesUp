@@ -8,7 +8,6 @@ import {
   IsISO8601,
   IsIn,
   MinLength,
-  MaxLength,
   IsEnum,
   IsNotEmpty,
 } from 'class-validator';
@@ -30,11 +29,9 @@ export class CreatePatientDto {
   @MinLength(1)
   surname!: string;
 
-  // Codice fiscale italiano: 16 caratteri
+  // Codice fiscale libero
   @IsString()
   @IsNotEmpty()
-  @MaxLength(16)
-  @MinLength(16)
   @Transform(({ value }) => (typeof value === 'string' ? value.toUpperCase() : value))
   fiscalCode!: string;
 

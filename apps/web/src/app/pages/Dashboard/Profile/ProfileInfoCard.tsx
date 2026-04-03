@@ -26,7 +26,7 @@ export function ProfileInfoCard({ user }: { user: User | undefined }) {
 
               <div>
                 <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                  {t('dataForm.labels.name')}
+                  {t('dataForm.labels.surname')}
                 </p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user?.surname}</p>
               </div>

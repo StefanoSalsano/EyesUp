@@ -7,7 +7,7 @@ import Label from '../../../components/form/Label';
 import Input from '../../../components/form/input/InputField';
 import Button from '../../../components/ui/button/Button';
 import { useEffect, useRef } from 'react';
-import toast from 'react-hot-toast';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { isAxiosError } from 'axios';
 
 export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
@@ -25,7 +25,7 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
     clearErrors,
   } = useForm<UpdateProfileInput>({
     resolver: zodResolver(updateProfileSchema),
-    defaultValues: { name: '', email: '' },
+    defaultValues: { name: '', email: '', surname: '' },
   });
 
   const emailValue = watch('email');
@@ -37,6 +37,7 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
     if (user) {
       setValue('name', user.name);
       setValue('email', user.email);
+      setValue('surname', user.surname);
     }
   }, [user, setValue]);
 
@@ -73,14 +74,21 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
 
   const onSubmit = async (data: UpdateProfileInput) => {
     try {
+      const isEmailChanged = data.email !== user?.email;
       await mutation.mutateAsync(data);
-      toast.success(t('dataForm.messages.success'));
+
+      if (isEmailChanged) {
+        notifyHelper.success(t('dataForm.title'), t('dataForm.messages.emailChangeInitiated'));
+      } else {
+        notifyHelper.success(t('dataForm.title'), t('dataForm.messages.success'));
+      }
       onSuccess?.();
+
     } catch (err: unknown) {
       if (isAxiosError(err) && err.response?.status === 409) {
         setError('email', { type: 'server', message: 'dataForm.messages.emailInUse' });
       } else {
-        toast.error(t('dataForm.messages.error'));
+        notifyHelper.error(t('dataForm.title'), t('dataForm.messages.error'));
       }
     }
   };
@@ -92,7 +100,6 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
   return (
     <div className="w-full">
       <div className="pb-3 lg:pb-4">
-
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
             <div className="sm:col-span-2 lg:col-span-1">
@@ -103,7 +110,22 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
                 placeholder={t('dataForm.placeholders.name')}
                 error={!!errors.name}
               />
-              {errors.name && <p className="mt-2 text-sm text-error-500">{t(errors.name.message as string)}</p>}
+              {errors.name && (
+                <p className="text-error-500 mt-2 text-sm">{t(errors.name.message as string)}</p>
+              )}
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-1">
+              <Label>{t('dataForm.labels.surname')}</Label>
+              <Input
+                type="text"
+                {...register('surname')}
+                placeholder={t('dataForm.placeholders.surname')}
+                error={!!errors.surname}
+              />
+              {errors.surname && (
+                <p className="text-error-500 mt-2 text-sm">{t(errors.surname.message as string)}</p>
+              )}
             </div>
 
             <div className="sm:col-span-2 lg:col-span-1">
@@ -114,13 +136,15 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
                 placeholder={t('dataForm.placeholders.email')}
                 error={!!errors.email}
               />
-              {errors.email && <p className="mt-2 text-sm text-error-500">{t(errors.email.message as string)}</p>}
+              {errors.email && (
+                <p className="text-error-500 mt-2 text-sm">{t(errors.email.message as string)}</p>
+              )}
             </div>
 
             <div className="sm:col-span-2">
               <Label>{t('dataForm.labels.role')}</Label>
               <div className="mt-1 flex items-center gap-3">
-                <span className="inline-flex items-center rounded-md bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-700/10 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/20 capitalize">
+                <span className="bg-brand-50 text-brand-700 ring-brand-700/10 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/20 inline-flex items-center rounded-md px-2 py-1 text-xs font-medium capitalize ring-1 ring-inset">
                   {user?.role || '...'}
                 </span>
                 <span className="text-xs text-gray-400">{t('dataForm.messages.roleReadOnly')}</span>
@@ -128,13 +152,8 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
             </div>
           </div>
 
-          <div className="flex justify-end border-t border-gray-100 dark:border-gray-800 pt-6">
-            <Button
-              type="submit"
-              size="sm"
-              disabled={mutation.isPending || !!errors.email}
-              className="px-6"
-            >
+          <div className="flex justify-end border-t border-gray-100 pt-6 dark:border-gray-800">
+            <Button type="submit" size="sm" disabled={mutation.isPending || !!errors.email} className="px-6">
               {mutation.isPending ? t('dataForm.buttons.saving') : t('dataForm.buttons.save')}
             </Button>
           </div>

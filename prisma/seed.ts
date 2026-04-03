@@ -10,6 +10,8 @@ import { importVisits } from './importers/visits.import';
 import { importItems } from './importers/items.import';
 import { importValues } from './importers/values.import';
 import { importClinicalValues } from './importers/clinical_values.import';
+import { importTreatments } from './importers/treatments.import';
+import { seedTreatments } from './seeds/treatments.seed';
 
 const prisma = new PrismaClient();
 
@@ -57,6 +59,13 @@ async function main() {
   // 8) clinical values
   await importClinicalValues(prisma);
   await setSerial('clinical_values', 'id');
+
+  // 9) treatments
+  await importTreatments(prisma);
+  await setSerial('treatments', 'id');
+  if (process.env.SEED_TREATMENTS) {
+    await seedTreatments(prisma);
+  }
 
   console.log('✅ Import completato');
 }

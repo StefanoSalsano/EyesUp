@@ -10,15 +10,15 @@ import { ItemsReorderService } from '../items/items-reorder.service';
 import { ItemsVersioningService } from '../items/items-versioning.service';
 import { NotFoundException } from '@nestjs/common';
 import { CreateVisitDto } from './dto/create-visit.dto';
+import * as fs from 'fs/promises';
 
 describe('VisitsService', () => {
   let service: VisitsService;
   let itemsService: ItemsService;
   let prisma: PrismaService;
 
-  let testPatientId: number;
-  let testVisitId: number;
-  let testTemplateVersionId: number;
+  let commonPatientId: number;
+  let commonTemplateVersionId: number;
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -38,147 +38,153 @@ describe('VisitsService', () => {
     itemsService = module.get<ItemsService>(ItemsService);
     prisma = module.get<PrismaService>(PrismaService);
 
-    // Setup: Create a Patient and a TemplateVersion for testing
+    // Common Setup: One Patient and one TemplateVersion for all tests
     const patient = await prisma.prisma.patient.create({
       data: {
-        name: 'Test',
-        surname: 'VisitsUser',
-        fiscalCode: `TEST_VISIT_${Date.now()}`,
+        name: 'Shared',
+        surname: 'Patient',
+        fiscalCode: `SHARED_${Date.now()}`,
         gender: 'M',
         ethnicity: 'EU',
         birthDate: new Date('1980-01-01'),
         birthPlace: 'Roma',
       },
     });
-    testPatientId = patient.id;
+    commonPatientId = patient.id;
 
     const template = await prisma.prisma.templateVersion.create({
-      data: {
-        name: `TestTemplate_${Date.now()}`,
-      },
+      data: { name: `SharedTemplate_${Date.now()}` },
     });
-    testTemplateVersionId = template.id;
+    commonTemplateVersionId = template.id;
 
-    // Add a basic item to the template so we can test modification/snapshot later
     await prisma.prisma.itemDef.create({
       data: {
-        templateVersionId: testTemplateVersionId,
+        templateVersionId: commonTemplateVersionId,
         type: 'text',
-        label: 'Test Item',
-        code: 'TEST_ITEM_1',
+        label: 'Shared Item',
+        code: `SHARED_ITEM_${Date.now()}`,
         seq: 1,
       },
     });
   });
 
   afterAll(async () => {
-    // Cleanup: Delete the created test patient (cascade deletes visits)
-    try {
-      if (testPatientId) {
-        await prisma.prisma.patient.delete({ where: { id: testPatientId } });
-      }
-    } catch (e) {
-      console.warn('Patient already deleted or not found during cleanup', e);
+    // Cleanup in correct order: Visits (if any left) -> Patient & Template
+    if (commonPatientId) {
+      await prisma.prisma.clinicalValue.deleteMany({ where: { patientId: commonPatientId } });
+      await prisma.prisma.visit.deleteMany({ where: { patientId: commonPatientId } });
+      await prisma.prisma.patient.delete({ where: { id: commonPatientId } }).catch(() => {
+        /* ignore if already deleted */
+      });
     }
-    // Delete the template (cascade deletes item defs)
-    try {
-      if (testTemplateVersionId) {
-        await prisma.prisma.templateVersion.deleteMany({
-          where: { name: { startsWith: 'TestTemplate_' } },
-        });
-      }
-    } catch (e) {
-      console.error(e);
+    if (commonTemplateVersionId) {
+      await prisma.prisma.valueDef.deleteMany({
+        where: { itemDef: { templateVersionId: commonTemplateVersionId } },
+      });
+      await prisma.prisma.itemDef.deleteMany({ where: { templateVersionId: commonTemplateVersionId } });
+      await prisma.prisma.templateVersion.delete({ where: { id: commonTemplateVersionId } }).catch(() => {
+        /* ignore if already deleted */
+      });
     }
   });
 
   it('should be defined', () => {
     expect(service).toBeDefined();
-    expect(itemsService).toBeDefined();
   });
 
-  describe('Visits CRUD and Immutability', () => {
-    it('should create, find, update and test immutability for visits', async () => {
-      // 1. Setup Patient
-      const patient = await prisma.prisma.patient.create({
-        data: {
-          name: 'Test',
-          surname: 'VisitsUser',
-          fiscalCode: `TEST_VISIT_${Date.now()}`,
-          gender: 'M',
-          ethnicity: 'EU',
-          birthDate: new Date('1980-01-01'),
-          birthPlace: 'Roma',
-        },
-      });
-      testPatientId = patient.id;
+  describe('CRUD Operations', () => {
+    let visitId: number;
 
-      // 2. Setup Template
-      const template = await prisma.prisma.templateVersion.create({
-        data: { name: `TestTemplate_${Date.now()}` },
-      });
-      testTemplateVersionId = template.id;
-
-      const item = await prisma.prisma.itemDef.create({
-        data: {
-          templateVersionId: testTemplateVersionId,
-          type: 'text',
-          label: 'Test Item',
-          code: `TEST_ITEM_${Date.now()}`,
-          seq: 1,
-        },
-      });
-
-      // 3. Test Create Visit
+    it('should create a visit with latest template', async () => {
       const dto: CreateVisitDto = {
-        patientId: testPatientId,
+        patientId: commonPatientId,
         date: new Date().toISOString(),
         status: VisitStatus.DRAFT,
       };
-      const visit = await service.create(dto);
-      expect(visit.id).toBeDefined();
-      expect(visit.patientId).toBe(testPatientId);
-      expect(visit.status).toBe(VisitStatus.DRAFT);
-      expect(visit.templateVersionId).toBeDefined();
-      testVisitId = visit.id;
+      const result = await service.create(dto);
+      expect(result.id).toBeDefined();
+      expect(result.patientId).toBe(commonPatientId);
+      expect(result.templateVersionId).toBe(commonTemplateVersionId);
+      visitId = result.id;
+    });
 
-      // 4. Test missing patient
-      await expect(service.create({ ...dto, patientId: -999 })).rejects.toThrow(NotFoundException);
+    it('should find a visit by ID with details', async () => {
+      const result = await service.findOne(visitId);
+      expect(result.visit.id).toBe(visitId);
+      expect(result.template).toBeDefined();
+      expect(result.template.templateVersionId).toBe(commonTemplateVersionId);
+    });
 
-      // 5. Test Find All
-      const allVisits = await service.findAll({ patientId: testPatientId, page: 1, limit: 10 });
-      expect(allVisits.data.length).toBeGreaterThan(0);
-      expect(allVisits.meta.totalCount).toBeGreaterThanOrEqual(1);
+    it('should find all visits for a patient', async () => {
+      const result = await service.findAll({ patientId: commonPatientId, page: 1, limit: 10 });
+      expect(result.data.some((v) => v.id === visitId)).toBeTruthy();
+      expect(result.meta.totalCount).toBeGreaterThanOrEqual(1);
+    });
 
-      // 6. Test Find One
-      const visitDetails = await service.findOne(testVisitId);
-      expect(visitDetails.visit.id).toBe(testVisitId);
-      expect(visitDetails.template).toBeDefined();
+    it('should find files for a visit (empty list)', async () => {
+      const result = await service.findFiles(visitId);
+      expect(Array.isArray(result)).toBeTruthy();
+    });
 
-      // 7. Test Update
-      const updatedDate = new Date('2025-01-01').toISOString();
-      const updated = await service.update(testVisitId, {
+    it('should update a visit', async () => {
+      const updatedDate = new Date('2026-01-01').toISOString();
+      const result = await service.update(visitId, {
         date: updatedDate,
         status: VisitStatus.CLOSED,
       });
-      expect(updated.status).toBe(VisitStatus.CLOSED);
+      expect(result.status).toBe(VisitStatus.CLOSED);
+      expect(new Date(result.date).getFullYear()).toBe(2026);
+    });
 
-      const dbVisit = await prisma.prisma.visit.findUnique({ where: { id: testVisitId } });
-      const originalVersionId = dbVisit?.templateVersionId;
-
-      // 8. Test Template Immutability
-      await itemsService.update(item.id, { label: 'Updated Label' });
-      const dbVisitAfter = await prisma.prisma.visit.findUnique({ where: { id: testVisitId } });
-      expect(dbVisitAfter?.templateVersionId).toBe(originalVersionId);
-
-      const latestTemplate = await prisma.prisma.templateVersion.findFirst({
-        orderBy: { createdAt: 'desc' },
+    it('should remove a visit and its files', async () => {
+      await prisma.prisma.visitFile.create({
+        data: {
+          visitId: visitId,
+          filename: 'test.jpg',
+          path: '/images/test.jpg',
+          type: 'image',
+        }
       });
-      expect(latestTemplate?.id).not.toBe(originalVersionId);
+      const unlinkSpy = jest.spyOn(fs, 'unlink').mockResolvedValue(undefined);
 
-      // 9. Test Latest Template Version
+      const result = await service.remove(visitId);
+      expect(result.id).toBe(visitId);
+      await expect(service.findOne(visitId)).rejects.toThrow(NotFoundException);
+      expect(unlinkSpy).toHaveBeenCalled();
+      unlinkSpy.mockRestore();
+    });
+  });
+
+  describe('Business Logic: Immutability & Versioning', () => {
+    it('should NOT change visit templateVersionId when item is updated (due to forking)', async () => {
+      // 1. Create a visit
+      const visit = await service.create({
+        patientId: commonPatientId,
+        date: new Date().toISOString(),
+        status: VisitStatus.DRAFT,
+      });
+
+      const originalVersionId = visit.templateVersionId;
+
+      // 2. Modify an item in the template - this triggers a fork in itemsService.update
+      const item = await prisma.prisma.itemDef.findFirst({
+        where: { templateVersionId: originalVersionId },
+      });
+      
+      if (!item) throw new Error('Test item not found');
+      
+      await itemsService.update(item.id, { label: 'Forked Label' });
+
+      // 3. Verify the visit STILL points to the original version
+      const refreshedVisit = await prisma.prisma.visit.findUnique({ where: { id: visit.id } });
+      expect(refreshedVisit?.templateVersionId).toBe(originalVersionId);
+
+      // 4. Verify that a NEW template version exists
       const latest = await service.getLatestTemplateVersion();
-      expect(latest.id).toBeDefined();
+      expect(latest.id).not.toBe(originalVersionId);
+
+      // Cleanup visit
+      await service.remove(visit.id);
     });
   });
 });

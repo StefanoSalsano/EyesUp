@@ -54,14 +54,34 @@ export async function importVisits(prisma: PrismaClient, templateVersionId = 1) 
       continue;
     }
 
+    const statusStr = pick(r, 'status')?.trim().toLowerCase();
+    const isClosed = statusStr === 'closed';
+
+    const rawClosedBy = pick(r, 'closed_by')?.trim() ?? null;
+    const closedBy = rawClosedBy && rawClosedBy.toLowerCase() !== 'undefined' ? rawClosedBy : null;
+
+    const rawCreatedBy = pick(r, 'created_by')?.trim() ?? null;
+    const createdBy = rawCreatedBy && rawCreatedBy.toLowerCase() !== 'undefined' ? rawCreatedBy : null;
+
+    const rawUpdatedBy = pick(r, 'updated_by')?.trim() ?? null;
+    const updatedBy = rawUpdatedBy && rawUpdatedBy.toLowerCase() !== 'undefined' ? rawUpdatedBy : null;
+
+    const closedAt = toDateOrNull(pick(r, 'closed_at'));
+
+    const createdAt = toDateOrNull(pick(r, 'created_at')) ?? new Date();
+    const updatedAt = toDateOrNull(pick(r, 'updated_at')) ?? new Date();
+
     const data = {
       patientId,
       date,
-      templateVersionId, // <--- Added this
-      status: pick(r, 'status')?.trim().toLowerCase() === 'closed' ? VisitStatus.closed : VisitStatus.draft,
-      closedBy: pick(r, 'closed_by')?.trim() || null,
-      createdAt: toDateOrNull(pick(r, 'created_at')) ?? new Date(),
-      updatedAt: toDateOrNull(pick(r, 'updated_at')) ?? new Date(),
+      templateVersionId,
+      status: isClosed ? VisitStatus.closed : VisitStatus.draft,
+      createdBy,
+      updatedBy,
+      closedBy,
+      closedAt,
+      createdAt,
+      updatedAt,
     };
 
     await prisma.visit.upsert({

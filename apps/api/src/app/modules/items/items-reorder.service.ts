@@ -6,14 +6,12 @@ export class ItemsReorderService {
   constructor(private readonly prisma: PrismaService) {}
 
   async reorder(ids: number[]) {
-    return this.prisma.prisma.$transaction(async (tx) => {
-      const updates = ids.map((id, index) =>
-        tx.itemDef.update({
-          where: { id },
-          data: { seq: index },
-        }),
-      );
-      return Promise.all(updates);
-    });
+    const updates = ids.map((id, index) =>
+      this.prisma.prisma.itemDef.update({
+        where: { id },
+        data: { seq: index },
+      }),
+    );
+    return this.prisma.prisma.$transaction(updates);
   }
 }

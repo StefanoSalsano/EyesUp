@@ -191,7 +191,6 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
             if (vtRaw === 'note')
               return { id: generateId(), label: v.label ?? '', type: 'note' as const };
 
-            // legacy "picker" => advanced
             const min = normalizeNumber(v.min);
             const max = normalizeNumber(v.max);
             const interval = normalizeNumber(v.interval) || 1;
@@ -204,6 +203,25 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
                 rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
               }
               | undefined;
+
+            const hasData = !!dataJson && Object.keys(dataJson).length > 0;
+            const hasMeta = !!(metaJson?.columns?.length || metaJson?.extras?.length);
+
+            const isAdvanced =
+              vtRaw === 'picker_advanced' || (vtRaw === 'picker' && (hasData || hasMeta));
+
+            if (!isAdvanced) {
+              return {
+                id: generateId(),
+                label: v.label ?? '',
+                type: 'picker_simple' as const,
+                min,
+                max,
+                interval,
+                isPersistent: v.isPersistent ?? false,
+                isRequired: v.isRequired ?? false,
+              };
+            }
 
             const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
             const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
@@ -242,6 +260,8 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
               label: v.label ?? '',
               type: 'picker_advanced' as const,
               config: bcva ? applyBcvaToConfig(cfg) : cfg,
+              isPersistent: v.isPersistent ?? false,
+              isRequired: v.isRequired ?? false,
             };
           })
         : EMPTY_STATE.values,
@@ -344,6 +364,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         min: z.number(),
         max: z.number(),
         interval: z.number().positive(),
+        isPersistent: z.boolean().optional().default(false),
+        isRequired: z.boolean().optional().default(false),
       }),
     [t],
   );
@@ -354,6 +376,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         label: z.string().min(1, t('validation:required')),
         type: z.literal('picker_advanced'),
         config: PickerConfigSchema,
+        isPersistent: z.boolean().optional().default(false),
+        isRequired: z.boolean().optional().default(false),
       }),
     [t, PickerConfigSchema],
   );
@@ -363,6 +387,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       z.object({
         label: z.string().min(1, t('validation:required')),
         type: z.literal('note'),
+        isPersistent: z.boolean().optional().default(false),
+        isRequired: z.boolean().optional().default(false),
       }),
     [t],
   );
@@ -609,7 +635,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       eyeScope: res.data.eyeScope,
       values: res.data.values.map((v, seq: number) => {
         if (v.type === 'note') {
-          return { seq, label: v.label, type: 'note' };
+          return { seq, label: v.label, type: 'note', isPersistent: v.isPersistent, isRequired: v.isRequired };
         }
 
         // SIMPLE: solo label/min/max/interval, niente dataJson/metaJson
@@ -621,6 +647,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
             min: v.min,
             max: v.max,
             interval: v.interval,
+            isPersistent: v.isPersistent,
+            isRequired: v.isRequired,
           };
         }
 
@@ -675,6 +703,8 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           interval: v.config.interval,
           dataJson: finalDataJson,
           metaJson,
+          isPersistent: v.isPersistent,
+          isRequired: v.isRequired,
         };
       }),
     };
@@ -697,10 +727,20 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
       });
 
-      navigate('/items');
-    } catch (e: unknown) {
+      if (mode === 'edit') {
+        navigate(-1);
+      } else {
+        navigate('/items');
+      }
+    } catch (e: any) {
       console.error(e);
-      const message = e instanceof Error ? e.message : 'Errore inatteso';
+      let message = e instanceof Error ? e.message : 'Errore inatteso';
+
+      const backendMessage = e?.response?.data?.message;
+      if (backendMessage) {
+        message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      }
+
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }
@@ -748,6 +788,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                     computedLabelForAdvanced={
                       v.type === 'picker_advanced' ? createPickerLabel(v.config.columns) : undefined
                     }
+                    isPersistent={!!v.isPersistent}
+                    isRequired={!!v.isRequired}
+                    onChangeIsPersistent={(checked) => updateValue(index, { isPersistent: checked })}
+                    onChangeIsRequired={(checked) => updateValue(index, { isRequired: checked })}
                     labelError={ve?.label}
                     typeError={ve?.type}
                     onChangeLabel={(next) => updateValue(index, { label: next })}

@@ -8,6 +8,11 @@ export interface User {
   name: string;
   surname: string;
   role: string;
+  avatar?: string;
+  build?: {
+    id: number;
+    templateVersionId: number | null;
+  } | null;
   [key: string]: unknown; // Catch-all for other potential fields
 }
 

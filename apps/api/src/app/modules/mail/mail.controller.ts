@@ -16,7 +16,7 @@ export class MailController {
     await this.mail.sendPasswordReset({
       to,
       resetUrl: 'urlr',
-      appName: 'Eyesup',
+      appName: 'EyesUP',
       supportEmail: 'support',
       userFirstName: 'Pad',
       validityMinutes: 4000,

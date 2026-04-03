@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Pagination, PaginationMeta, PatientResponseDto } from '@eyesup/contracts';
 import { fetchPatientsApi } from '../api/patients.api';
 
@@ -9,6 +9,8 @@ export function usePatients(filters?: {
   hasDraftVisit?: boolean;
   startDate?: string;
   endDate?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }) {
   return useInfiniteQuery<Pagination<PatientResponseDto>>({
     queryKey: ['patients', PAGE_SIZE, filters],
@@ -22,5 +24,6 @@ export function usePatients(filters?: {
         (m.currentPage < (m.pageCount ?? Infinity) ? m.currentPage + 1 : undefined)
       );
     },
+    placeholderData: keepPreviousData,
   });
 }

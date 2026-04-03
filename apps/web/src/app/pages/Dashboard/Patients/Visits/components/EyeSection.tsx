@@ -13,7 +13,16 @@ interface EyeSectionProps {
 export const EyeSection = ({ title, values, definitions, side, renderValue }: EyeSectionProps) => {
   const { t } = useTranslation();
 
-  if (values.length === 0) {
+  // Filter out records with no meaningful content:
+  // - unchecked booleans (valBool===false), empty text, or absent numeric values
+  const visibleValues = values.filter(
+    (v) =>
+      v.valBool === true ||
+      (typeof v.valText === 'string' && v.valText !== '') ||
+      v.valNum != null,
+  );
+
+  if (visibleValues.length === 0) {
     return (
       <div
         className={twMerge(
@@ -50,9 +59,10 @@ export const EyeSection = ({ title, values, definitions, side, renderValue }: Ey
       )}
 
       <div className="flex flex-col gap-2 p-2">
-        {values.map((val) => {
-          const def = definitions.find((d) => d.id === val.valueDefId);
-          if (!def) return null;
+        {/* Iterate definitions to preserve template order (matches editor order) */}
+        {definitions.map((def) => {
+          const val = visibleValues.find((v) => v.valueDefId === def.id);
+          if (!val) return null;
 
           return (
             <div

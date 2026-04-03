@@ -10,6 +10,10 @@ import { VisitEditor } from '../VisitEditor';
 import { useVisitFiles } from '@fe/app/hooks/useVisitFiles';
 import { getStorageUrl } from '@fe/app/api/http/axios';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
+import { deleteVisitApi, updateVisitApi } from '@fe/app/api/visits.api';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { Modal } from '@fe/app/components/ui/modal';
+import Button from '@fe/app/components/ui/button/Button';
 
 export function PatientVisitDetails() {
   const { t } = useTranslation();
@@ -24,6 +28,10 @@ export function PatientVisitDetails() {
 
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingNodeId, setEditingNodeId] = useState<number | undefined>(undefined);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
   const values = useMemo(() => visit?.values ?? [], [visit?.values]);
 
@@ -42,25 +50,31 @@ export function PatientVisitDetails() {
 
       const key = `${v.valueDefId}_${v.eye || 'none'}`;
 
-      if (v.valBool !== undefined && v.valBool !== null) {
-        // If we have a boolean value, it might be part of a composite (checkbutton_*) or a simple boolean.
-        // VisitEditor uses `_bool` suffix for composite types in EditorItemList.
-        // Since we don't have the definition type here easily without traversing the tree again,
-        // and standard VisitEditor components check for `key` OR `key_bool`/`key_text`,
-        // we can set BOTH the base key and the suffixed key to be safe, or just the base key if it's a simple boolean.
-        // However, EditorItemList specifically looks for `_bool` suffix for its state.
-        // Let's set both to ensure compatibility.
-        initVals[key] = v.valBool;
-        initVals[`${key}_bool`] = v.valBool;
-      }
+      // Set basekey appropriately based on VisitEditor assumptions:
+      // VisitEditor mainly checks values[baseKey] for single values.
+      // But if BOTH valBool and valText/valNum are present (e.g. checkbutton_text),
+      // we must provide the specific suffix keys so getValidationErrors and EditorItemList read them properly.
+      
+      const hasMultiple = (v.valBool != null) && (v.valText != null || v.valNum != null);
 
-      if (v.valText !== undefined && v.valText !== null) {
-        initVals[key] = v.valText; // For simple text/pickers
-        initVals[`${key}_text`] = v.valText; // For composite text inputs
-      }
+      if (hasMultiple) {
+        if (v.valBool != null) initVals[`${key}_bool`] = v.valBool;
+        if (v.valText != null) initVals[`${key}_text`] = v.valText;
+        if (v.valNum != null) initVals[`${key}_num`] = v.valNum;
+        // Also provide baseKey text for legacy fallback if needed
+        initVals[key] = v.valText ?? v.valNum ?? (v.valBool as boolean);
+      } else {
+        if (v.valBool != null) {
+          initVals[key] = v.valBool;
+        }
 
-      if (v.valNum !== undefined && v.valNum !== null) {
-        initVals[key] = v.valNum;
+        if (v.valText != null) {
+          initVals[key] = v.valText;
+        }
+
+        if (v.valNum != null) {
+          initVals[key] = v.valNum;
+        }
       }
     });
     return initVals;
@@ -142,9 +156,10 @@ export function PatientVisitDetails() {
   const visitDate = new Date(visitInfo.date);
 
   const isDraft = visitInfo.status === 'draft';
+  const canEdit = isDraft || visitInfo.status === 'closed';
 
   const handleEditNode = (node: ItemTreeNodeDto) => {
-    if (!isDraft) return;
+    if (!canEdit) return;
     setEditingNodeId(node.id);
     setIsEditorOpen(true);
   };
@@ -155,15 +170,48 @@ export function PatientVisitDetails() {
   };
 
   const handleOpenEditorForFiles = () => {
-    if (!isDraft) return;
+    if (!canEdit) return;
     setEditingNodeId(-1);
     setIsEditorOpen(true);
   };
 
   const handleEditorSuccess = () => {
-    // Refresh page to show updated values & files
+    // Invalidate both the visit data and files so the loader re-fetches fresh data
     queryClient.invalidateQueries({ queryKey: ['visit_files', visit?.visit?.id] });
+    queryClient.invalidateQueries({ queryKey: ['visit', String(visitInfo.id)] });
     navigate('.', { replace: true });
+  };
+
+  const handleDeleteVisit = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteVisitApi(visitInfo.id);
+      notifyHelper.success(t('success', 'Successo'), t('patients:visit.deleteSuccess', 'Visita eliminata con successo'));
+      queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
+      navigate(`/patients/${patient.id}`, { replace: true });
+    } catch (e) {
+      console.error(e);
+      notifyHelper.error(t('error', 'Errore'), t('patients:visit.deleteError', "Errore durante l'eliminazione della visita"));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleCloseVisit = async () => {
+    setIsClosing(true);
+    try {
+      await updateVisitApi(String(visitInfo.id), { status: 'closed' });
+      notifyHelper.success(t('success', 'Successo'), t('patients:visit.closeSuccess', 'Visita chiusa con successo'));
+      queryClient.invalidateQueries({ queryKey: ['visit', String(visitInfo.id)] });
+      queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
+      setIsCloseModalOpen(false);
+      navigate('.', { replace: true });
+    } catch (e) {
+      console.error(e);
+      notifyHelper.error(t('error', 'Errore'), t('patients:visit.closeError', 'Errore durante la chiusura della visita'));
+    } finally {
+      setIsClosing(false);
+    }
   };
 
   return (
@@ -202,34 +250,32 @@ export function PatientVisitDetails() {
               {t(visitInfo.status)}
             </Badge>
           )}
+          {isDraft && (
+            <button
+              onClick={() => setIsCloseModalOpen(true)}
+              className="flex h-10 items-center justify-center rounded-xl bg-brand-50 px-4 text-sm font-bold text-brand-600 transition-colors hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:hover:bg-brand-900/40"
+              title={t('patients:visit.close', 'Chiudi Visita')}
+            >
+              {t('patients:visit.close', 'Chiudi Visita')}
+            </button>
+          )}
+          <button
+            onClick={() => setIsDeleteModalOpen(true)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-500 transition-colors hover:bg-red-100 hover:text-red-600 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40 dark:hover:text-red-300"
+            title={t('patients:visit.delete', 'Elimina Visita')}
+          >
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
         </div>
       </div>
 
       {/* Metadata Section */}
-      <div className="mb-10 grid grid-cols-1 gap-4 rounded-3xl border border-gray-100 bg-gray-50/50 p-6 sm:grid-cols-2 lg:grid-cols-4 dark:border-gray-800 dark:bg-white/5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm dark:bg-gray-800">
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-          </div>
-          <div>
-            <div className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
-              {t('visit')}
-            </div>
-            <div className="text-sm font-bold text-gray-900 dark:text-white">
-              {visitDate.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm dark:bg-gray-800">
+      <div className="mb-10 grid grid-cols-1 gap-4 rounded-3xl border border-gray-100 bg-gray-50/50 p-6 sm:grid-cols-2 lg:grid-cols-3 dark:border-gray-800 dark:bg-white/5">
+        {/* Created */}
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm dark:bg-gray-800">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
@@ -247,11 +293,17 @@ export function PatientVisitDetails() {
               {new Date(visitInfo.createdAt).toLocaleDateString()} {t('at')}{' '}
               {new Date(visitInfo.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
+            {visitInfo.createdBy && (
+              <div className="mt-0.5 text-xs capitalize text-gray-500 dark:text-gray-400">
+                {t('createdBy')}: <span className="font-semibold text-gray-700 dark:text-gray-300">{visitInfo.createdBy}</span>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm dark:bg-gray-800">
+        {/* Updated */}
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm dark:bg-gray-800">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
@@ -269,28 +321,40 @@ export function PatientVisitDetails() {
               {new Date(visitInfo.updatedAt).toLocaleDateString()} {t('at')}{' '}
               {new Date(visitInfo.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
+            {visitInfo.updatedBy && (
+              <div className="mt-0.5 text-xs capitalize text-gray-500 dark:text-gray-400">
+                {t('updatedBy')}: <span className="font-semibold text-gray-700 dark:text-gray-300">{visitInfo.updatedBy}</span>
+              </div>
+            )}
           </div>
         </div>
 
+        {/* Closed */}
         {visitInfo.status === 'closed' && visitInfo.closedBy && (
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm dark:bg-gray-800">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-400 shadow-sm dark:bg-red-900/20 dark:text-red-500">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                 />
               </svg>
             </div>
             <div>
-              <div className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
+              <div className="text-[10px] font-bold tracking-wider text-red-400 uppercase dark:text-red-500">
                 {t('closedBy')}
               </div>
-              <div className="text-sm font-bold text-gray-900 capitalize dark:text-white">
+              <div className="text-sm font-bold capitalize text-gray-900 dark:text-white">
                 {visitInfo.closedBy}
               </div>
+              {visitInfo.closedAt && (
+                <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  {new Date(visitInfo.closedAt).toLocaleDateString()} {t('at')}{' '}
+                  {new Date(visitInfo.closedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -303,12 +367,12 @@ export function PatientVisitDetails() {
             key={node.id}
             node={node}
             values={values}
-            onEdit={isDraft ? handleEditNode : undefined}
+            onEdit={canEdit ? handleEditNode : undefined}
           />
         ))}
       </div>
 
-      {isDraft && (
+      {canEdit && (
         <VisitEditor
           isOpen={isEditorOpen}
           onClose={handleEditorClose}
@@ -318,14 +382,15 @@ export function PatientVisitDetails() {
           initialValues={editorInitialValues}
           template={template.items}
           initialNodeId={editingNodeId}
+          status={visitInfo.status}
         />
       )}
 
       {/* Files and Images Section */}
-      {(images.length > 0 || documents.length > 0 || uploadingImages.length > 0 || uploadingDocuments.length > 0 || isDraft) && (
+      {(images.length > 0 || documents.length > 0 || uploadingImages.length > 0 || uploadingDocuments.length > 0 || canEdit) && (
         <div className="animate-in fade-in slide-in-from-bottom-5 mt-10 space-y-8 duration-700">
 
-          {isDraft && images.length === 0 && documents.length === 0 && uploadingImages.length === 0 && uploadingDocuments.length === 0 && (
+          {canEdit && images.length === 0 && documents.length === 0 && uploadingImages.length === 0 && uploadingDocuments.length === 0 && (
             <div
               onClick={() => handleOpenEditorForFiles()}
               className="group flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 py-12 text-center transition-colors hover:border-brand-400 hover:bg-brand-50 dark:border-gray-800 dark:bg-gray-800/50 dark:hover:border-brand-500 dark:hover:bg-brand-500/10"
@@ -343,8 +408,8 @@ export function PatientVisitDetails() {
           {/* Images Gallery */}
           {(images.length > 0 || uploadingImages.length > 0) && (
             <div
-              className={classNames("rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900", isDraft && "cursor-pointer hover:border-brand-300 transition-colors")}
-              onClick={() => isDraft && handleOpenEditorForFiles()}
+              className={classNames("rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900", canEdit && "cursor-pointer hover:border-brand-300 transition-colors")}
+              onClick={() => canEdit && handleOpenEditorForFiles()}
             >
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">{t('images')}</h3>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
@@ -386,8 +451,8 @@ export function PatientVisitDetails() {
           {/* Documents List */}
           {(documents.length > 0 || uploadingDocuments.length > 0) && (
             <div
-              className={classNames("rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900", isDraft && "cursor-pointer hover:border-brand-300 transition-colors")}
-              onClick={() => isDraft && handleOpenEditorForFiles()}
+              className={classNames("rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900", canEdit && "cursor-pointer hover:border-brand-300 transition-colors")}
+              onClick={() => canEdit && handleOpenEditorForFiles()}
             >
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">{t('documents')}</h3>
               <div className="flex flex-col gap-3">
@@ -512,6 +577,80 @@ export function PatientVisitDetails() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <Modal showCloseButton={false} isOpen={isDeleteModalOpen} onClose={() => !isDeleting && setIsDeleteModalOpen(false)} className="m-4 max-w-[500px]">
+        <div className="p-6">
+          <div className="mb-4 flex items-center justify-center h-12 w-12 rounded-full bg-red-50 mx-auto dark:bg-red-500/10">
+            <svg className="h-6 w-6 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
+            {t('patients:visit.deleteConfirmTitle', 'Elimina Visita')}
+          </h3>
+          <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
+            {t('patients:visit.deleteConfirmText', 'Sei sicuro di voler eliminare questa visita? Tutte le informazioni, i valori e i file allegati verranno persi. Questa azione non può essere annullata.')}
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-center"
+              onClick={() => setIsDeleteModalOpen(false)}
+              disabled={isDeleting}
+            >
+              {t('common:no', 'No')}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="w-full justify-center bg-red-600 border-red-600 hover:bg-red-700 hover:border-red-700 text-white"
+              onClick={handleDeleteVisit}
+              disabled={isDeleting}
+            >
+              {isDeleting ? t('common:deleting', 'Eliminazione...') : t('common:yes', 'Si')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Close Confirmation Modal */}
+      <Modal showCloseButton={false} isOpen={isCloseModalOpen} onClose={() => !isClosing && setIsCloseModalOpen(false)} className="m-4 max-w-[500px]">
+        <div className="p-6">
+          <div className="mb-4 flex items-center justify-center h-12 w-12 rounded-full bg-brand-50 mx-auto dark:bg-brand-500/10">
+            <svg className="h-6 w-6 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
+            {t('patients:visit.closeConfirmTitle', 'Chiudi Visita')}
+          </h3>
+          <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
+            {t('patients:visit.closeConfirmText', 'Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l\'operatore che l\'ha chiusa. La visita rimarrà comunque modificabile.')}
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-center"
+              onClick={() => setIsCloseModalOpen(false)}
+              disabled={isClosing}
+            >
+              {t('common:cancel', 'Annulla')}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="w-full justify-center"
+              onClick={handleCloseVisit}
+              disabled={isClosing}
+            >
+              {isClosing ? t('common:closing', 'Chiusura...') : t('common:confirm', 'Conferma')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

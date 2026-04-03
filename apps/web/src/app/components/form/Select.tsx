@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import * as React from 'react';
+import { t } from 'i18next';
 
 interface Option {
   value: string;
@@ -19,7 +20,7 @@ interface SelectProps {
 
 const Select: React.FC<SelectProps> = ({
   options,
-  placeholder = 'Select an option',
+  placeholder = t('select'),
   onChange,
   className = '',
   defaultValue = '',

@@ -8,18 +8,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { notifyHelper } from '../../helpers/notify.helper';
 import { http } from '../../api/http/axios';
-
-const requestResetPasswordSchema = z.object({
-  email: z.email(),
-});
-type RequestResetPasswordInput = z.infer<typeof requestResetPasswordSchema>;
+import { useTranslation } from 'react-i18next';
+import { AxiosError } from 'axios';
 
 export default function RequestResetPasswordForm() {
   const navigate = useNavigate();
+  const { t } = useTranslation(['auth', 'validation']);
+
+  const requestResetPasswordSchema = z.object({
+    email: z.string().min(1, t('validation:required')).email(t('validation:invalidEmail')),
+  });
+  type RequestResetPasswordInput = z.infer<typeof requestResetPasswordSchema>;
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<RequestResetPasswordInput>({
     resolver: zodResolver(requestResetPasswordSchema),
@@ -32,13 +36,22 @@ export default function RequestResetPasswordForm() {
       await http.post('/auth/request-reset', payload);
     },
     onSuccess: async () => {
-      notifyHelper.success('Reset password', 'Link inviato correttamente');
+      notifyHelper.success(t('requestReset.success.title'), t('requestReset.success.message'));
       navigate('/signin');
     },
     onError: (err: unknown) => {
-      const anyErr = err as { response?: { data?: { message?: string } } };
-      const msg = anyErr?.response?.data?.message;
-      notifyHelper.error('Reset password error', msg ?? 'Errore sconosciuto');
+      const axiosErr = err as AxiosError<{ message?: string | string[] }>;
+      
+      // Se il backend restituisce 404 (NotFoundException), è l'email non presente
+      if (axiosErr.response?.status === 404) {
+        setError('email', { type: 'manual', message: t('requestReset.error.userNotFound') });
+        return;
+      }
+
+      let msg = axiosErr?.response?.data?.message;
+      if (Array.isArray(msg)) msg = msg[0];
+
+      notifyHelper.error(t('requestReset.error.title'), msg || t('requestReset.error.unknown'));
     },
   });
 
@@ -52,24 +65,21 @@ export default function RequestResetPasswordForm() {
         <div>
           <div className="mb-5 sm:mb-8">
             <h1 className="text-title-sm sm:text-title-md mb-2 font-semibold text-gray-800 dark:text-white/90">
-              Hai dimenticato la password?
+              {t('requestReset.title')}
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Inserisci l'indirizzo email associato al tuo account e ti invieremo un link per reimpostare la
-              password.
-            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('requestReset.description')}</p>
           </div>
           <div>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="space-y-6">
                 <div>
                   <Label>
-                    Email <span className="text-error-500">*</span>{' '}
+                    {t('requestReset.emailLabel')} <span className="text-error-500">*</span>{' '}
                   </Label>
                   <div className="relative">
                     <Input
                       type={'email'}
-                      placeholder="Inserisci la tua email"
+                      placeholder={t('requestReset.emailPlaceholder')}
                       {...register('email')}
                       aria-invalid={!!errors.email}
                       error={!!errors.email}
@@ -83,15 +93,15 @@ export default function RequestResetPasswordForm() {
                   type={'submit'}
                   disabled={isSubmitting || loginMutation.isPending}
                 >
-                  Invia Reset Link
+                  {t('requestReset.submitCta')}
                 </Button>
               </div>
             </form>
             <div className="mt-5">
               <p className="text-center text-sm font-normal text-gray-700 sm:text-start dark:text-gray-400">
-                Torna al {''}
+                {t('requestReset.backTo')}{' '}
                 <Link to="/signin" className="text-brand-500 hover:text-brand-600 dark:text-brand-400">
-                  Log In
+                  {t('requestReset.login')}
                 </Link>
               </p>
             </div>

@@ -3,14 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { EditorEyeSection } from './EditorEyeSection';
 import Input from '@fe/app/components/form/input/InputField';
 import Select from '@fe/app/components/form/Select';
+import classNames from 'classnames';
+
+interface ValidationErrors {
+  missingValues: string[];
+  missingNodes: number[];
+}
 
 interface EditorItemInputProps {
   node: ItemTreeNodeDto;
   values: Record<string, string | number | boolean>;
   onChange: (valueDefId: number, eye: string, val: string | number | boolean) => void;
+  validationErrors?: ValidationErrors;
 }
 
-export const EditorItemInput = ({ node, values, onChange }: EditorItemInputProps) => {
+export const EditorItemInput = ({ node, values, onChange, validationErrors }: EditorItemInputProps) => {
   const { t } = useTranslation();
 
   const isDouble = node.eyeScope === 'double';
@@ -18,6 +25,8 @@ export const EditorItemInput = ({ node, values, onChange }: EditorItemInputProps
   const renderInput = (def: ValueDefDto, eye: string) => {
     const key = `${def.id}_${eye}`;
     const val = values[key] ?? '';
+
+    const hasError = validationErrors?.missingValues.includes(key);
 
     if (def.type === 'picker' && def.min !== null && def.max !== null && def.interval !== null) {
       const options: { value: string; label: string }[] = [];
@@ -30,30 +39,36 @@ export const EditorItemInput = ({ node, values, onChange }: EditorItemInputProps
       }
 
       return (
-        <Select
-          options={options}
-          defaultValue={String(val)}
-          onChange={(v) => onChange(def.id, eye, v)}
-          className="bg-white dark:bg-gray-800"
-          placeholder={def.label}
-        />
+        <div className="flex flex-col gap-1 w-full">
+          <Select
+            options={options}
+            defaultValue={String(val)}
+            onChange={(v) => onChange(def.id, eye, v)}
+            className={classNames("bg-white dark:bg-gray-800", hasError ? "!border-red-500 !ring-red-500" : "")}
+            placeholder={def.label}
+          />
+        </div>
       );
     }
 
     return (
-      <Input
-        value={val as string | number}
-        onChange={(e) => onChange(def.id, eye, e.target.value)}
-        className="bg-white dark:bg-gray-800"
-        placeholder={def.label}
-      />
+      <div className="flex flex-col gap-1 w-full">
+        <Input
+          value={val as string | number}
+          onChange={(e) => onChange(def.id, eye, e.target.value)}
+          className={classNames("bg-white dark:bg-gray-800", hasError ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500" : "")}
+          placeholder={def.label}
+        />
+      </div>
     );
   };
 
   return (
     <div className="mb-6 rounded-lg border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-white/5">
       <div className="mb-4 flex items-center justify-between">
-        <h4 className="text-lg font-bold text-gray-900 dark:text-white">{node.label}</h4>
+        <div className="flex items-center gap-2">
+          <h4 className="text-lg font-bold text-gray-900 dark:text-white">{node.label}</h4>
+        </div>
         {isDouble && (
           <div className="hidden text-[10px] font-bold tracking-widest text-gray-400 uppercase sm:block">
             {t('common:doubleEyeScope')}

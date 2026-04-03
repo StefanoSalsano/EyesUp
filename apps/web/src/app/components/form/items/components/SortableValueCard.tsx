@@ -4,13 +4,14 @@ import { CSS } from '@dnd-kit/utilities';
 import { TrashBinIcon, MenuIcon } from '@fe/app/icons';
 import Label from '@fe/app/components/form/Label';
 import Select from '@fe/app/components/form/Select';
+import Switch from '@fe/app/components/form/switch/Switch';
 import { useTranslation } from 'react-i18next';
 import { PickerSimpleSection } from '../picker/components/PickerSimpleSection';
 
 interface SortableValueCardProps {
   id: string;
   index: number;
-  value: { label: string; type: string; min?: number; max?: number; interval?: number };
+  value: { label: string; type: string; min?: number; max?: number; interval?: number; isPersistent?: boolean; isRequired?: boolean };
   error?: { label?: string; type?: string };
   removeValue: (index: number) => void;
   updateValue: (index: number, patch: Record<string, unknown>) => void;
@@ -127,6 +128,23 @@ export function SortableValueCard({
             />
           </div>
         )}
+
+        <div className="mt-6 flex items-center gap-8 border-t border-gray-100 pt-5 dark:border-gray-800">
+          <div className="flex">
+            <Switch
+              label={t('forms:items.common.isPersistent')}
+              defaultChecked={!!value.isPersistent}
+              onChange={(checked) => updateValue(index, { isPersistent: checked })}
+            />
+          </div>
+          <div className="flex">
+            <Switch
+              label={t('forms:items.common.isRequired')}
+              defaultChecked={!!value.isRequired}
+              onChange={(checked) => updateValue(index, { isRequired: checked })}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

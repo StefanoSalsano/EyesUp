@@ -10,6 +10,7 @@ import {
   MaxLength,
   Min,
   ValidateNested,
+  IsBoolean,
 } from 'class-validator';
 
 export class CreateValueDefDto {
@@ -42,6 +43,14 @@ export class CreateValueDefDto {
   @Min(1)
   @Type(() => Number)
   dictionaryId?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isPersistent?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isRequired?: boolean;
 }
 
 export class CreateItemDto {
