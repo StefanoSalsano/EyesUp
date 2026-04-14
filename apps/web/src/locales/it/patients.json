@@ -23,6 +23,9 @@
     "noVisits": "Non ci sono visite registrate per questo paziente.",
     "lastUpdate": "Ultimo aggiornamento",
     "addVisit": "Aggiungi visita",
+    "newVisit": "Nuova visita",
+    "clinicalActions": "Azioni Cliniche",
+    "recordTreatment": "Registra Trattamento",
     "editVisit": "Modifica visita",
     "patientPersonalData": "Anagrafica paziente",
     "visitOf": "Visita del",
@@ -73,5 +76,17 @@
     "closeConfirmText": "Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l'operatore che l'ha chiusa. La visita rimarrà comunque modificabile.",
     "closeSuccess": "Visita chiusa con successo",
     "closeError": "Errore durante la chiusura della visita"
+  },
+  "treatments": {
+    "deleteConfirmTitle": "Elimina Trattamento",
+    "deleteConfirmText": "Sei sicuro di voler eliminare questo trattamento? Questa azione non può essere annullata.",
+    "deleteSuccess": "Trattamento eliminato con successo",
+    "deleteError": "Errore durante l'eliminazione del trattamento",
+    "noTreatments": "Nessun trattamento",
+    "noTreatmentsInfo": "Non ci sono trattamenti associati a questo paziente.",
+    "drugDetails": "Dettagli Farmaco",
+    "drugDeleted": "Rimosso",
+    "drugDeletedWarning": "Il farmaco associato a questo trattamento è stato eliminato dal sistema. Le informazioni sono state preservate a scopo storico.",
+    "noDrugPlaceholder": "Nessun farmaco previsto per questo tipo di trattamento"
   }
 }

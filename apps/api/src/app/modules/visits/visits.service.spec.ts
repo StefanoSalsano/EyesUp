@@ -12,6 +12,12 @@ import { NotFoundException } from '@nestjs/common';
 import { CreateVisitDto } from './dto/create-visit.dto';
 import * as fs from 'fs/promises';
 
+jest.mock('fs/promises', () => ({
+  unlink: jest.fn(),
+  mkdir: jest.fn(),
+  writeFile: jest.fn(),
+}));
+
 describe('VisitsService', () => {
   let service: VisitsService;
   let itemsService: ItemsService;
@@ -143,15 +149,17 @@ describe('VisitsService', () => {
           filename: 'test.jpg',
           path: '/images/test.jpg',
           type: 'image',
-        }
+        },
       });
-      const unlinkSpy = jest.spyOn(fs, 'unlink').mockResolvedValue(undefined);
+      
+      const unlinkMock = fs.unlink as jest.Mock;
+      unlinkMock.mockResolvedValue(undefined);
 
       const result = await service.remove(visitId);
       expect(result.id).toBe(visitId);
       await expect(service.findOne(visitId)).rejects.toThrow(NotFoundException);
-      expect(unlinkSpy).toHaveBeenCalled();
-      unlinkSpy.mockRestore();
+      expect(unlinkMock).toHaveBeenCalled();
+      unlinkMock.mockClear();
     });
   });
 
@@ -170,9 +178,9 @@ describe('VisitsService', () => {
       const item = await prisma.prisma.itemDef.findFirst({
         where: { templateVersionId: originalVersionId },
       });
-      
+
       if (!item) throw new Error('Test item not found');
-      
+
       await itemsService.update(item.id, { label: 'Forked Label' });
 
       // 3. Verify the visit STILL points to the original version

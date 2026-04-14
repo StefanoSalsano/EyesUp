@@ -7,11 +7,15 @@ export const EditorItemRenderer = ({ node, values, onChange, validationErrors }:
   const itemType = node.type?.toLowerCase();
 
   if (itemType === 'text' || itemType === 'input') {
-    return <EditorItemInput node={node} values={values} onChange={onChange} validationErrors={validationErrors} />;
+    return (
+      <EditorItemInput node={node} values={values} onChange={onChange} validationErrors={validationErrors} />
+    );
   }
 
   if (itemType === 'picker') {
-    return <EditorItemPicker node={node} values={values} onChange={onChange} validationErrors={validationErrors} />;
+    return (
+      <EditorItemPicker node={node} values={values} onChange={onChange} validationErrors={validationErrors} />
+    );
   }
 
   return null;

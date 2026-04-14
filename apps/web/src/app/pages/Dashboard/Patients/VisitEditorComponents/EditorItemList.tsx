@@ -16,8 +16,10 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
     const textKey = `${baseKey}_text`;
 
     const isChecked =
-      (values[boolKey] !== undefined ? values[boolKey] === true : values[baseKey] === true) ||
-      ((type === 'checkbutton_year' || type === 'checkbutton_text') && !!values[baseKey]);
+      values[boolKey] !== undefined
+        ? values[boolKey] === true
+        : values[baseKey] === true ||
+          ((type === 'checkbutton_year' || type === 'checkbutton_text') && !!values[baseKey]);
 
     const textValue =
       (values[textKey] as string) ??
@@ -47,10 +49,22 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
       return (
         <div onClick={() => handleBoolChange(!isChecked)} className={toggleButtonClasses}>
           <div className="flex items-center gap-2">
-            <span className="text-base font-semibold">{def.label}{def.isRequired && <span className="ml-1 text-red-500">*</span>}</span>
+            <span className="text-base font-semibold">
+              {def.label}
+              {def.isRequired && <span className="ml-1 text-red-500">*</span>}
+            </span>
             {def.isPersistent && (
               <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                   <circle cx="12" cy="12" r="3" fill="currentColor" />
                 </svg>
@@ -71,8 +85,20 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
             <div className="flex items-center gap-2">
               <span className="text-base font-semibold">{def.label}</span>
               {def.isPersistent && (
-                <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <span
+                  className="text-sky-500 dark:text-sky-400"
+                  title={t('patients:visit.isPersistentBadge')}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                     <circle cx="12" cy="12" r="3" fill="currentColor" />
                   </svg>
@@ -109,8 +135,20 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
             <div className="flex items-center gap-2">
               <span className="text-base font-semibold">{def.label}</span>
               {def.isPersistent && (
-                <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <span
+                  className="text-sky-500 dark:text-sky-400"
+                  title={t('patients:visit.isPersistentBadge')}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                     <circle cx="12" cy="12" r="3" fill="currentColor" />
                   </svg>
@@ -136,12 +174,25 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
         <div className="mt-2">
           <div className="mb-2 flex items-center justify-between">
             <label className="block text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">
-              {def.label}{def.isRequired && <span className="ml-1 text-red-500">*</span>}
+              {def.label}
+              {def.isRequired && <span className="ml-1 text-red-500">*</span>}
             </label>
             <div className="flex items-center gap-1.5">
               {def.isPersistent && (
-                <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <span
+                  className="text-sky-500 dark:text-sky-400"
+                  title={t('patients:visit.isPersistentBadge')}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                     <circle cx="12" cy="12" r="3" fill="currentColor" />
                   </svg>
@@ -153,7 +204,10 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
             value={(values[textKey] as string) || (values[baseKey] as string) || ''}
             onChange={(e) => handleTextChange(e.target.value)}
             placeholder={t('common:addNotePlaceholder')}
-            className={classNames("focus:border-brand-500 focus:ring-brand-500 min-h-[100px] w-full rounded-xl border-gray-200 bg-gray-50 p-4 text-base dark:border-gray-800 dark:bg-gray-900/50 dark:text-white", hasError ? "border-red-500! focus:border-red-500! focus:ring-red-500!" : "")}
+            className={classNames(
+              'focus:border-brand-500 focus:ring-brand-500 min-h-[100px] w-full rounded-xl border-gray-200 bg-gray-50 p-4 text-base dark:border-gray-800 dark:bg-gray-900/50 dark:text-white',
+              hasError ? 'border-red-500! focus:border-red-500! focus:ring-red-500!' : '',
+            )}
           />
         </div>
       );

@@ -145,9 +145,9 @@ describe('PatientsService', () => {
     it('should sort alphabetically by lastName', async () => {
       const stamp = Date.now();
       const a = await service.create({
-        name: 'Z',
-        surname: 'Z-Surname',
-        fiscalCode: `Z_${stamp}`,
+        name: 'Z-Name',
+        surname: 'TEST_SORT_Z',
+        fiscalCode: `TEST_Z_${stamp}`,
         gender: PatientGender.Other,
         ethnicity: 'X',
         birthDate: new Date().toISOString(),
@@ -159,9 +159,9 @@ describe('PatientsService', () => {
         info: null,
       });
       const b = await service.create({
-        name: 'A',
-        surname: 'A-Surname',
-        fiscalCode: `A_${stamp}`,
+        name: 'A-Name',
+        surname: 'TEST_SORT_A',
+        fiscalCode: `TEST_A_${stamp}`,
         gender: PatientGender.Other,
         ethnicity: 'X',
         birthDate: new Date().toISOString(),
@@ -173,9 +173,20 @@ describe('PatientsService', () => {
         info: null,
       });
 
-      const result = await service.findAll({ page: 1, limit: 10, sortBy: 'lastName', sortOrder: 'asc' });
+      const result = await service.findAll({
+        page: 1,
+        limit: 10,
+        sortBy: 'lastName',
+        sortOrder: 'asc',
+        search: 'TEST_SORT',
+      });
       const indexA = result.data.findIndex((p) => p.id === b.id);
       const indexZ = result.data.findIndex((p) => p.id === a.id);
+
+      expect(indexA).toBeDefined();
+      expect(indexZ).toBeDefined();
+      expect(indexA).not.toBe(-1);
+      expect(indexZ).not.toBe(-1);
       expect(indexA).toBeLessThan(indexZ);
 
       await service.remove(a.id);

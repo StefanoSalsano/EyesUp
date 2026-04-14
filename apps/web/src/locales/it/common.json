@@ -43,6 +43,9 @@
   "visit": "Visita",
   "visits": "Visite",
   "at": "alle",
+  "eye": "Occhio",
+  "rightEyeShort": "destro",
+  "leftEyeShort": "sinistro",
   "rightEye": "Occhio destro",
   "leftEye": "Occhio sinistro",
   "years_old": "anni",
@@ -66,5 +69,11 @@
   "chooseFiles": "Scegli file...",
   "saved": "Salvato",
   "new": "Nuovo",
-  "contentPlaceholder": "Contenuto in attesa di implementazione"
+  "contentPlaceholder": "Contenuto in attesa di implementazione",
+  "drug": "Farmaco",
+  "lot": "Lotto",
+  "expiration": "Scadenza",
+  "surgeon": "Chirurgo",
+  "complications": "Complicanze",
+  "clinicalNotes": "Note Cliniche"
 }

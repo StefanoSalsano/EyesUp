@@ -23,6 +23,22 @@ enum EyeScope {
   double // solo eye=left/right
 }
 
+enum TreatmentType {
+  IVT
+  Las
+  ALT
+  IYAG
+  CYAG
+  Crio
+  CFC
+  PDT
+  FACO
+  PPV
+  Trab
+  STI
+  AL
+}
+
 model Build {
   id        Int     @id @default(autoincrement())
   title     String? @db.VarChar(255)
@@ -366,7 +382,11 @@ model Treatment {
   drugId    Int?    @map("drug_id")
   drug      Drug?   @relation(fields: [drugId], references: [id], onDelete: SetNull)
 
-  type           String?   @db.VarChar(255)
+  // Snapshot del farmaco: preservato anche dopo la cancellazione del Drug
+  drugName  String? @map("drug_name") @db.VarChar(255)
+  drugBrand String? @map("drug_brand") @db.VarChar(255)
+
+  type           TreatmentType?
   date           DateTime? @db.Timestamptz(6)
   eye            EyeSide   @default(none)
   surgeon        String?   @db.VarChar(255)

@@ -92,7 +92,6 @@ const EMPTY_STATE: ItemFatherFormState = {
   children: [],
 };
 
-
 function mapValueFromDto(v: ValueDefDto, childType: ChildItemType): ItemValueState {
   const dndId = generateId();
   const label = v.label ?? '';
@@ -111,10 +110,10 @@ function mapValueFromDto(v: ValueDefDto, childType: ChildItemType): ItemValueSta
     const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
     const metaJson = v.metaJson as
       | {
-        columns?: string[];
-        extras?: PickerExtra[];
-        rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
-      }
+          columns?: string[];
+          extras?: PickerExtra[];
+          rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
+        }
       | undefined;
 
     // Se ha dataJson o metaJson, è advanced
@@ -341,9 +340,9 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
       children: p.children.map((c, i) =>
         i === childIndex
           ? {
-            ...c,
-            values: c.values.filter((_, vi) => vi !== valueIndex),
-          }
+              ...c,
+              values: c.values.filter((_, vi) => vi !== valueIndex),
+            }
           : c,
       ),
     }));
@@ -355,11 +354,11 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
       children: p.children.map((c, i) =>
         i === childIndex
           ? {
-            ...c,
-            values: c.values.map((v, vi) =>
-              vi === valueIndex ? ({ ...v, ...patch } as ItemValueState) : v,
-            ),
-          }
+              ...c,
+              values: c.values.map((v, vi) =>
+                vi === valueIndex ? ({ ...v, ...patch } as ItemValueState) : v,
+              ),
+            }
           : c,
       ),
     }));
@@ -516,10 +515,10 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         const metaJson =
           hasAnyData && (config.extras.length || config.columns.length)
             ? {
-              columns: config.columns.slice(0, 4),
-              extras: config.extras.slice(0, 2),
-              rows: config.extras.length ? metaRows : {},
-            }
+                columns: config.columns.slice(0, 4),
+                extras: config.extras.slice(0, 2),
+                rows: config.extras.length ? metaRows : {},
+              }
             : null;
 
         return {
@@ -578,9 +577,10 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
         notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
       }
 
-      await queryClient.invalidateQueries({
-        queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
-      });
+      // Invalida useMe → il backend può aver forkato il template e aggiornato templateVersionId
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      // Invalida tutto il tree (senza specificare la versione, così copre sia la vecchia che la nuova)
+      await queryClient.invalidateQueries({ queryKey: ['itemDefsTree'] });
 
       if (mode === 'edit') {
         navigate(-1);
@@ -590,12 +590,12 @@ export function ItemFatherForm({ mode, itemId, initialData }: ItemFatherFormProp
     } catch (e: any) {
       console.error(e);
       let message = e instanceof Error ? e.message : 'Errore inatteso';
-      
+
       const backendMessage = e?.response?.data?.message;
       if (backendMessage) {
         message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
       }
-      
+
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }

@@ -173,7 +173,7 @@ export function PatientForm(props: PatientFormProps) {
     } catch (e: any) {
       console.log(e);
       let message = e instanceof Error ? e.message : t('validation:unexpectedError');
-      
+
       const backendMessage = e?.response?.data?.message;
       if (backendMessage) {
         message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;

@@ -184,86 +184,84 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
     values:
       Array.isArray(item?.values) && item.values.length
         ? item.values
-          .slice()
-          .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
-          .map((v: ValueDefDto) => {
-            const vtRaw = (v.type ?? 'picker') as string;
-            if (vtRaw === 'note')
-              return { id: generateId(), label: v.label ?? '', type: 'note' as const };
+            .slice()
+            .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+            .map((v: ValueDefDto) => {
+              const vtRaw = (v.type ?? 'picker') as string;
+              if (vtRaw === 'note') return { id: generateId(), label: v.label ?? '', type: 'note' as const };
 
-            const min = normalizeNumber(v.min);
-            const max = normalizeNumber(v.max);
-            const interval = normalizeNumber(v.interval) || 1;
+              const min = normalizeNumber(v.min);
+              const max = normalizeNumber(v.max);
+              const interval = normalizeNumber(v.interval) || 1;
 
-            const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
-            const metaJson = v.metaJson as
-              | {
-                columns?: string[];
-                extras?: PickerExtra[];
-                rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
+              const dataJson = (v.dataJson ?? null) as Record<string, string> | null;
+              const metaJson = v.metaJson as
+                | {
+                    columns?: string[];
+                    extras?: PickerExtra[];
+                    rows?: Record<string, { extra1?: string | number; extra2?: string | number }>;
+                  }
+                | undefined;
+
+              const hasData = !!dataJson && Object.keys(dataJson).length > 0;
+              const hasMeta = !!(metaJson?.columns?.length || metaJson?.extras?.length);
+
+              const isAdvanced = vtRaw === 'picker_advanced' || (vtRaw === 'picker' && (hasData || hasMeta));
+
+              if (!isAdvanced) {
+                return {
+                  id: generateId(),
+                  label: v.label ?? '',
+                  type: 'picker_simple' as const,
+                  min,
+                  max,
+                  interval,
+                  isPersistent: v.isPersistent ?? false,
+                  isRequired: v.isRequired ?? false,
+                };
               }
-              | undefined;
 
-            const hasData = !!dataJson && Object.keys(dataJson).length > 0;
-            const hasMeta = !!(metaJson?.columns?.length || metaJson?.extras?.length);
+              const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
+              const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
+                Boolean,
+              );
+              const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
 
-            const isAdvanced =
-              vtRaw === 'picker_advanced' || (vtRaw === 'picker' && (hasData || hasMeta));
+              const extras = (metaJson?.extras ?? []).slice(0, 2);
 
-            if (!isAdvanced) {
+              const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
+
+              const rows: PickerRow[] = keys
+                .slice()
+                .sort((a, b) => Number(a) - Number(b))
+                .map((k) => {
+                  const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
+                  while (cols.length < safeColumns.length) cols.push('');
+                  const exRow =
+                    (metaJson?.rows?.[k] as
+                      | { extra1?: string | number; extra2?: string | number }
+                      | undefined) ?? {};
+                  return {
+                    key: k,
+                    cols,
+                    extras:
+                      typeof exRow === 'object' && exRow
+                        ? { extra1: exRow.extra1, extra2: exRow.extra2 }
+                        : {},
+                  };
+                });
+
+              const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
+
               return {
                 id: generateId(),
                 label: v.label ?? '',
-                type: 'picker_simple' as const,
-                min,
-                max,
-                interval,
+                type: 'picker_advanced' as const,
+                config: bcva ? applyBcvaToConfig(cfg) : cfg,
                 isPersistent: v.isPersistent ?? false,
                 isRequired: v.isRequired ?? false,
               };
-            }
-
-            const columnsFromLabel = (v.label ?? '').split('|').filter(Boolean);
-            const columns = (metaJson?.columns?.length ? metaJson.columns : columnsFromLabel).filter(
-              Boolean,
-            );
-            const safeColumns = (columns.length ? columns : ['VAL']).slice(0, 4);
-
-            const extras = (metaJson?.extras ?? []).slice(0, 2);
-
-            const keys = dataJson ? Object.keys(dataJson) : buildKeys(min, max, interval);
-
-            const rows: PickerRow[] = keys
-              .slice()
-              .sort((a, b) => Number(a) - Number(b))
-              .map((k) => {
-                const cols = (dataJson?.[k]?.split('|') ?? []).slice(0, 4);
-                while (cols.length < safeColumns.length) cols.push('');
-                const exRow =
-                  (metaJson?.rows?.[k] as
-                    | { extra1?: string | number; extra2?: string | number }
-                    | undefined) ?? {};
-                return {
-                  key: k,
-                  cols,
-                  extras:
-                    typeof exRow === 'object' && exRow
-                      ? { extra1: exRow.extra1, extra2: exRow.extra2 }
-                      : {},
-                };
-              });
-
-            const cfg: PickerConfig = { min, max, interval, columns: safeColumns, extras, rows };
-
-            return {
-              id: generateId(),
-              label: v.label ?? '',
-              type: 'picker_advanced' as const,
-              config: bcva ? applyBcvaToConfig(cfg) : cfg,
-              isPersistent: v.isPersistent ?? false,
-              isRequired: v.isRequired ?? false,
-            };
-          })
+            })
         : EMPTY_STATE.values,
   };
 }
@@ -457,13 +455,13 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
           : type === 'picker_simple'
             ? { id: generateId(), label: '', type: 'picker_simple', min: 0, max: 1, interval: 0.1 }
             : {
-              id: generateId(),
-              label: '',
-              type: 'picker_advanced',
-              config: isBcvaItemLabel(p.itemLabel)
-                ? applyBcvaToConfig(emptyPickerConfig())
-                : emptyPickerConfig(),
-            },
+                id: generateId(),
+                label: '',
+                type: 'picker_advanced',
+                config: isBcvaItemLabel(p.itemLabel)
+                  ? applyBcvaToConfig(emptyPickerConfig())
+                  : emptyPickerConfig(),
+              },
       ],
     }));
   }
@@ -629,13 +627,19 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     if (!res.ok) return;
 
     const payload = {
-      templateVersionId: 1,
+      templateVersionId,
       type: 'picker',
       label: res.data.itemLabel,
       eyeScope: res.data.eyeScope,
       values: res.data.values.map((v, seq: number) => {
         if (v.type === 'note') {
-          return { seq, label: v.label, type: 'note', isPersistent: v.isPersistent, isRequired: v.isRequired };
+          return {
+            seq,
+            label: v.label,
+            type: 'note',
+            isPersistent: v.isPersistent,
+            isRequired: v.isRequired,
+          };
         }
 
         // SIMPLE: solo label/min/max/interval, niente dataJson/metaJson
@@ -688,10 +692,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         const metaJson =
           hasAnyData && (v.config.extras.length || v.config.columns.length)
             ? {
-              columns: v.config.columns.slice(0, 4),
-              extras: v.config.extras.slice(0, 2),
-              rows: v.config.extras.length ? metaRows : {},
-            }
+                columns: v.config.columns.slice(0, 4),
+                extras: v.config.extras.slice(0, 2),
+                rows: v.config.extras.length ? metaRows : {},
+              }
             : null;
 
         return {
@@ -723,9 +727,10 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
       }
 
-      await queryClient.invalidateQueries({
-        queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
-      });
+      // Invalida useMe → il backend può aver forkato il template e aggiornato templateVersionId
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      // Invalida tutto il tree (senza specificare la versione, così copre sia la vecchia che la nuova)
+      await queryClient.invalidateQueries({ queryKey: ['itemDefsTree'] });
 
       if (mode === 'edit') {
         navigate(-1);

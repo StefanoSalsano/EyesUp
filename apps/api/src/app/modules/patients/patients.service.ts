@@ -55,7 +55,16 @@ export class PatientsService {
   }
 
   async findAll(query: FindPatientsDto): Promise<Pagination<PatientResponseDto>> {
-    const { limit, page, search, hasDraftVisit, startDate, endDate, sortBy = 'updatedAt', sortOrder = 'desc' } = query;
+    const {
+      limit,
+      page,
+      search,
+      hasDraftVisit,
+      startDate,
+      endDate,
+      sortBy = 'updatedAt',
+      sortOrder = 'desc',
+    } = query;
 
     // --- Build Date Range Logic ---
     let dateFilterSql = Prisma.empty;
@@ -124,14 +133,18 @@ export class PatientsService {
 
       const orderSql = (() => {
         if (sortBy === 'lastName') {
-          return sortOrder === 'asc' ? Prisma.sql`ORDER BY surname ASC, name ASC` : Prisma.sql`ORDER BY surname DESC, name DESC`;
+          return sortOrder === 'asc'
+            ? Prisma.sql`ORDER BY surname ASC, name ASC`
+            : Prisma.sql`ORDER BY surname DESC, name DESC`;
         }
         if (sortBy === 'lastVisitDate') {
           return sortOrder === 'asc'
             ? Prisma.sql`ORDER BY (SELECT MAX(date) FROM visits WHERE patient_id = patients.id) ASC NULLS LAST`
             : Prisma.sql`ORDER BY (SELECT MAX(date) FROM visits WHERE patient_id = patients.id) DESC NULLS LAST`;
         }
-        return sortOrder === 'asc' ? Prisma.sql`ORDER BY updated_at ASC` : Prisma.sql`ORDER BY updated_at DESC`;
+        return sortOrder === 'asc'
+          ? Prisma.sql`ORDER BY updated_at ASC`
+          : Prisma.sql`ORDER BY updated_at DESC`;
       })();
 
       // Use raw SQL

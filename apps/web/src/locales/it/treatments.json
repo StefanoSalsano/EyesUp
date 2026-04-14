@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "operative": "Informazioni Operative",
+    "ivt": "Dettagli Farmaco e Tracciabilità",
+    "notes": "Note e Complicanze"
+  },
+  "trackingDisabledHint": "Tracciabilità disabilitata per eccezione clinica",
+  "noDrugPlaceholder": "Nessun farmaco previsto per questo tipo di trattamento"
+}

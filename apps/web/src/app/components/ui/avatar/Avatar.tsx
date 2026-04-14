@@ -30,7 +30,13 @@ const statusColorClasses = {
   busy: 'bg-warning-500',
 };
 
-const Avatar: React.FC<AvatarProps> = ({ src, alt = 'User Avatar', size = 'medium', status = 'none', className = '' }) => {
+const Avatar: React.FC<AvatarProps> = ({
+  src,
+  alt = 'User Avatar',
+  size = 'medium',
+  status = 'none',
+  className = '',
+}) => {
   return (
     <div className={`relative rounded-full ${sizeClasses[size]} ${className}`}>
       {/* Avatar Image */}

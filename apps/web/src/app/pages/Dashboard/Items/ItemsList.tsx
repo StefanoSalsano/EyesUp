@@ -164,9 +164,9 @@ export function ItemsList() {
             {/* Filter Item */}
             <div className="relative w-full">
               <div className="absolute top-1/2 left-4 z-10 -translate-y-1/2 text-gray-400">
-                {((isFetching && (debouncedItem || debouncedValue)) ||
-                  (itemFilter.trim().length >= 3 && itemFilter !== debouncedItem) ||
-                  (valueFilter.trim().length >= 3 && valueFilter !== debouncedValue)) ? (
+                {(isFetching && (debouncedItem || debouncedValue)) ||
+                (itemFilter.trim().length >= 3 && itemFilter !== debouncedItem) ||
+                (valueFilter.trim().length >= 3 && valueFilter !== debouncedValue) ? (
                   <SpinnerOne size={18} />
                 ) : (
                   <svg
@@ -211,8 +211,21 @@ export function ItemsList() {
                 </button>
               )}
               {itemFilter.length > 0 && itemFilter.length < 3 && (
-                <div className="absolute top-full left-0 mt-1 flex animate-in fade-in slide-in-from-top-1 items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-600 dark:bg-amber-500/10 dark:text-amber-500 z-20 shadow-sm border border-amber-100 dark:border-amber-500/20">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <div className="animate-in fade-in slide-in-from-top-1 absolute top-full left-0 z-20 mt-1 flex items-center gap-1.5 rounded-md border border-amber-100 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-600 shadow-sm dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-500">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
                   {t('common:search.minChars', 'Inserisci almeno 3 caratteri')}
                 </div>
               )}
@@ -261,14 +274,26 @@ export function ItemsList() {
                 </button>
               )}
               {valueFilter.length > 0 && valueFilter.length < 3 && (
-                <div className="absolute top-full left-0 mt-1 flex animate-in fade-in slide-in-from-top-1 items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-600 dark:bg-amber-500/10 dark:text-amber-500 z-20 shadow-sm border border-amber-100 dark:border-amber-500/20">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <div className="animate-in fade-in slide-in-from-top-1 absolute top-full left-0 z-20 mt-1 flex items-center gap-1.5 rounded-md border border-amber-100 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-600 shadow-sm dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-500">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
                   {t('common:search.minChars', 'Inserisci almeno 3 caratteri')}
                 </div>
               )}
             </div>
-
-            </div>
+          </div>
 
           <div className="flex w-full flex-wrap items-center justify-end gap-4 xl:w-auto">
             <div className="hidden border-r border-gray-100 pr-4 text-right lg:block dark:border-gray-800">

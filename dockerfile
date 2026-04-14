@@ -24,6 +24,15 @@ COPY libs ./libs
 COPY prisma ./prisma
 COPY resources ./resources
 
+# Frontend Build Environment Variables
+ARG VITE_API_URL
+ARG VITE_ALLOW_MULTIPLE_VISITS
+ARG PREVIEW_BASE_URL
+
+ENV VITE_API_URL=$VITE_API_URL \
+    VITE_ALLOW_MULTIPLE_VISITS=$VITE_ALLOW_MULTIPLE_VISITS \
+    PREVIEW_BASE_URL=$PREVIEW_BASE_URL
+
 RUN pnpm install --frozen-lockfile
 
 RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" pnpm prisma:generate:dev

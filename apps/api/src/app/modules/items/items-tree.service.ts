@@ -18,7 +18,7 @@ interface ItemDefRow {
 
 @Injectable()
 export class ItemsTreeService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async getTree(templateVersionId: number, query: GetItemTreeQueryDto): Promise<ItemTreeResponseDto> {
     const status = query.status ?? ItemStatus.ACTIVE;

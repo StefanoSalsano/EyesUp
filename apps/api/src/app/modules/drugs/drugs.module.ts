@@ -4,7 +4,7 @@ import { DrugsController } from './drugs.controller';
 import { PrismaService } from '@eyesup/db';
 
 @Module({
-    controllers: [DrugsController],
-    providers: [DrugsService, PrismaService],
+  controllers: [DrugsController],
+  providers: [DrugsService, PrismaService],
 })
-export class DrugsModule { }
+export class DrugsModule {}

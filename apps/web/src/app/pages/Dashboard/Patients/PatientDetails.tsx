@@ -1,28 +1,37 @@
 import { useLoaderData, useNavigate } from 'react-router-dom';
 import { PatientResponseDto } from '@eyesup/contracts';
-import Button from '@fe/app/components/ui/button/Button';
-import PageMeta from '@fe/app/components/common/PageMeta';
+import Button from '../../../components/ui/button/Button';
+import PageMeta from '../../../components/common/PageMeta';
 import { PatientVisitsTab } from './Tabs/PatientVisitsTab';
+import { PatientTreatmentsTab } from './Tabs/PatientTreatmentsTab';
 import { useState } from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { ListIcon } from '@fe/app/icons';
+import { ListIcon, PageIcon } from '../../../icons';
 import { ROUTES } from '@fe/app/router/routes';
-import Badge from '@fe/app/components/ui/badge/Badge';
+import Badge from '../../../components/ui/badge/Badge';
 import { VisitEditor } from './VisitEditor';
 import { useQueryClient, InfiniteData } from '@tanstack/react-query';
-import { Pagination, VisitResponseDto } from '@eyesup/contracts';
+import { Pagination, VisitResponseDto, TreatmentResponseDto, TreatmentType } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { getLastVisitPersistentValuesApi, getLatestTemplateApi } from '@fe/app/api/visits.api';
+import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
+import { DropdownItem } from '@fe/app/components/ui/dropdown/DropdownItem';
+import { TreatmentEditor } from './TreatmentEditor';
 
 // Flag per disabilitare il limite di una visita al giorno (utile per i test, da configurare nell'env)
 const ALLOW_MULTIPLE_VISITS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_VISITS === 'true';
 
 export function PatientDetails() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'visits' | 'info'>('visits');
+  const [activeTab, setActiveTab] = useState<'visits' | 'treatments'>('visits');
   const [isVisitEditorOpen, setIsVisitEditorOpen] = useState(false);
-  const [persistentInitialValues, setPersistentInitialValues] = useState<Record<string, string | number | boolean>>({});
+  const [persistentInitialValues, setPersistentInitialValues] = useState<
+    Record<string, string | number | boolean>
+  >({});
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isTreatmentModalOpen, setIsTreatmentModalOpen] = useState(false);
+  const [editingTreatment, setEditingTreatment] = useState<TreatmentResponseDto | null>(null);
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -50,8 +59,8 @@ export function PatientDetails() {
 
     for (const [, visitsData] of queries) {
       if (visitsData && visitsData.pages) {
-        const found = visitsData.pages.some(page =>
-          page.data.some(visit => visit.date.startsWith(todayStr))
+        const found = visitsData.pages.some((page) =>
+          page.data.some((visit) => visit.date.startsWith(todayStr)),
         );
         if (found) {
           hasVisitToday = true;
@@ -63,7 +72,10 @@ export function PatientDetails() {
     if (!ALLOW_MULTIPLE_VISITS_PER_DAY && hasVisitToday) {
       notifyHelper.error(
         t('error', 'Errore'),
-        t('patients:visit.duplicateError', 'Non è possibile creare più di una visita per lo stesso paziente nello stesso giorno.')
+        t(
+          'patients:visit.duplicateError',
+          'Non è possibile creare più di una visita per lo stesso paziente nello stesso giorno.',
+        ),
       );
       return;
     }
@@ -74,6 +86,16 @@ export function PatientDetails() {
     setPersistentInitialValues(persistent);
 
     setIsVisitEditorOpen(true);
+  };
+
+  const handleEditTreatment = (treatment: TreatmentResponseDto) => {
+    setEditingTreatment(treatment);
+    setIsTreatmentModalOpen(true);
+  };
+
+  const handleCloseTreatmentModal = () => {
+    setIsTreatmentModalOpen(false);
+    setEditingTreatment(null);
   };
 
   // No loading/error handling needed inside component with loaders (usually)
@@ -215,9 +237,46 @@ export function PatientDetails() {
             >
               {t('patients:page.edit')}
             </Button>
-            <Button variant="primary" size="sm" onClick={handleAddVisitClick}>
-              {t('patients:page.addVisit')}
-            </Button>
+
+            <div className="relative">
+              <Button
+                variant="primary"
+                size="sm"
+                className="dropdown-toggle"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              >
+                {t('patients:page.clinicalActions')}
+                <svg
+                  className={classNames('ml-2 h-4 w-4 transition-transform', {
+                    'rotate-180': isDropdownOpen,
+                  })}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </Button>
+
+              <Dropdown isOpen={isDropdownOpen} onClose={() => setIsDropdownOpen(false)} className="w-48">
+                <DropdownItem
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    handleAddVisitClick();
+                  }}
+                >
+                  {t('patients:page.newVisit')}
+                </DropdownItem>
+                <DropdownItem
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    setIsTreatmentModalOpen(true);
+                  }}
+                >
+                  {t('patients:page.recordTreatment')}
+                </DropdownItem>
+              </Dropdown>
+            </div>
           </div>
         </div>
       </div>
@@ -228,25 +287,26 @@ export function PatientDetails() {
           <button
             onClick={() => setActiveTab('visits')}
             className={classNames(
-              'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
+              'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold capitalize transition-all',
               activeTab === 'visits'
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
             )}
           >
             <ListIcon className={'text-[20px]'} />
-            {t('patients:page.visitHistory')}
+            {t('visits', 'Visite')}
           </button>
           <button
-            onClick={() => setActiveTab('info')}
+            onClick={() => setActiveTab('treatments')}
             className={classNames(
-              'gap-2 border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
-              activeTab === 'info'
+              'items-center gap-2 flex border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
+              activeTab === 'treatments'
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
             )}
           >
-            {t('generalInfo')}
+            <PageIcon className={'text-[20px]'} />
+            {t('treatments', 'Trattamenti')}
           </button>
         </div>
       </div>
@@ -255,10 +315,8 @@ export function PatientDetails() {
       <div className="min-h-[400px]">
         {activeTab === 'visits' && <PatientVisitsTab patientId={patient.id} />}
 
-        {activeTab === 'info' && (
-          <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-8 text-center text-gray-400 italic dark:border-gray-800 dark:bg-white/5">
-            {t('contentPlaceholder')}
-          </div>
+        {activeTab === 'treatments' && (
+          <PatientTreatmentsTab patientId={patient.id} onEdit={handleEditTreatment} />
         )}
       </div>
 
@@ -271,6 +329,32 @@ export function PatientDetails() {
         patientId={patient.id}
         initialValues={persistentInitialValues}
         status="draft"
+      />
+
+      <TreatmentEditor
+        isOpen={isTreatmentModalOpen}
+        onClose={handleCloseTreatmentModal}
+        patientId={Number(patient.id)}
+        treatmentId={editingTreatment?.id?.toString()}
+        initialData={
+          editingTreatment
+            ? {
+                date: new Date(editingTreatment.date || editingTreatment.createdAt),
+                eye: editingTreatment.eye,
+                type: editingTreatment.type as TreatmentType,
+                drugId: editingTreatment.drugId?.toString() || '',
+                surgeon: editingTreatment.surgeon || '',
+                untreated: editingTreatment.untreated || false,
+                missing: editingTreatment.missing || false,
+                lot: editingTreatment.lot || '',
+                expirationDate: editingTreatment.expirationDate
+                  ? new Date(editingTreatment.expirationDate)
+                  : null,
+                complications: editingTreatment.complications || '',
+                notes: editingTreatment.notes || '',
+              }
+            : undefined
+        }
       />
     </>
   );

@@ -96,13 +96,13 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
       values:
         Array.isArray(item?.values) && item.values.length
           ? item.values
-            .slice()
-            .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
-            .map((v: ValueDefDto) => ({
-              id: generateId(),
-              label: v.label ?? '',
-              type: 'text' as const, // 🔒 fisso
-            }))
+              .slice()
+              .sort((a: ValueDefDto, b: ValueDefDto) => (a.seq ?? 0) - (b.seq ?? 0))
+              .map((v: ValueDefDto) => ({
+                id: generateId(),
+                label: v.label ?? '',
+                type: 'text' as const, // 🔒 fisso
+              }))
           : [{ id: generateId(), label: '', type: 'text' }],
     };
   }
@@ -253,9 +253,10 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
         notifyHelper.success(t('items:edit.title'), t('items:edit.success'));
       }
 
-      await queryClient.invalidateQueries({
-        queryKey: ['itemDefsTree', payload.templateVersionId, 'ACTIVE', ''],
-      });
+      // Invalida useMe → il backend può aver forkato il template e aggiornato templateVersionId
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      // Invalida tutto il tree (senza specificare la versione, così copre sia la vecchia che la nuova)
+      await queryClient.invalidateQueries({ queryKey: ['itemDefsTree'] });
 
       if (mode === 'edit') {
         navigate(-1);
@@ -265,12 +266,12 @@ export function ItemTextForm({ mode, itemId, initialData }: ItemTextFormProps) {
     } catch (e: any) {
       console.error(e);
       let message = e instanceof Error ? e.message : 'Errore inatteso';
-      
+
       const backendMessage = e?.response?.data?.message;
       if (backendMessage) {
         message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
       }
-      
+
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }

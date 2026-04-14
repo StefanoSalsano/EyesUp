@@ -1,7 +1,12 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { updateProfileSchema, UpdateProfileInput, useUpdateProfile, useCheckEmail } from '@fe/app/hooks/useProfile';
+import {
+  updateProfileSchema,
+  UpdateProfileInput,
+  useUpdateProfile,
+  useCheckEmail,
+} from '@fe/app/hooks/useProfile';
 import { useMe } from '@fe/app/hooks/useMe';
 import Label from '../../../components/form/Label';
 import Input from '../../../components/form/input/InputField';
@@ -83,7 +88,6 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
         notifyHelper.success(t('dataForm.title'), t('dataForm.messages.success'));
       }
       onSuccess?.();
-
     } catch (err: unknown) {
       if (isAxiosError(err) && err.response?.status === 409) {
         setError('email', { type: 'server', message: 'dataForm.messages.emailInUse' });
@@ -94,7 +98,7 @@ export function ProfileDataForm({ onSuccess }: { onSuccess?: () => void }) {
   };
 
   if (isLoadingMe) {
-    return <div className="animate-pulse h-64 bg-gray-100 dark:bg-gray-800 rounded-xl"></div>;
+    return <div className="h-64 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800"></div>;
   }
 
   return (

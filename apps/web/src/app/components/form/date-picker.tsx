@@ -48,7 +48,8 @@ export default function DatePicker({
   hint,
   minDate,
   maxDate,
-}: PropsType) {
+  disabled = false,
+}: PropsType & { disabled?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const fpInstance = useRef<Instance | null>(null);
 
@@ -58,10 +59,12 @@ export default function DatePicker({
 
     fpInstance.current = flatpickr(inputRef.current, {
       mode: mode || 'single',
-      static: true,
+      static: false,
+      appendTo: window.document.body,
       monthSelectorType: 'static',
       locale: Italian,
       allowInput: true,
+      clickOpens: !disabled, // Prevent opening if disabled
       dateFormat: 'd/m/Y', // User friendly format
       defaultDate: parseDate(defaultDate),
       minDate: parseDate(minDate),
@@ -74,7 +77,7 @@ export default function DatePicker({
             (onChange as (selectedDates: Date[], dateStr: string, instance: Instance) => void)(
               selectedDates,
               internalValue,
-              instance
+              instance,
             );
           }
         }
@@ -88,7 +91,7 @@ export default function DatePicker({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [disabled]); // Re-init flatpickr when disabled status changes to update clickOpens
 
   // Incremental updates without rebuilding the whole input
   useEffect(() => {
@@ -123,7 +126,8 @@ export default function DatePicker({
           ref={inputRef}
           id={id}
           placeholder={placeholder}
-          className={`shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/20 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${
+          disabled={disabled}
+          className={`shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/20 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden disabled:cursor-not-allowed disabled:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:disabled:bg-gray-800 ${
             error
               ? 'border-error-500! !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800'
               : ''

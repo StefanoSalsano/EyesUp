@@ -33,13 +33,17 @@ export const VisitItemFather = ({ node, values, onEdit }: VisitItemFatherProps) 
   };
 
   return (
-    <div 
+    <div
       className={`rounded-xl border border-gray-100 bg-white p-6 shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-gray-900/50 ${
-        onEdit ? 'cursor-pointer hover:border-gray-200 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/80' : ''
+        onEdit
+          ? 'cursor-pointer hover:border-gray-200 hover:bg-gray-50 dark:hover:border-gray-700 dark:hover:bg-gray-800/80'
+          : ''
       }`}
       onClick={handleClick}
     >
-      <div className={`${visibleChildren.length > 0 ? 'mb-6 border-b border-gray-100 pb-4 dark:border-gray-800' : ''}`}>
+      <div
+        className={`${visibleChildren.length > 0 ? 'mb-6 border-b border-gray-100 pb-4 dark:border-gray-800' : ''}`}
+      >
         <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">{node.label}</h2>
       </div>
       {visibleChildren.length > 0 && (

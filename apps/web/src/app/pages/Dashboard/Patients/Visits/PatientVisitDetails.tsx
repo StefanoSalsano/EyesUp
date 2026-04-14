@@ -54,8 +54,8 @@ export function PatientVisitDetails() {
       // VisitEditor mainly checks values[baseKey] for single values.
       // But if BOTH valBool and valText/valNum are present (e.g. checkbutton_text),
       // we must provide the specific suffix keys so getValidationErrors and EditorItemList read them properly.
-      
-      const hasMultiple = (v.valBool != null) && (v.valText != null || v.valNum != null);
+
+      const hasMultiple = v.valBool != null && (v.valText != null || v.valNum != null);
 
       if (hasMultiple) {
         if (v.valBool != null) initVals[`${key}_bool`] = v.valBool;
@@ -85,9 +85,10 @@ export function PatientVisitDetails() {
 
   const jobsMap = useUploadStore((state) => state.jobs);
 
-  const uploadJobs = useMemo(() =>
-    Object.values(jobsMap).filter((j) => String(j.visitId) === String(visit?.visit?.id)),
-    [jobsMap, visit?.visit?.id]);
+  const uploadJobs = useMemo(
+    () => Object.values(jobsMap).filter((j) => String(j.targetId) === String(visit?.visit?.id)),
+    [jobsMap, visit?.visit?.id],
+  );
 
   useEffect(() => {
     const hasNewlySuccessful = uploadJobs.some((j) => j.status === 'success');
@@ -102,8 +103,14 @@ export function PatientVisitDetails() {
     return uploadJobs.filter((j) => j.status === 'uploading').flatMap((job) => job.files);
   }, [uploadJobs]);
 
-  const uploadingImages = useMemo(() => uploadingFiles.filter((f) => f.type.startsWith('image/')), [uploadingFiles]);
-  const uploadingDocuments = useMemo(() => uploadingFiles.filter((f) => !f.type.startsWith('image/')), [uploadingFiles]);
+  const uploadingImages = useMemo(
+    () => uploadingFiles.filter((f) => f.type.startsWith('image/')),
+    [uploadingFiles],
+  );
+  const uploadingDocuments = useMemo(
+    () => uploadingFiles.filter((f) => !f.type.startsWith('image/')),
+    [uploadingFiles],
+  );
 
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -143,8 +150,10 @@ export function PatientVisitDetails() {
     const touchEndX = e.changedTouches[0].clientX;
     const diff = touchStartX.current - touchEndX;
 
-    if (Math.abs(diff) > 50) { // Threshold for swipe
-      if (diff > 0) handleNext(); // Swipe left
+    if (Math.abs(diff) > 50) {
+      // Threshold for swipe
+      if (diff > 0)
+        handleNext(); // Swipe left
       else handlePrev(); // Swipe right
     }
     touchStartX.current = null;
@@ -186,12 +195,18 @@ export function PatientVisitDetails() {
     setIsDeleting(true);
     try {
       await deleteVisitApi(visitInfo.id);
-      notifyHelper.success(t('success', 'Successo'), t('patients:visit.deleteSuccess', 'Visita eliminata con successo'));
+      notifyHelper.success(
+        t('success', 'Successo'),
+        t('patients:visit.deleteSuccess', 'Visita eliminata con successo'),
+      );
       queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
       navigate(`/patients/${patient.id}`, { replace: true });
     } catch (e) {
       console.error(e);
-      notifyHelper.error(t('error', 'Errore'), t('patients:visit.deleteError', "Errore durante l'eliminazione della visita"));
+      notifyHelper.error(
+        t('error', 'Errore'),
+        t('patients:visit.deleteError', "Errore durante l'eliminazione della visita"),
+      );
     } finally {
       setIsDeleting(false);
     }
@@ -201,14 +216,20 @@ export function PatientVisitDetails() {
     setIsClosing(true);
     try {
       await updateVisitApi(String(visitInfo.id), { status: 'closed' });
-      notifyHelper.success(t('success', 'Successo'), t('patients:visit.closeSuccess', 'Visita chiusa con successo'));
+      notifyHelper.success(
+        t('success', 'Successo'),
+        t('patients:visit.closeSuccess', 'Visita chiusa con successo'),
+      );
       queryClient.invalidateQueries({ queryKey: ['visit', String(visitInfo.id)] });
       queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
       setIsCloseModalOpen(false);
       navigate('.', { replace: true });
     } catch (e) {
       console.error(e);
-      notifyHelper.error(t('error', 'Errore'), t('patients:visit.closeError', 'Errore durante la chiusura della visita'));
+      notifyHelper.error(
+        t('error', 'Errore'),
+        t('patients:visit.closeError', 'Errore durante la chiusura della visita'),
+      );
     } finally {
       setIsClosing(false);
     }
@@ -253,7 +274,7 @@ export function PatientVisitDetails() {
           {isDraft && (
             <button
               onClick={() => setIsCloseModalOpen(true)}
-              className="flex h-10 items-center justify-center rounded-xl bg-brand-50 px-4 text-sm font-bold text-brand-600 transition-colors hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:hover:bg-brand-900/40"
+              className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:hover:bg-brand-900/40 flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors"
               title={t('patients:visit.close', 'Chiudi Visita')}
             >
               {t('patients:visit.close', 'Chiudi Visita')}
@@ -265,7 +286,12 @@ export function PatientVisitDetails() {
             title={t('patients:visit.delete', 'Elimina Visita')}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
             </svg>
           </button>
         </div>
@@ -294,8 +320,9 @@ export function PatientVisitDetails() {
               {new Date(visitInfo.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
             {visitInfo.createdBy && (
-              <div className="mt-0.5 text-xs capitalize text-gray-500 dark:text-gray-400">
-                {t('createdBy')}: <span className="font-semibold text-gray-700 dark:text-gray-300">{visitInfo.createdBy}</span>
+              <div className="mt-0.5 text-xs text-gray-500 capitalize dark:text-gray-400">
+                {t('createdBy')}:{' '}
+                <span className="font-semibold text-gray-700 dark:text-gray-300">{visitInfo.createdBy}</span>
               </div>
             )}
           </div>
@@ -322,8 +349,9 @@ export function PatientVisitDetails() {
               {new Date(visitInfo.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
             {visitInfo.updatedBy && (
-              <div className="mt-0.5 text-xs capitalize text-gray-500 dark:text-gray-400">
-                {t('updatedBy')}: <span className="font-semibold text-gray-700 dark:text-gray-300">{visitInfo.updatedBy}</span>
+              <div className="mt-0.5 text-xs text-gray-500 capitalize dark:text-gray-400">
+                {t('updatedBy')}:{' '}
+                <span className="font-semibold text-gray-700 dark:text-gray-300">{visitInfo.updatedBy}</span>
               </div>
             )}
           </div>
@@ -346,13 +374,16 @@ export function PatientVisitDetails() {
               <div className="text-[10px] font-bold tracking-wider text-red-400 uppercase dark:text-red-500">
                 {t('closedBy')}
               </div>
-              <div className="text-sm font-bold capitalize text-gray-900 dark:text-white">
+              <div className="text-sm font-bold text-gray-900 capitalize dark:text-white">
                 {visitInfo.closedBy}
               </div>
               {visitInfo.closedAt && (
                 <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                   {new Date(visitInfo.closedAt).toLocaleDateString()} {t('at')}{' '}
-                  {new Date(visitInfo.closedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(visitInfo.closedAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
                 </div>
               )}
             </div>
@@ -387,28 +418,40 @@ export function PatientVisitDetails() {
       )}
 
       {/* Files and Images Section */}
-      {(images.length > 0 || documents.length > 0 || uploadingImages.length > 0 || uploadingDocuments.length > 0 || canEdit) && (
+      {(images.length > 0 ||
+        documents.length > 0 ||
+        uploadingImages.length > 0 ||
+        uploadingDocuments.length > 0 ||
+        canEdit) && (
         <div className="animate-in fade-in slide-in-from-bottom-5 mt-10 space-y-8 duration-700">
-
-          {canEdit && images.length === 0 && documents.length === 0 && uploadingImages.length === 0 && uploadingDocuments.length === 0 && (
-            <div
-              onClick={() => handleOpenEditorForFiles()}
-              className="group flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 py-12 text-center transition-colors hover:border-brand-400 hover:bg-brand-50 dark:border-gray-800 dark:bg-gray-800/50 dark:hover:border-brand-500 dark:hover:bg-brand-500/10"
-            >
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-colors group-hover:bg-brand-100 group-hover:text-brand-600 dark:bg-gray-800 dark:group-hover:bg-brand-900 dark:group-hover:text-brand-400">
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
+          {canEdit &&
+            images.length === 0 &&
+            documents.length === 0 &&
+            uploadingImages.length === 0 &&
+            uploadingDocuments.length === 0 && (
+              <div
+                onClick={() => handleOpenEditorForFiles()}
+                className="group hover:border-brand-400 hover:bg-brand-50 dark:hover:border-brand-500 dark:hover:bg-brand-500/10 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 py-12 text-center transition-colors dark:border-gray-800 dark:bg-gray-800/50"
+              >
+                <div className="group-hover:bg-brand-100 group-hover:text-brand-600 dark:group-hover:bg-brand-900 dark:group-hover:text-brand-400 mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-colors dark:bg-gray-800">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                </div>
+                <h3 className="text-sm font-bold text-gray-900 dark:text-white">Aggiungi file</h3>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Clicca qui per aggiungere immagini o documenti
+                </p>
               </div>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white">Aggiungi file</h3>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Clicca qui per aggiungere immagini o documenti</p>
-            </div>
-          )}
+            )}
 
           {/* Images Gallery */}
           {(images.length > 0 || uploadingImages.length > 0) && (
             <div
-              className={classNames("rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900", canEdit && "cursor-pointer hover:border-brand-300 transition-colors")}
+              className={classNames(
+                'rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900',
+                canEdit && 'hover:border-brand-300 cursor-pointer transition-colors',
+              )}
               onClick={() => canEdit && handleOpenEditorForFiles()}
             >
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">{t('images')}</h3>
@@ -417,7 +460,10 @@ export function PatientVisitDetails() {
                   <div
                     key={img.id}
                     className="group relative aspect-square cursor-pointer overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-gray-800"
-                    onClick={(e) => { e.stopPropagation(); setSelectedImageIndex(images.indexOf(img)); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedImageIndex(images.indexOf(img));
+                    }}
                   >
                     <img
                       src={getStorageUrl(img.path)}
@@ -434,12 +480,36 @@ export function PatientVisitDetails() {
 
                 {/* Uploading Images Skeleton/Ghosts */}
                 {uploadingImages.map((file, idx) => (
-                  <div key={`uploading-img-${idx}`} className="relative aspect-square overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-800 opacity-60">
-                    <img src={URL.createObjectURL(file)} alt="" className="h-full w-full object-cover blur-xs grayscale" loading="lazy" />
+                  <div
+                    key={`uploading-img-${idx}`}
+                    className="relative aspect-square overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 opacity-60 dark:border-gray-700 dark:bg-gray-800"
+                  >
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt=""
+                      className="h-full w-full object-cover blur-xs grayscale"
+                      loading="lazy"
+                    />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                      <svg className="animate-spin h-8 w-8 text-white drop-shadow-md" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <svg
+                        className="h-8 w-8 animate-spin text-white drop-shadow-md"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
                       </svg>
                     </div>
                   </div>
@@ -451,7 +521,10 @@ export function PatientVisitDetails() {
           {/* Documents List */}
           {(documents.length > 0 || uploadingDocuments.length > 0) && (
             <div
-              className={classNames("rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900", canEdit && "cursor-pointer hover:border-brand-300 transition-colors")}
+              className={classNames(
+                'rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900',
+                canEdit && 'hover:border-brand-300 cursor-pointer transition-colors',
+              )}
               onClick={() => canEdit && handleOpenEditorForFiles()}
             >
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">{t('documents')}</h3>
@@ -463,21 +536,31 @@ export function PatientVisitDetails() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="group flex flex-col items-start gap-4 rounded-2xl border border-gray-100 p-4 transition-all hover:border-brand-500 hover:bg-brand-50 md:flex-row md:items-center dark:border-gray-800 dark:hover:border-brand-400 dark:hover:bg-brand-500/10"
+                    className="group hover:border-brand-500 hover:bg-brand-50 dark:hover:border-brand-400 dark:hover:bg-brand-500/10 flex flex-col items-start gap-4 rounded-2xl border border-gray-100 p-4 transition-all md:flex-row md:items-center dark:border-gray-800"
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition-colors group-hover:bg-brand-100 group-hover:text-brand-600 dark:bg-gray-800 dark:text-gray-400 dark:group-hover:bg-brand-500/20 dark:group-hover:text-brand-400">
+                    <div className="group-hover:bg-brand-100 group-hover:text-brand-600 dark:group-hover:bg-brand-500/20 dark:group-hover:text-brand-400 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition-colors dark:bg-gray-800 dark:text-gray-400">
                       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.5}
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
                       </svg>
                     </div>
                     <div className="flex-1 overflow-hidden">
                       <p className="truncate font-medium text-gray-900 dark:text-white">{doc.filename}</p>
                       {doc.size && <p className="text-sm text-gray-500">{(doc.size / 1024).toFixed(1)} KB</p>}
                     </div>
-                    <div className="mt-2 flex h-10 w-full shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition-colors group-hover:bg-brand-500 group-hover:text-white md:mt-0 md:h-10 md:w-10 md:rounded-full dark:bg-gray-800 dark:text-gray-400 dark:group-hover:bg-brand-600">
+                    <div className="group-hover:bg-brand-500 dark:group-hover:bg-brand-600 mt-2 flex h-10 w-full shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition-colors group-hover:text-white md:mt-0 md:h-10 md:w-10 md:rounded-full dark:bg-gray-800 dark:text-gray-400">
                       <span className="mr-2 text-sm font-bold md:hidden">{t('download')}</span>
                       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                        />
                       </svg>
                     </div>
                   </a>
@@ -485,16 +568,37 @@ export function PatientVisitDetails() {
 
                 {/* Uploading Documents Skeleton/Ghosts */}
                 {uploadingDocuments.map((doc, idx) => (
-                  <div key={`uploading-doc-${idx}`} className="group flex flex-col items-start gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-4 opacity-70 md:flex-row md:items-center dark:border-gray-800 dark:bg-gray-800/50">
+                  <div
+                    key={`uploading-doc-${idx}`}
+                    className="group flex flex-col items-start gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-4 opacity-70 md:flex-row md:items-center dark:border-gray-800 dark:bg-gray-800/50"
+                  >
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-200 text-gray-400 dark:bg-gray-700">
-                      <svg className="animate-spin h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <svg
+                        className="h-6 w-6 animate-spin"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
                       </svg>
                     </div>
                     <div className="flex-1 overflow-hidden">
                       <p className="truncate font-medium text-gray-900 dark:text-white">{doc.name}</p>
-                      <p className="text-xs text-brand-500 font-bold tracking-widest uppercase mt-0.5">Caricamento in corso...</p>
+                      <p className="text-brand-500 mt-0.5 text-xs font-bold tracking-widest uppercase">
+                        Caricamento in corso...
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -507,7 +611,7 @@ export function PatientVisitDetails() {
       {/* Image Modal Lightbox */}
       {selectedImageIndex !== null && images[selectedImageIndex] && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/95 p-4 backdrop-blur-md transition-all duration-300 animate-in fade-in"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-gray-900/95 p-4 backdrop-blur-md transition-all duration-300"
           onClick={() => setSelectedImageIndex(null)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -515,7 +619,7 @@ export function PatientVisitDetails() {
           {/* Close Button */}
           <button
             onClick={() => setSelectedImageIndex(null)}
-            className="absolute top-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-110 focus:outline-none"
+            className="absolute top-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:scale-110 hover:bg-white/20 focus:outline-none"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -526,16 +630,22 @@ export function PatientVisitDetails() {
           {images.length > 1 && (
             <>
               <button
-                onClick={(e) => { e.stopPropagation(); handlePrev(); }}
-                className="absolute left-6 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-110 md:flex focus:outline-none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrev();
+                }}
+                className="absolute left-6 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:scale-110 hover:bg-white/20 focus:outline-none md:flex"
               >
                 <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); handleNext(); }}
-                className="absolute right-6 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-110 md:flex focus:outline-none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleNext();
+                }}
+                className="absolute right-6 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:scale-110 hover:bg-white/20 focus:outline-none md:flex"
               >
                 <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -554,10 +664,12 @@ export function PatientVisitDetails() {
               />
 
               {/* Image Footer / Metadata */}
-              <div className="absolute -bottom-16 left-0 right-0 flex items-center justify-between px-2 text-white/70">
+              <div className="absolute right-0 -bottom-16 left-0 flex items-center justify-between px-2 text-white/70">
                 <div className="flex flex-col">
                   <span className="text-sm font-bold text-white">{images[selectedImageIndex].filename}</span>
-                  <span className="text-xs uppercase tracking-widest">{selectedImageIndex + 1} / {images.length}</span>
+                  <span className="text-xs tracking-widest uppercase">
+                    {selectedImageIndex + 1} / {images.length}
+                  </span>
                 </div>
 
                 <a
@@ -565,10 +677,15 @@ export function PatientVisitDetails() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-2 rounded-full bg-white/10 px-6 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105"
+                  className="flex items-center gap-2 rounded-full bg-white/10 px-6 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/20"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                    />
                   </svg>
                   {t('openOriginal')}
                 </a>
@@ -579,18 +696,36 @@ export function PatientVisitDetails() {
       )}
 
       {/* Delete Confirmation Modal */}
-      <Modal showCloseButton={false} isOpen={isDeleteModalOpen} onClose={() => !isDeleting && setIsDeleteModalOpen(false)} className="m-4 max-w-[500px]">
+      <Modal
+        showCloseButton={false}
+        isOpen={isDeleteModalOpen}
+        onClose={() => !isDeleting && setIsDeleteModalOpen(false)}
+        className="m-4 max-w-[500px]"
+      >
         <div className="p-6">
-          <div className="mb-4 flex items-center justify-center h-12 w-12 rounded-full bg-red-50 mx-auto dark:bg-red-500/10">
-            <svg className="h-6 w-6 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10">
+            <svg
+              className="h-6 w-6 text-red-600 dark:text-red-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
             </svg>
           </div>
           <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
             {t('patients:visit.deleteConfirmTitle', 'Elimina Visita')}
           </h3>
           <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
-            {t('patients:visit.deleteConfirmText', 'Sei sicuro di voler eliminare questa visita? Tutte le informazioni, i valori e i file allegati verranno persi. Questa azione non può essere annullata.')}
+            {t(
+              'patients:visit.deleteConfirmText',
+              'Sei sicuro di voler eliminare questa visita? Tutte le informazioni, i valori e i file allegati verranno persi. Questa azione non può essere annullata.',
+            )}
           </p>
           <div className="flex gap-3">
             <Button
@@ -605,7 +740,7 @@ export function PatientVisitDetails() {
             <Button
               variant="primary"
               size="sm"
-              className="w-full justify-center bg-red-600 border-red-600 hover:bg-red-700 hover:border-red-700 text-white"
+              className="w-full justify-center border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700"
               onClick={handleDeleteVisit}
               disabled={isDeleting}
             >
@@ -616,18 +751,36 @@ export function PatientVisitDetails() {
       </Modal>
 
       {/* Close Confirmation Modal */}
-      <Modal showCloseButton={false} isOpen={isCloseModalOpen} onClose={() => !isClosing && setIsCloseModalOpen(false)} className="m-4 max-w-[500px]">
+      <Modal
+        showCloseButton={false}
+        isOpen={isCloseModalOpen}
+        onClose={() => !isClosing && setIsCloseModalOpen(false)}
+        className="m-4 max-w-[500px]"
+      >
         <div className="p-6">
-          <div className="mb-4 flex items-center justify-center h-12 w-12 rounded-full bg-brand-50 mx-auto dark:bg-brand-500/10">
-            <svg className="h-6 w-6 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          <div className="bg-brand-50 dark:bg-brand-500/10 mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+            <svg
+              className="text-brand-600 dark:text-brand-400 h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
             </svg>
           </div>
           <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
             {t('patients:visit.closeConfirmTitle', 'Chiudi Visita')}
           </h3>
           <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
-            {t('patients:visit.closeConfirmText', 'Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l\'operatore che l\'ha chiusa. La visita rimarrà comunque modificabile.')}
+            {t(
+              'patients:visit.closeConfirmText',
+              "Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l'operatore che l'ha chiusa. La visita rimarrà comunque modificabile.",
+            )}
           </p>
           <div className="flex gap-3">
             <Button

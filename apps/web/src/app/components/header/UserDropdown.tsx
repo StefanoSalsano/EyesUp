@@ -29,22 +29,23 @@ export default function UserDropdown() {
 
   const userName = user?.name || 'User';
   const userEmail = user?.email || '';
-  
+
   // Split name by spaces and grab up to first two initials
   const nameParts = userName.trim().split(' ');
-  const initial = nameParts.length > 1 
-    ? (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase()
-    : userName.charAt(0).toUpperCase();
+  const initial =
+    nameParts.length > 1
+      ? (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase()
+      : userName.charAt(0).toUpperCase();
 
   return (
     <div className="relative">
       <button
         onClick={toggleDropdown}
-        className="dropdown-toggle flex items-center gap-2.5 rounded-full py-1.5 px-1.5 pr-3 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
+        className="dropdown-toggle flex items-center gap-2.5 rounded-full px-1.5 py-1.5 pr-3 transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-gray-800"
       >
-        <div className="h-10 w-10 flex shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400 font-semibold shadow-sm overflow-hidden">
+        <div className="bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold shadow-sm">
           {isLoading ? (
-            <div className="h-full w-full animate-pulse bg-brand-200 dark:bg-brand-800/50" />
+            <div className="bg-brand-200 dark:bg-brand-800/50 h-full w-full animate-pulse" />
           ) : user ? (
             <span className="text-sm">{initial}</span>
           ) : (
@@ -61,16 +62,16 @@ export default function UserDropdown() {
             )}
           </span>
           <span className="text-xs text-gray-500 dark:text-gray-400">
-             {isLoading ? (
-               <div className="h-3 w-16 animate-pulse rounded bg-gray-200 dark:bg-gray-700 mt-1" />
-             ) : (
-               user?.role || 'Guest'
-             )}
+            {isLoading ? (
+              <div className="mt-1 h-3 w-16 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+            ) : (
+              user?.role || 'Guest'
+            )}
           </span>
         </div>
 
         <svg
-          className={`ml-1 hidden stroke-gray-500 sm:block transition-transform duration-200 dark:stroke-gray-400 ${
+          className={`ml-1 hidden stroke-gray-500 transition-transform duration-200 sm:block dark:stroke-gray-400 ${
             isOpen ? 'rotate-180' : ''
           }`}
           width="16"
@@ -92,49 +93,47 @@ export default function UserDropdown() {
       <Dropdown
         isOpen={isOpen}
         onClose={closeDropdown}
-        className="right-0 mt-2 flex w-64 flex-col rounded-xl border border-gray-100 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900 overflow-hidden"
+        className="right-0 mt-2 flex w-64 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900"
       >
-        <div className="px-4 py-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/20">
+        <div className="border-b border-gray-100 bg-gray-50/50 px-4 py-4 dark:border-gray-800 dark:bg-gray-800/20">
           <div className="flex items-center gap-3">
-             <div className="h-10 w-10 flex shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400 font-semibold shadow-sm overflow-hidden">
-                {isLoading ? (
-                  <div className="h-full w-full animate-pulse bg-brand-200 dark:bg-brand-800/50" />
-                ) : user ? (
-                  <span className="text-sm">{initial}</span>
-                ) : (
-                  <UserCircleIcon className="h-full w-full opacity-70" />
-                )}
-             </div>
-             <div className="flex flex-col overflow-hidden">
-               {isLoading ? (
-                 <>
-                   <div className="h-4 w-24 animate-pulse rounded bg-gray-200 dark:bg-gray-700 mb-1" />
-                   <div className="h-3 w-32 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
-                 </>
-               ) : (
-                 <>
-                   <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
-                     {userName}
-                   </span>
-                   <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
-                     {userEmail}
-                   </span>
-                 </>
-               )}
-             </div>
+            <div className="bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold shadow-sm">
+              {isLoading ? (
+                <div className="bg-brand-200 dark:bg-brand-800/50 h-full w-full animate-pulse" />
+              ) : user ? (
+                <span className="text-sm">{initial}</span>
+              ) : (
+                <UserCircleIcon className="h-full w-full opacity-70" />
+              )}
+            </div>
+            <div className="flex flex-col overflow-hidden">
+              {isLoading ? (
+                <>
+                  <div className="mb-1 h-4 w-24 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+                  <div className="h-3 w-32 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+                </>
+              ) : (
+                <>
+                  <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
+                    {userName}
+                  </span>
+                  <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{userEmail}</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
-        <ul className="flex flex-col gap-1 p-2 border-b border-gray-100 dark:border-gray-800">
+        <ul className="flex flex-col gap-1 border-b border-gray-100 p-2 dark:border-gray-800">
           <li>
             <DropdownItem
               onItemClick={closeDropdown}
               tag="a"
               to="/profile"
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
             >
               <svg
-                className="fill-gray-400 shrink-0"
+                className="shrink-0 fill-gray-400"
                 width="20"
                 height="20"
                 viewBox="0 0 24 24"
@@ -155,10 +154,10 @@ export default function UserDropdown() {
         <div className="p-2">
           <button
             onClick={onLogoutClick}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-900/20 transition-colors"
+            className="text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-900/20 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
           >
             <svg
-              className="fill-current shrink-0"
+              className="shrink-0 fill-current"
               width="20"
               height="20"
               viewBox="0 0 24 24"

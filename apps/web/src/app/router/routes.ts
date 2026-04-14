@@ -11,5 +11,3 @@ export const ROUTES = {
   DRUGS: '/drugs',
   CONFIRM_EMAIL: '/confirm-email',
 };
-
-

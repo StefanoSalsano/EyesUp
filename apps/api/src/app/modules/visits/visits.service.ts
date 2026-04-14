@@ -21,7 +21,7 @@ export class VisitsService {
   constructor(
     private readonly db: PrismaService,
     private readonly moduleRef: ModuleRef,
-  ) { }
+  ) {}
 
   async findAll(query: GetVisitsQueryDto): Promise<Pagination<VisitResponseDto>> {
     const { patientId, page, limit } = query;
@@ -174,7 +174,7 @@ export class VisitsService {
             type: fileType,
             mimetype: file.mimetype,
             size: file.size,
-          }
+          },
         });
 
         savedFiles.push({
@@ -203,7 +203,7 @@ export class VisitsService {
     try {
       // 1. Delete physical file
       const fullPath = join(process.cwd(), 'storage', file.path);
-      await fs.unlink(fullPath).catch(err => {
+      await fs.unlink(fullPath).catch((err) => {
         console.error(`Error deleting physical file: ${fullPath}`, err);
         // Continue even if file is missing from disk
       });
@@ -285,9 +285,7 @@ export class VisitsService {
       const explicitValueDefIds = new Set(dto.values?.map((v) => v.valueDefId) || []);
 
       const inheritedCv = previousVisit.clinicalValues.filter(
-        (cv) =>
-          cv.valueDef?.isPersistent === true &&
-          !explicitValueDefIds.has(cv.valueDefId)
+        (cv) => cv.valueDef?.isPersistent === true && !explicitValueDefIds.has(cv.valueDefId),
       );
 
       inheritedValuesToCreate = inheritedCv.map((cv) => ({
@@ -437,7 +435,7 @@ export class VisitsService {
     if (visit.files && visit.files.length > 0) {
       for (const file of visit.files) {
         const fullPath = join(process.cwd(), 'storage', file.path);
-        await fs.unlink(fullPath).catch(err => {
+        await fs.unlink(fullPath).catch((err) => {
           console.error(`Error deleting physical file during visit deletion: ${fullPath}`, err);
         });
       }

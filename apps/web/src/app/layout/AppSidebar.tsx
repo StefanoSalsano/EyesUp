@@ -111,16 +111,18 @@ const AppSidebar: React.FC = () => {
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index, menuType)}
-              className={`menu-item group ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                ? 'menu-item-active'
-                : 'menu-item-inactive'
-                } ${!isExpanded && !isHovered && !isMobileOpen ? 'justify-center' : 'justify-start'}`}
+              className={`menu-item group ${
+                openSubmenu?.type === menuType && openSubmenu?.index === index
+                  ? 'menu-item-active'
+                  : 'menu-item-inactive'
+              } ${!isExpanded && !isHovered && !isMobileOpen ? 'justify-center' : 'justify-start'}`}
             >
               <span
-                className={`menu-item-icon-size shrink-0 ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                  ? 'menu-item-icon-active'
-                  : 'menu-item-icon-inactive'
-                  }`}
+                className={`menu-item-icon-size shrink-0 ${
+                  openSubmenu?.type === menuType && openSubmenu?.index === index
+                    ? 'menu-item-icon-active'
+                    : 'menu-item-icon-inactive'
+                }`}
               >
                 {nav.icon}
               </span>
@@ -129,10 +131,11 @@ const AppSidebar: React.FC = () => {
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
                 <ChevronDownIcon
-                  className={`ml-auto h-4 w-4 transition-transform duration-200 ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                    ? 'rotate-180 text-brand-500'
-                    : 'text-gray-400'
-                    }`}
+                  className={`ml-auto h-4 w-4 transition-transform duration-200 ${
+                    openSubmenu?.type === menuType && openSubmenu?.index === index
+                      ? 'text-brand-500 rotate-180'
+                      : 'text-gray-400'
+                  }`}
                 />
               )}
             </button>
@@ -140,12 +143,14 @@ const AppSidebar: React.FC = () => {
             nav.path && (
               <Link
                 to={nav.path}
-                className={`menu-item group ${isActive(nav.path) ? 'menu-item-active' : 'menu-item-inactive'
-                  } ${!isExpanded && !isHovered && !isMobileOpen ? 'justify-center' : 'justify-start'}`}
+                className={`menu-item group ${
+                  isActive(nav.path) ? 'menu-item-active' : 'menu-item-inactive'
+                } ${!isExpanded && !isHovered && !isMobileOpen ? 'justify-center' : 'justify-start'}`}
               >
                 <span
-                  className={`menu-item-icon-size shrink-0 ${isActive(nav.path) ? 'menu-item-icon-active' : 'menu-item-icon-inactive'
-                    }`}
+                  className={`menu-item-icon-size shrink-0 ${
+                    isActive(nav.path) ? 'menu-item-icon-active' : 'menu-item-icon-inactive'
+                  }`}
                 >
                   {nav.icon}
                 </span>
@@ -168,19 +173,20 @@ const AppSidebar: React.FC = () => {
                     : '0px',
               }}
             >
-              <ul className="mt-1 flex flex-col gap-1 pl-11 pr-2">
+              <ul className="mt-1 flex flex-col gap-1 pr-2 pl-11">
                 {nav.subItems.map((subItem) => (
                   <li key={subItem.name}>
                     <Link
                       to={subItem.path}
-                      className={`menu-dropdown-item ${isActive(subItem.path) ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'
-                        }`}
+                      className={`menu-dropdown-item ${
+                        isActive(subItem.path) ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'
+                      }`}
                     >
                       <span className="truncate">{subItem.name}</span>
                       {(subItem.new || subItem.pro) && (
                         <span className="ml-auto flex items-center gap-1">
                           {subItem.new && (
-                            <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-600 uppercase dark:bg-brand-500/20 dark:text-brand-400">
+                            <span className="bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-400 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase">
                               New
                             </span>
                           )}
@@ -204,9 +210,9 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 flex h-screen flex-col border-r border-gray-200 bg-white/80 transition-all duration-300 ease-in-out backdrop-blur-md lg:mt-0 dark:border-gray-800 dark:bg-gray-900/80 ${isExpanded || isHovered || isMobileOpen ? 'w-[280px]' : 'w-20'
-        } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'
-        } lg:translate-x-0`}
+      className={`fixed top-0 left-0 z-50 flex h-screen flex-col border-r border-gray-200 bg-white/80 backdrop-blur-md transition-all duration-300 ease-in-out lg:mt-0 dark:border-gray-800 dark:bg-gray-900/80 ${
+        isExpanded || isHovered || isMobileOpen ? 'w-[280px]' : 'w-20'
+      } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -215,13 +221,12 @@ const AppSidebar: React.FC = () => {
           <img
             src="/images/logo/logo.png"
             alt="Logo"
-            className={`transition-all duration-300 min-w-10 ${isExpanded || isHovered || isMobileOpen ? 'h-10 w-10' : 'h-10 w-10'
-              }`}
+            className={`min-w-10 transition-all duration-300 ${
+              isExpanded || isHovered || isMobileOpen ? 'h-10 w-10' : 'h-10 w-10'
+            }`}
           />
           {(isExpanded || isHovered || isMobileOpen) && (
-            <span className="text-2xl font-[450] tracking-tighter text-gray-900 dark:text-white">
-              EyesUP
-            </span>
+            <span className="text-2xl font-[450] tracking-tighter text-gray-900 dark:text-white">EyesUP</span>
           )}
         </Link>
       </div>
@@ -230,8 +235,9 @@ const AppSidebar: React.FC = () => {
         <nav className="space-y-8">
           <div>
             <h2
-              className={`mb-4 px-4 text-xs font-semibold tracking-wider text-gray-400 uppercase transition-opacity duration-200 ${!isExpanded && !isHovered && !isMobileOpen ? 'opacity-0' : 'opacity-100'
-                }`}
+              className={`mb-4 px-4 text-xs font-semibold tracking-wider text-gray-400 uppercase transition-opacity duration-200 ${
+                !isExpanded && !isHovered && !isMobileOpen ? 'opacity-0' : 'opacity-100'
+              }`}
             >
               {isExpanded || isHovered || isMobileOpen ? t('sideBar:menu') : ''}
             </h2>
@@ -239,7 +245,6 @@ const AppSidebar: React.FC = () => {
           </div>
         </nav>
       </div>
-
     </aside>
   );
 };

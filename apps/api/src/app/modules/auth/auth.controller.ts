@@ -80,4 +80,3 @@ export class AuthController {
     return this.auth.confirmEmailChange(dto.token);
   }
 }
-

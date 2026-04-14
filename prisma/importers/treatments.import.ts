@@ -1,4 +1,4 @@
-import { PrismaClient, EyeSide } from '@prisma/client';
+import { PrismaClient, EyeSide, TreatmentType } from '@prisma/client';
 import * as fs from 'node:fs';
 import { parse } from 'csv-parse/sync';
 
@@ -78,26 +78,36 @@ export async function importTreatments(prisma: PrismaClient) {
 
     if (drugId === 0) drugId = null;
 
+    let drugName: string | null = null;
+    let drugBrand: string | null = null;
+
     if (!isIvt) {
       // Se non è IVT, forziamo il farmaco a null (ignora eventuali errori nel file)
       drugId = null;
     } else {
       // Regole per IVT
       if (drugId) {
-        const existsDrug = await prisma.drug.findUnique({ where: { id: drugId }, select: { id: true } });
-        if (!existsDrug) drugId = null;
+        const existsDrug = await prisma.drug.findUnique({ where: { id: drugId } });
+        if (!existsDrug) {
+          drugId = null;
+        } else {
+          drugName = existsDrug.name;
+          drugBrand = existsDrug.brand;
+        }
       }
 
       if (!drugId) {
         if (!rawMissing && !rawUntreated) {
-           // Manca il farmaco e non è missing/untreated: servono lotto e scadenza per salvarlo!
-           const hasLot = !!pick(r, 'lot');
-           const hasExp = !!pick(r, 'expiration_date');
-           if (!hasLot || !hasExp) {
-             console.log(`⚠️ Skip riga ${id} (IVT senza farmaco, senza missing/untreated, e senza lotto/scadenza completi)`);
-             skipped++;
-             continue; // scartato
-           }
+          // Manca il farmaco e non è missing/untreated: servono lotto e scadenza per salvarlo!
+          const hasLot = !!pick(r, 'lot');
+          const hasExp = !!pick(r, 'expiration_date');
+          if (!hasLot || !hasExp) {
+            console.log(
+              `⚠️ Skip riga ${id} (IVT senza farmaco, senza missing/untreated, e senza lotto/scadenza completi)`,
+            );
+            skipped++;
+            continue; // scartato
+          }
         }
       }
     }
@@ -105,7 +115,9 @@ export async function importTreatments(prisma: PrismaClient) {
     const data = {
       patientId,
       drugId,
-      type,
+      drugName,
+      drugBrand,
+      type: (type as unknown) as TreatmentType | null,
       date,
       eye: parseEye(pick(r, 'eye')),
       surgeon: pick(r, 'surgeon') ?? null,
@@ -119,7 +131,7 @@ export async function importTreatments(prisma: PrismaClient) {
       updatedAt: toDateOrNull(pick(r, 'updated_at')) ?? new Date(),
     };
 
-    await prisma.treatment.upsert({
+    await (prisma.treatment.upsert as any)({
       where: { id },
       create: { id, ...data },
       update: data,

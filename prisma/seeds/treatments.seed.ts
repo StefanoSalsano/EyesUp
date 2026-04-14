@@ -6,7 +6,7 @@ export async function seedTreatments(prisma: PrismaClient) {
   console.log(`💊 Creo ${COUNT} treatments dummy...`);
 
   const patients = await prisma.patient.findMany({ select: { id: true } });
-  const drugs = await prisma.drug.findMany({ select: { id: true } });
+  const drugs = await prisma.drug.findMany({ select: { id: true, name: true, brand: true } });
 
   if (!patients.length) {
     console.warn(`⚠️ Nessun paziente trovato, impossibile creare treatments.`);
@@ -16,12 +16,17 @@ export async function seedTreatments(prisma: PrismaClient) {
   let created = 0;
   for (let i = 0; i < COUNT; i++) {
     const patientId = faker.helpers.arrayElement(patients).id;
-    const drugId = drugs.length ? faker.helpers.arrayElement(drugs).id : null;
-    
+    const drug = drugs.length ? faker.helpers.arrayElement(drugs) : null;
+    const drugId = drug ? drug.id : null;
+    const drugName = drug ? drug.name : null;
+    const drugBrand = drug ? (drug.brand ?? null) : null;
+
     await prisma.treatment.create({
       data: {
         patientId,
         drugId,
+        drugName,
+        drugBrand,
         type: 'IVT',
         date: faker.date.past(),
         eye: faker.helpers.arrayElement([EyeSide.left, EyeSide.right, EyeSide.none]),
@@ -33,16 +38,18 @@ export async function seedTreatments(prisma: PrismaClient) {
         untreated: faker.datatype.boolean(),
         missing: faker.datatype.boolean(),
         files: {
-          create: faker.datatype.boolean() ? [
-            {
-              filename: 'oct-scan.jpg',
-              type: 'image',
-              mimetype: 'image/jpeg',
-              path: '/dummy-path/oct-scan.jpg',
-              size: 1024 * faker.number.int({ min: 50, max: 2000 })
-            }
-          ] : []
-        }
+          create: faker.datatype.boolean()
+            ? [
+                {
+                  filename: 'oct-scan.jpg',
+                  type: 'image',
+                  mimetype: 'image/jpeg',
+                  path: '/dummy-path/oct-scan.jpg',
+                  size: 1024 * faker.number.int({ min: 50, max: 2000 }),
+                },
+              ]
+            : [],
+        },
       },
     });
     created++;

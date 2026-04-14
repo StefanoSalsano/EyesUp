@@ -15,8 +15,9 @@ const LayoutContent: React.FC = () => {
         <Backdrop />
       </div>
       <div
-        className={`flex-1 transition-all duration-300 ease-in-out ${isExpanded || isHovered ? 'lg:ml-[280px]' : 'lg:ml-20'
-          } ${isMobileOpen ? 'ml-0' : ''}`}
+        className={`flex-1 transition-all duration-300 ease-in-out ${
+          isExpanded || isHovered ? 'lg:ml-[280px]' : 'lg:ml-20'
+        } ${isMobileOpen ? 'ml-0' : ''}`}
       >
         <AppHeader />
         <div className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">

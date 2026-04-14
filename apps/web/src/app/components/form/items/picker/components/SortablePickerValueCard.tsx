@@ -26,7 +26,7 @@ type SortablePickerValueCardProps = {
   onChangeIsPersistent: (v: boolean) => void;
   onChangeIsRequired: (v: boolean) => void;
   onRemove: () => void;
-  
+
   isPersistent: boolean;
   isRequired: boolean;
 

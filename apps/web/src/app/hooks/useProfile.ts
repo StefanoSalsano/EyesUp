@@ -8,14 +8,16 @@ export const updateProfileSchema = z.object({
   email: z.email('validation.emailInvalid'),
 });
 
-export const updatePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'validation.currentRequired'),
-  newPassword: z.string().min(8, 'validation.newMin'),
-  confirmPassword: z.string(),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "validation.mismatch",
-  path: ["confirmPassword"],
-});
+export const updatePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'validation.currentRequired'),
+    newPassword: z.string().min(8, 'validation.newMin'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'validation.mismatch',
+    path: ['confirmPassword'],
+  });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
@@ -63,6 +65,3 @@ export function useConfirmEmailChange() {
     },
   });
 }
-
-
-

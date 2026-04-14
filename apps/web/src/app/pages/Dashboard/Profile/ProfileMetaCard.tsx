@@ -7,9 +7,10 @@ export function ProfileMetaCard({ user }: { user: User | undefined }) {
   // Split name by spaces and grab up to first two initials
   const nameParts = userName.trim().split(' ');
   const surnameParts = userSurname.trim().split(' ');
-  const initialName = nameParts.length > 1
-    ? (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase()
-    : userName.charAt(0).toUpperCase();
+  const initialName =
+    nameParts.length > 1
+      ? (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase()
+      : userName.charAt(0).toUpperCase();
 
   const initial: string = initialName + surnameParts[0].charAt(0).toUpperCase();
 

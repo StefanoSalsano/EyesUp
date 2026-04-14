@@ -6,7 +6,7 @@ import {
   deleteVisitFileApi,
   getLatestTemplateApi,
   getVisitFilesApi,
-  updateVisitApi
+  updateVisitApi,
 } from '@fe/app/api/visits.api';
 import { itemsTreeApi } from '@fe/app/api/items.api';
 import { ItemTreeNodeDto, VisitFileResponseDto } from '@eyesup/contracts';
@@ -32,7 +32,6 @@ interface VisitEditorProps {
   status?: string;
 }
 
-
 /**
  * Scorre ricorsivamente il template tree e raccoglie keys e nodi mancanti per i ValueDef
  * marcati come isRequired === true che non hanno un valore compilato nei `values` correnti.
@@ -50,7 +49,6 @@ function getValidationErrors(
   const missingValues: string[] = [];
   const missingNodes = new Set<number>();
 
-
   function isValueFilled(id: number, eye: string, type: string): boolean {
     const baseKey = `${id}_${eye}`;
     const boolKey = `${baseKey}_bool`;
@@ -64,12 +62,14 @@ function getValidationErrors(
 
     if (t === 'checkbutton_year' || t === 'checkbutton_text') {
       const isChecked = values[boolKey] !== undefined ? values[boolKey] === true : values[baseKey] === true;
-      const text = values[textKey] !== undefined ? (values[textKey] as string) : ((values[baseKey] as string) || '');
+      const text =
+        values[textKey] !== undefined ? (values[textKey] as string) : (values[baseKey] as string) || '';
       return isChecked && text.trim() !== '';
     }
 
     if (t === 'note') {
-      const text = values[textKey] !== undefined ? (values[textKey] as string) : ((values[baseKey] as string) || '');
+      const text =
+        values[textKey] !== undefined ? (values[textKey] as string) : (values[baseKey] as string) || '';
       return text.trim() !== '';
     }
 
@@ -135,7 +135,10 @@ export function VisitEditor({
   const [loading, setLoading] = useState(false);
   // Store values as a flat map with composite keys
   const [values, setValues] = useState<Record<string, string | number | boolean>>({});
-  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({ missingValues: [], missingNodes: [] });
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({
+    missingValues: [],
+    missingNodes: [],
+  });
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [navigationStack, setNavigationStack] = useState<ItemTreeNodeDto[]>([]);
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -164,7 +167,7 @@ export function VisitEditor({
     try {
       setDeletingFileIds((prev) => new Set(prev).add(fileId));
       await deleteVisitFileApi(visitId, fileId);
-      setExistingFiles((prev) => prev.filter(f => Number(f.id) !== fileId));
+      setExistingFiles((prev) => prev.filter((f) => Number(f.id) !== fileId));
     } catch (error) {
       console.error('Failed to delete file', error);
     } finally {
@@ -424,7 +427,10 @@ export function VisitEditor({
       if (error.response?.status === 400 && error.response?.data?.message) {
         notifyHelper.error(t('error', 'Errore'), error.response.data.message);
       } else {
-        notifyHelper.error(t('error', 'Errore'), t('common:genericError', 'Si è verificato un errore imprevisto.'));
+        notifyHelper.error(
+          t('error', 'Errore'),
+          t('common:genericError', 'Si è verificato un errore imprevisto.'),
+        );
       }
     } finally {
       setLoading(false);
@@ -491,17 +497,35 @@ export function VisitEditor({
           key={item.id}
           onClick={() => pushToStack(item)}
           className={classNames(
-            "mb-3 flex cursor-pointer scroll-mt-24 items-center justify-between rounded-lg border p-4 transition",
+            'mb-3 flex cursor-pointer scroll-mt-24 items-center justify-between rounded-lg border p-4 transition',
             hasError
-              ? "border-red-500 bg-red-50 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/10 dark:hover:bg-red-900/20"
-              : "border-gray-100 bg-white hover:bg-gray-50 dark:border-gray-800 dark:bg-white/5 dark:hover:bg-white/10"
+              ? 'border-red-500 bg-red-50 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/10 dark:hover:bg-red-900/20'
+              : 'border-gray-100 bg-white hover:bg-gray-50 dark:border-gray-800 dark:bg-white/5 dark:hover:bg-white/10',
           )}
         >
           <div className="flex items-center gap-2">
-            <span className={classNames("font-semibold", hasError ? "text-red-700 dark:text-red-400" : "text-gray-900 dark:text-white")}>{item.label}</span>
-            {hasError && <div className="h-2 w-2 rounded-full bg-red-500" title={t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti')}></div>}
+            <span
+              className={classNames(
+                'font-semibold',
+                hasError ? 'text-red-700 dark:text-red-400' : 'text-gray-900 dark:text-white',
+              )}
+            >
+              {item.label}
+            </span>
+            {hasError && (
+              <div
+                className="h-2 w-2 rounded-full bg-red-500"
+                title={t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti')}
+              ></div>
+            )}
           </div>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className={hasError ? "text-red-400" : "text-gray-400"}>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            className={hasError ? 'text-red-400' : 'text-gray-400'}
+          >
             <path
               d="M9 18L15 12L9 6"
               stroke="currentColor"
@@ -516,7 +540,12 @@ export function VisitEditor({
 
     return (
       <div id={`node-${item.id}`} key={item.id} className="scroll-mt-24">
-        <EditorItemRenderer node={item} values={values} onChange={handleValueChange} validationErrors={validationErrors} />
+        <EditorItemRenderer
+          node={item}
+          values={values}
+          onChange={handleValueChange}
+          validationErrors={validationErrors}
+        />
       </div>
     );
   };
@@ -527,8 +556,8 @@ export function VisitEditor({
       onClose={onClose}
       showCloseButton={false}
       className={classNames(
-        "flex h-[85vh] max-w-[90vw] flex-col overflow-hidden p-0 relative transition-colors duration-200",
-        isDragActive ? "border-2 border-brand-500 bg-brand-50/10" : ""
+        'relative flex h-[85vh] max-w-[90vw] flex-col overflow-hidden p-0 transition-colors duration-200',
+        isDragActive ? 'border-brand-500 bg-brand-50/10 border-2' : '',
       )} // Override max-w-4xl, fixed height for layout
     >
       <div {...getRootProps()} className="flex h-full w-full flex-col outline-none">
@@ -536,13 +565,25 @@ export function VisitEditor({
 
         {/* Drag Overlay */}
         {isDragActive && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-brand-500/20 backdrop-blur-sm">
+          <div className="bg-brand-500/20 absolute inset-0 z-50 flex items-center justify-center backdrop-blur-sm">
             <div className="rounded-2xl bg-white px-8 py-6 text-center shadow-2xl dark:bg-gray-800">
-              <svg className="mx-auto mb-4 h-12 w-12 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              <svg
+                className="text-brand-500 mx-auto mb-4 h-12 w-12"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                />
               </svg>
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">{t('common:dropFilesHere')}</h3>
-              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t('patients:visit.dropFilesHint')}</p>
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                {t('patients:visit.dropFilesHint')}
+              </p>
             </div>
           </div>
         )}
@@ -564,7 +605,10 @@ export function VisitEditor({
         {/* Content Area - Split View */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {/* Sidebar (Navigation) */}
-          <div id="editor-sidebar" className="flex w-1/4 flex-col border-r bg-gray-50/50 dark:border-gray-800 dark:bg-black/20">
+          <div
+            id="editor-sidebar"
+            className="flex w-1/4 flex-col border-r bg-gray-50/50 dark:border-gray-800 dark:bg-black/20"
+          >
             {/* Scrollable Navigation */}
             <div className="flex-1 overflow-y-auto p-4">
               <nav className="space-y-1">
@@ -578,12 +622,21 @@ export function VisitEditor({
                       className={classNames(
                         'flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors',
                         selectedGroupId === group.id
-                          ? (hasError ? 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800' : 'bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-400 border-brand-200 dark:border-brand-800 border')
-                          : (hasError ? 'border border-transparent text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/10' : 'border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white'),
+                          ? hasError
+                            ? 'border border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400'
+                            : 'bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-400 border-brand-200 dark:border-brand-800 border'
+                          : hasError
+                            ? 'border border-transparent text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/10'
+                            : 'border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white',
                       )}
                     >
                       <span>{group.label}</span>
-                      {hasError && <div className="h-2 w-2 rounded-full bg-red-500" title={t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti')}></div>}
+                      {hasError && (
+                        <div
+                          className="h-2 w-2 rounded-full bg-red-500"
+                          title={t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti')}
+                        ></div>
+                      )}
                     </button>
                   );
                 })}
@@ -599,12 +652,23 @@ export function VisitEditor({
                 </h4>
                 <div className="flex flex-wrap gap-4">
                   <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-red-50 text-red-500 ring-1 ring-inset ring-red-500/10 dark:bg-red-900/20 font-bold">*</div>
+                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-red-50 font-bold text-red-500 ring-1 ring-red-500/10 ring-inset dark:bg-red-900/20">
+                      *
+                    </div>
                     <span>{t('patients:visit.isRequiredBadge')}</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-50 text-sky-500 ring-1 ring-inset ring-sky-500/10 dark:bg-sky-900/20">
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-50 text-sky-500 ring-1 ring-sky-500/10 ring-inset dark:bg-sky-900/20">
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                         <circle cx="12" cy="12" r="3" fill="currentColor" />
                       </svg>
@@ -617,8 +681,10 @@ export function VisitEditor({
               {/* File Upload Zone */}
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <h4 className="text-xs font-bold tracking-widest text-gray-400 uppercase">{t('common:attachments')}</h4>
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
+                  <h4 className="text-xs font-bold tracking-widest text-gray-400 uppercase">
+                    {t('common:attachments')}
+                  </h4>
+                  <span className="bg-brand-50 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold">
                     {pendingFiles.length + existingFiles.length}
                   </span>
                 </div>
@@ -628,10 +694,16 @@ export function VisitEditor({
                     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
                     if (input) input.click();
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-2 text-xs font-medium text-gray-600 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-brand-800 dark:hover:bg-brand-900/10 dark:hover:text-brand-400"
+                  className="hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 dark:hover:border-brand-800 dark:hover:bg-brand-900/10 dark:hover:text-brand-400 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-2 text-xs font-medium text-gray-600 transition dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 4v16m-8-8h16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="M12 4v16m-8-8h16"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                   {t('common:chooseFiles')}
                 </button>
@@ -643,30 +715,61 @@ export function VisitEditor({
                       const isImage = file.type === 'image';
                       const isDeleting = deletingFileIds.has(Number(file.id));
                       return (
-                        <div key={`existing-${file.id}`} className={classNames("flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900", isDeleting ? "opacity-50" : "")}>
+                        <div
+                          key={`existing-${file.id}`}
+                          className={classNames(
+                            'flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900',
+                            isDeleting ? 'opacity-50' : '',
+                          )}
+                        >
                           <div className="flex w-0 flex-1 items-center gap-2">
                             {isImage ? (
                               <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
-                                <img src={getStorageUrl(file.path)} alt="" className="h-full w-full object-cover" />
+                                <img
+                                  src={getStorageUrl(file.path)}
+                                  alt=""
+                                  className="h-full w-full object-cover"
+                                />
                               </div>
                             ) : (
-                              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400">
-                                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                              <div className="bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400 flex h-6 w-6 shrink-0 items-center justify-center rounded">
+                                <svg
+                                  className="h-3 w-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
                                 </svg>
                               </div>
                             )}
-                            <span className="truncate text-[11px] text-gray-700 dark:text-gray-300" title={file.filename}>
+                            <span
+                              className="truncate text-[11px] text-gray-700 dark:text-gray-300"
+                              title={file.filename}
+                            >
                               {file.filename}
                             </span>
                           </div>
                           <button
-                            onClick={(e) => { e.stopPropagation(); removeExistingFile(Number(file.id)); }}
-                            className="ml-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800 transition"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeExistingFile(Number(file.id));
+                            }}
+                            className="ml-2 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800"
                             disabled={isDeleting}
                           >
                             <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M6 18L18 6M6 6l12 12"
+                              />
                             </svg>
                           </button>
                         </div>
@@ -677,29 +780,57 @@ export function VisitEditor({
                     {pendingFiles.map((file, idx) => {
                       const isImage = file.type.startsWith('image/');
                       return (
-                        <div key={`pending-${idx}`} className="flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900">
+                        <div
+                          key={`pending-${idx}`}
+                          className="flex items-center justify-between rounded-lg border border-gray-100 bg-white p-2 text-sm shadow-xs dark:border-gray-800 dark:bg-gray-900"
+                        >
                           <div className="flex w-0 flex-1 items-center gap-2">
                             {isImage ? (
                               <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
-                                <img src={URL.createObjectURL(file)} alt="" className="h-full w-full object-cover" />
+                                <img
+                                  src={URL.createObjectURL(file)}
+                                  alt=""
+                                  className="h-full w-full object-cover"
+                                />
                               </div>
                             ) : (
-                              <div className="flex h-6 w-6 items-center justify-center rounded bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400">
-                                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                              <div className="bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400 flex h-6 w-6 items-center justify-center rounded">
+                                <svg
+                                  className="h-3 w-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
                                 </svg>
                               </div>
                             )}
-                            <span className="truncate text-[11px] text-gray-700 dark:text-gray-300" title={file.name}>
+                            <span
+                              className="truncate text-[11px] text-gray-700 dark:text-gray-300"
+                              title={file.name}
+                            >
                               {file.name}
                             </span>
                           </div>
                           <button
-                            onClick={(e) => { e.stopPropagation(); removeFile(idx); }}
-                            className="ml-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800 transition"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeFile(idx);
+                            }}
+                            className="ml-2 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800"
                           >
                             <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M6 18L18 6M6 6l12 12"
+                              />
                             </svg>
                           </button>
                         </div>
@@ -714,7 +845,9 @@ export function VisitEditor({
           {/* Main Content */}
           <div className="relative flex flex-1 flex-col overflow-hidden bg-white dark:bg-gray-900">
             {loading && !tree.length ? (
-              <div className="flex h-full items-center justify-center text-gray-400">{t('common:loading')}</div>
+              <div className="flex h-full items-center justify-center text-gray-400">
+                {t('common:loading')}
+              </div>
             ) : currentGroup ? (
               <div className="flex h-full flex-1 flex-col">
                 {/* Breadcrumb / Navigation Header */}
@@ -788,7 +921,12 @@ export function VisitEditor({
                       ) : currentGroup.type === 'list' ? (
                         // LIST ITEM: Render the list group using EditorItemList
                         <div id={`node-${currentGroup.id}`} className="scroll-mt-24">
-                          <EditorItemList node={currentGroup} values={values} onChange={handleValueChange} validationErrors={validationErrors} />
+                          <EditorItemList
+                            node={currentGroup}
+                            values={values}
+                            onChange={handleValueChange}
+                            validationErrors={validationErrors}
+                          />
                         </div>
                       ) : (
                         renderItem(currentGroup)

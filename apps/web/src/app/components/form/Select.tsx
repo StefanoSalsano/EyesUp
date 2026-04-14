@@ -16,6 +16,8 @@ interface SelectProps {
   success?: boolean;
   error?: boolean;
   hint?: string;
+  allowEmpty?: boolean;
+  disabled?: boolean;
 }
 
 const Select: React.FC<SelectProps> = ({
@@ -27,6 +29,8 @@ const Select: React.FC<SelectProps> = ({
   success = false,
   error = false,
   hint,
+  allowEmpty = false,
+  disabled = false,
 }) => {
   // Manage the selected value
   const [selectedValue, setSelectedValue] = useState<string>(defaultValue);
@@ -45,18 +49,25 @@ const Select: React.FC<SelectProps> = ({
   return (
     <div className={'relative'}>
       <select
+        disabled={disabled}
         className={`shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 pr-11 text-sm placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${
-          error
-            ? 'border-error-500! !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800'
-            : ''
-        } ${
-          selectedValue ? 'text-gray-800 dark:text-white/90' : 'text-gray-400 dark:text-gray-400'
+          disabled
+            ? 'cursor-not-allowed border-gray-300 bg-gray-100 text-gray-500 opacity-40 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 opacity-40'
+            : error
+              ? 'border-error-500! !focus:border-error-300 !focus:ring-error-500/20 !dark:text-error-400 !dark:border-error-500 !dark:focus:border-error-800'
+              : selectedValue
+                ? 'text-gray-800 dark:text-white/90'
+                : 'text-gray-400 dark:text-gray-400'
         } ${className}`}
         value={selectedValue}
         onChange={handleChange}
       >
         {/* Placeholder option */}
-        <option value="" disabled className="text-gray-700 dark:bg-gray-900 dark:text-gray-400">
+        <option
+          value=""
+          disabled={!allowEmpty}
+          className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
+        >
           {placeholder}
         </option>
         {/* Map over options */}

@@ -28,6 +28,10 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL}
+        - VITE_ALLOW_MULTIPLE_VISITS=${VITE_ALLOW_MULTIPLE_VISITS}
+        - PREVIEW_BASE_URL=${PREVIEW_BASE_URL}
     container_name: '${TRAEFIK_ROUTER}-app'
     restart: unless-stopped
 

@@ -16,6 +16,17 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Load environment variables from .env.preview
+        run: |
+          if [ -f apps/web/.env.preview ]; then
+            grep -v '^#' apps/web/.env.preview | grep '=' >> $GITHUB_ENV
+          else
+            echo "::warning title=Missing Env File::apps/web/.env.preview not found"
+          fi
+
       - name: Prepare SSH key
         run: |
           echo "${{ secrets.PR_VM_SSH_KEY }}" > key.pem
@@ -53,8 +64,6 @@ jobs:
       - name: Create GitHub Deployment (preview link)
         if: github.event.action != 'closed'
         uses: actions/github-script@v7
-        env:
-          PREVIEW_BASE_URL: http://goonitalia.synology.me:55500
         with:
           github-token: ${{ github.token }}
           script: |

@@ -59,13 +59,27 @@ export const EditorEyeSection = ({
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-400">
                     {def.label}
                     {def.isRequired && (
-                      <span className="ml-1 text-red-500" title={t('patients:visit.isRequiredBadge')}>*</span>
+                      <span className="ml-1 text-red-500" title={t('patients:visit.isRequiredBadge')}>
+                        *
+                      </span>
                     )}
                   </label>
                   <div className="flex items-center gap-1.5">
                     {def.isPersistent && (
-                      <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <span
+                        className="text-sky-500 dark:text-sky-400"
+                        title={t('patients:visit.isPersistentBadge')}
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           <path d="M12 2v20M2 12h20M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                           <circle cx="12" cy="12" r="3" fill="currentColor" />
                         </svg>

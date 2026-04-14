@@ -132,5 +132,51 @@
       "add": "Aggiungi Nuovo Item",
       "edit": "Modifica Item"
     }
+  },
+  "treatments": {
+    "date": {
+      "label": "Data",
+      "placeholder": "Seleziona la data"
+    },
+    "type": {
+      "label": "Tipo",
+      "placeholder": "Seleziona il tipo"
+    },
+    "eye": {
+      "label": "Occhio",
+      "placeholder": "Seleziona l'occhio"
+    },
+    "surgeon": {
+      "label": "Chirurgo",
+      "placeholder": "Nome del chirurgo"
+    },
+    "drug": {
+      "label": "Farmaco",
+      "placeholder": "Seleziona farmaco"
+    },
+    "lot": {
+      "label": "Lotto",
+      "placeholder": "Numero di lotto"
+    },
+    "expirationDate": {
+      "label": "Scadenza farmaco",
+      "placeholder": "Data di scadenza"
+    },
+    "complications": {
+      "label": "Complicanze",
+      "placeholder": "Eventuali complicanze"
+    },
+    "notes": {
+      "label": "Note",
+      "placeholder": "Note sul trattamento"
+    },
+    "untreated": {
+      "label": "Paziente non trattato per decisione clinica",
+      "badge": "Non trattato"
+    },
+    "missing": {
+      "label": "Paziente Missing",
+      "badge": "Missing"
+    }
   }
 }

@@ -1,9 +1,28 @@
-import { Controller, Get, Post, Body, Query, UseGuards, Param, ParseIntPipe, UseInterceptors, UploadedFiles, Delete, Patch, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Query,
+  UseGuards,
+  Param,
+  ParseIntPipe,
+  UseInterceptors,
+  UploadedFiles,
+  Delete,
+  Patch,
+  Request,
+} from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Express } from 'express';
 import 'multer';
 import { VisitsService } from './visits.service';
-import { Pagination, VisitResponseDto, VisitDetailsResponseDto, VisitFileResponseDto } from '@eyesup/contracts';
+import {
+  Pagination,
+  VisitResponseDto,
+  VisitDetailsResponseDto,
+  VisitFileResponseDto,
+} from '@eyesup/contracts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetVisitsQueryDto } from './dto/get-visits.dto';
 import { CreateVisitDto } from './dto/create-visit.dto';
@@ -12,10 +31,13 @@ import { UpdateVisitDto } from './dto/update-visit.dto';
 @Controller('visits')
 @UseGuards(JwtAuthGuard)
 export class VisitsController {
-  constructor(private readonly visitsService: VisitsService) { }
+  constructor(private readonly visitsService: VisitsService) {}
 
   @Post()
-  create(@Request() req: { user: { userId: number } }, @Body() createVisitDto: CreateVisitDto): Promise<VisitResponseDto> {
+  create(
+    @Request() req: { user: { userId: number } },
+    @Body() createVisitDto: CreateVisitDto,
+  ): Promise<VisitResponseDto> {
     return this.visitsService.create(createVisitDto, req.user.userId);
   }
 
@@ -57,7 +79,7 @@ export class VisitsController {
   @UseInterceptors(FilesInterceptor('files'))
   uploadFiles(
     @Param('id', ParseIntPipe) id: number,
-    @UploadedFiles() files: Express.Multer.File[]
+    @UploadedFiles() files: Express.Multer.File[],
   ): Promise<VisitFileResponseDto[]> {
     return this.visitsService.uploadFiles(id, files);
   }

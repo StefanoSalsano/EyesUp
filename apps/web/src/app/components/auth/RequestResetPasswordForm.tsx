@@ -41,7 +41,7 @@ export default function RequestResetPasswordForm() {
     },
     onError: (err: unknown) => {
       const axiosErr = err as AxiosError<{ message?: string | string[] }>;
-      
+
       // Se il backend restituisce 404 (NotFoundException), è l'email non presente
       if (axiosErr.response?.status === 404) {
         setError('email', { type: 'manual', message: t('requestReset.error.userNotFound') });

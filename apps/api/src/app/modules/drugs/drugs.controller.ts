@@ -13,36 +13,36 @@ import { Pagination } from '@eyesup/contracts';
 @UseGuards(JwtAuthGuard)
 @Controller('drugs')
 export class DrugsController {
-    constructor(private readonly drugsService: DrugsService) { }
+  constructor(private readonly drugsService: DrugsService) {}
 
-    @Post()
-    @ApiOperation({ summary: 'Crea un nuovo farmaco' })
-    @ApiBody({ type: CreateDrugDto })
-    create(@Body() createDrugDto: CreateDrugDto): Promise<DrugResponseDto> {
-        return this.drugsService.create(createDrugDto);
-    }
+  @Post()
+  @ApiOperation({ summary: 'Crea un nuovo farmaco' })
+  @ApiBody({ type: CreateDrugDto })
+  create(@Body() createDrugDto: CreateDrugDto): Promise<DrugResponseDto> {
+    return this.drugsService.create(createDrugDto);
+  }
 
-    @Get()
-    @ApiOperation({ summary: 'Lista farmaci con paginazione e ricerca' })
-    findAll(@Query() query: FindDrugsDto): Promise<Pagination<DrugResponseDto>> {
-        return this.drugsService.findAll(query);
-    }
+  @Get()
+  @ApiOperation({ summary: 'Lista farmaci con paginazione e ricerca' })
+  findAll(@Query() query: FindDrugsDto): Promise<Pagination<DrugResponseDto>> {
+    return this.drugsService.findAll(query);
+  }
 
-    @Get(':id')
-    @ApiOperation({ summary: 'Recupera un farmaco per ID' })
-    findOne(@Param('id') id: string): Promise<DrugResponseDto> {
-        return this.drugsService.findOne(+id);
-    }
+  @Get(':id')
+  @ApiOperation({ summary: 'Recupera un farmaco per ID' })
+  findOne(@Param('id') id: string): Promise<DrugResponseDto> {
+    return this.drugsService.findOne(+id);
+  }
 
-    @Patch(':id')
-    @ApiOperation({ summary: 'Aggiorna un farmaco' })
-    update(@Param('id') id: string, @Body() updateDrugDto: UpdateDrugDto): Promise<DrugResponseDto> {
-        return this.drugsService.update(+id, updateDrugDto);
-    }
+  @Patch(':id')
+  @ApiOperation({ summary: 'Aggiorna un farmaco' })
+  update(@Param('id') id: string, @Body() updateDrugDto: UpdateDrugDto): Promise<DrugResponseDto> {
+    return this.drugsService.update(+id, updateDrugDto);
+  }
 
-    @Delete(':id')
-    @ApiOperation({ summary: 'Elimina un farmaco' })
-    remove(@Param('id') id: string): Promise<DrugResponseDto> {
-        return this.drugsService.remove(+id);
-    }
+  @Delete(':id')
+  @ApiOperation({ summary: 'Elimina un farmaco' })
+  remove(@Param('id') id: string): Promise<DrugResponseDto> {
+    return this.drugsService.remove(+id);
+  }
 }

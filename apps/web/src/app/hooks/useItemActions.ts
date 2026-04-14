@@ -25,9 +25,10 @@ export function useItemActions(item: ItemTreeNodeDto, initialOpen = false) {
       await deleteItemApi(String(item.id));
       notifyHelper.success(t('items:delete.title'), t('items:delete.success'));
       closeModal();
-      await queryClient.invalidateQueries({
-        queryKey: ['itemDefsTree', item.templateVersionId, 'ACTIVE', ''],
-      });
+      // Invalida useMe → il backend può aver forkato il template e aggiornato templateVersionId
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      // Invalida tutto il tree senza specificare la versione
+      await queryClient.invalidateQueries({ queryKey: ['itemDefsTree'] });
       navigate(ROUTES.ITEMS);
     } catch (e: any) {
       console.error(e);

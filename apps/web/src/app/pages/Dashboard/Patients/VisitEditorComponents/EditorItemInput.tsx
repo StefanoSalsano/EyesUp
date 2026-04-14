@@ -29,12 +29,15 @@ export const EditorItemInput = ({ node, values, onChange, validationErrors }: Ed
       }
 
       return (
-        <div className="flex flex-col gap-1 w-full">
+        <div className="flex w-full flex-col gap-1">
           <Select
             options={options}
             defaultValue={String(val)}
             onChange={(v) => onChange(def.id, eye, v)}
-            className={classNames("bg-white dark:bg-gray-800", hasError ? "!border-red-500 !ring-red-500" : "")}
+            className={classNames(
+              'bg-white dark:bg-gray-800',
+              hasError ? '!border-red-500 !ring-red-500' : '',
+            )}
             placeholder={def.label}
           />
         </div>
@@ -42,11 +45,14 @@ export const EditorItemInput = ({ node, values, onChange, validationErrors }: Ed
     }
 
     return (
-      <div className="flex flex-col gap-1 w-full">
+      <div className="flex w-full flex-col gap-1">
         <Input
           value={val as string | number}
           onChange={(e) => onChange(def.id, eye, e.target.value)}
-          className={classNames("bg-white dark:bg-gray-800", hasError ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500" : "")}
+          className={classNames(
+            'bg-white dark:bg-gray-800',
+            hasError ? '!border-red-500 focus:!border-red-500 focus:!ring-red-500' : '',
+          )}
           placeholder={def.label}
         />
       </div>

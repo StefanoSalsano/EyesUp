@@ -1,4 +1,10 @@
-import { ConflictException, ForbiddenException, Injectable, UnauthorizedException, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+  NotFoundException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
@@ -139,7 +145,6 @@ export class AuthService {
       }
     }
 
-
     const updated = await this.db.prisma.user.update({
       where: { id: userId },
       data: {
@@ -253,14 +258,14 @@ export class AuthService {
     return { ok: true, email: ec.newEmail };
   }
 
-
-
-
   async updatePassword(userId: number, dto: UpdatePasswordDto) {
     const user = await this.db.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('Utente non trovato');
 
-    const isValid = await this.verifyAndMaybeRehash({ id: user.id, passwordHash: user.passwordHash ?? '' }, dto.currentPassword);
+    const isValid = await this.verifyAndMaybeRehash(
+      { id: user.id, passwordHash: user.passwordHash ?? '' },
+      dto.currentPassword,
+    );
 
     if (!isValid) {
       throw new ForbiddenException('Password attuale non corretta');

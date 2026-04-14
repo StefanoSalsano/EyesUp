@@ -48,15 +48,16 @@ export function PasswordUpdateForm({ onSuccess }: { onSuccess?: () => void }) {
   return (
     <div className="w-full">
       <div className="pb-3 lg:pb-4">
-        <p className="text-sm text-gray-500 mt-1">{t('passwordForm.description')}</p>
+        <p className="mt-1 text-sm text-gray-500">{t('passwordForm.description')}</p>
       </div>
 
       <div className="">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-
-            <div className="sm:col-span-2 max-w-md">
-              <Label>{t('passwordForm.labels.current')} <span className="text-error-500">*</span></Label>
+            <div className="max-w-md sm:col-span-2">
+              <Label>
+                {t('passwordForm.labels.current')} <span className="text-error-500">*</span>
+              </Label>
               <div className="relative">
                 <Input
                   type={showCurrentPassword ? 'text' : 'password'}
@@ -75,11 +76,15 @@ export function PasswordUpdateForm({ onSuccess }: { onSuccess?: () => void }) {
                   )}
                 </span>
               </div>
-              {errors.currentPassword && <p className="mt-2 text-sm text-error-500">{t(errors.currentPassword.message as string)}</p>}
+              {errors.currentPassword && (
+                <p className="text-error-500 mt-2 text-sm">{t(errors.currentPassword.message as string)}</p>
+              )}
             </div>
 
-            <div className="max-w-md col-span-1">
-              <Label>{t('passwordForm.labels.new')} <span className="text-error-500">*</span></Label>
+            <div className="col-span-1 max-w-md">
+              <Label>
+                {t('passwordForm.labels.new')} <span className="text-error-500">*</span>
+              </Label>
               <div className="relative">
                 <Input
                   type={showNewPassword ? 'text' : 'password'}
@@ -98,29 +103,29 @@ export function PasswordUpdateForm({ onSuccess }: { onSuccess?: () => void }) {
                   )}
                 </span>
               </div>
-              {errors.newPassword && <p className="mt-2 text-sm text-error-500">{t(errors.newPassword.message as string)}</p>}
+              {errors.newPassword && (
+                <p className="text-error-500 mt-2 text-sm">{t(errors.newPassword.message as string)}</p>
+              )}
             </div>
 
-            <div className="max-w-md col-span-1">
-              <Label>{t('passwordForm.labels.confirm')} <span className="text-error-500">*</span></Label>
+            <div className="col-span-1 max-w-md">
+              <Label>
+                {t('passwordForm.labels.confirm')} <span className="text-error-500">*</span>
+              </Label>
               <Input
                 type={showNewPassword ? 'text' : 'password'}
                 {...register('confirmPassword')}
                 placeholder={t('passwordForm.placeholders.confirm')}
                 error={!!errors.confirmPassword}
               />
-              {errors.confirmPassword && <p className="mt-2 text-sm text-error-500">{t(errors.confirmPassword.message as string)}</p>}
+              {errors.confirmPassword && (
+                <p className="text-error-500 mt-2 text-sm">{t(errors.confirmPassword.message as string)}</p>
+              )}
             </div>
-
           </div>
 
-          <div className="flex justify-end border-t border-gray-100 dark:border-gray-800 pt-6">
-            <Button
-              type="submit"
-              size="sm"
-              disabled={mutation.isPending}
-              className="px-6"
-            >
+          <div className="flex justify-end border-t border-gray-100 pt-6 dark:border-gray-800">
+            <Button type="submit" size="sm" disabled={mutation.isPending} className="px-6">
               {mutation.isPending ? t('passwordForm.buttons.saving') : t('passwordForm.buttons.update')}
             </Button>
           </div>

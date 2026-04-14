@@ -120,7 +120,11 @@ export default function ResetPasswordForm() {
                     {errors.root.message}
                   </div>
                 )}
-                <Switch label={t('auth:showPassword')} defaultChecked={showPasswords} onChange={setShowPasswords} />
+                <Switch
+                  label={t('auth:showPassword')}
+                  defaultChecked={showPasswords}
+                  onChange={setShowPasswords}
+                />
                 <Button
                   className="w-full"
                   size="sm"

@@ -4,13 +4,13 @@ import { queryClient } from '@fe/app/api/http/queryClient';
 import { getDrugByIdApi } from '@fe/app/api/drugs.api';
 
 export async function drugLoader({ params }: { params: { id?: string } }) {
-    const id = params.id;
-    if (!id) throw redirect(ROUTES.DRUGS);
+  const id = params.id;
+  if (!id) throw redirect(ROUTES.DRUGS);
 
-    const drug = await queryClient.fetchQuery({
-        queryKey: ['drug', id],
-        queryFn: () => getDrugByIdApi(id),
-    });
+  const drug = await queryClient.fetchQuery({
+    queryKey: ['drug', id],
+    queryFn: () => getDrugByIdApi(id),
+  });
 
-    return { id, drug };
+  return { id, drug };
 }

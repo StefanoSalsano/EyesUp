@@ -18,7 +18,7 @@ type Transaction = Parameters<Parameters<PrismaWithPagination['$transaction']>[0
 
 @Injectable()
 export class ItemsPersistenceService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateItemDto) {
     const parentId = dto.parentId ?? null;

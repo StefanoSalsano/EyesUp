@@ -1,4 +1,11 @@
-import { Pagination, VisitResponseDto, VisitListQueryDto, VisitFileResponseDto, VisitDetailsResponseDto, ItemTreeResponseDto } from '@eyesup/contracts';
+import {
+  Pagination,
+  VisitResponseDto,
+  VisitListQueryDto,
+  VisitFileResponseDto,
+  VisitDetailsResponseDto,
+  ItemTreeResponseDto,
+} from '@eyesup/contracts';
 import { http } from '@fe/app/api/http/axios';
 
 export async function fetchVisitsApi(query: VisitListQueryDto): Promise<Pagination<VisitResponseDto>> {
@@ -50,7 +57,10 @@ export async function getVisitFilesApi(id: string | number): Promise<VisitFileRe
   return res.data;
 }
 
-export async function uploadVisitFilesApi(id: string | number, files: File[]): Promise<VisitFileResponseDto[]> {
+export async function uploadVisitFilesApi(
+  id: string | number,
+  files: File[],
+): Promise<VisitFileResponseDto[]> {
   const formData = new FormData();
   files.forEach((file) => formData.append('files', file));
 
@@ -62,7 +72,10 @@ export async function uploadVisitFilesApi(id: string | number, files: File[]): P
   return res.data;
 }
 
-export async function deleteVisitFileApi(id: string | number, fileId: string | number): Promise<{ success: boolean }> {
+export async function deleteVisitFileApi(
+  id: string | number,
+  fileId: string | number,
+): Promise<{ success: boolean }> {
   const res = await http.delete<{ success: boolean }>(`/visits/${id}/files/${fileId}`);
   return res.data;
 }
@@ -147,7 +160,11 @@ export async function getLastVisitPersistentValuesApi(
         if (v.valBool !== undefined && v.valBool !== null) {
           initVals[`${baseKey}_bool`] = v.valBool;
         }
-        if (v.valText !== undefined && v.valText !== null && (type.includes('text') || type.includes('year'))) {
+        if (
+          v.valText !== undefined &&
+          v.valText !== null &&
+          (type.includes('text') || type.includes('year'))
+        ) {
           initVals[`${baseKey}_text`] = v.valText;
         }
       } else if (type === 'note') {
@@ -173,6 +190,3 @@ export async function getLastVisitPersistentValuesApi(
     return {};
   }
 }
-
-
-

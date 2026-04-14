@@ -6,7 +6,6 @@ import Input from '@fe/app/components/form/input/InputField';
 import classNames from 'classnames';
 import { EditorProps } from './types';
 
-
 interface PickerExtra {
   key: string;
   label: string;
@@ -109,7 +108,10 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
                     onChange={handleComplexChange}
                     defaultValue={validKey}
                     placeholder={`${t('common:select')} ${label}`}
-                    className={classNames("w-full bg-white dark:bg-gray-900", hasError && !validKey ? "border-red-500! ring-red-500!" : "")}
+                    className={classNames(
+                      'w-full bg-white dark:bg-gray-900',
+                      hasError && !validKey ? 'border-red-500! ring-red-500!' : '',
+                    )}
                   />
                 </div>
               );
@@ -161,11 +163,20 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
       }
       return (
         <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between mb-1">
+          <div className="mb-1 flex items-center justify-between">
             <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
             {def.isPersistent && (
               <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                   <circle cx="12" cy="12" r="3" fill="currentColor" />
                 </svg>
@@ -177,9 +188,13 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}
             placeholder={`${t('common:select')} ${def.label}`}
-            className={classNames("w-full", hasError ? "border-red-500! ring-red-500!" : "")}
+            className={classNames('w-full', hasError ? 'border-red-500! ring-red-500!' : '')}
           />
-          {hasError && <span className="text-xs text-red-500">{t('patients:page.fields.required', 'Campo obbligatorio')}</span>}
+          {hasError && (
+            <span className="text-xs text-red-500">
+              {t('patients:page.fields.required', 'Campo obbligatorio')}
+            </span>
+          )}
         </div>
       );
     }
@@ -198,11 +213,20 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
 
       return (
         <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between mb-1">
+          <div className="mb-1 flex items-center justify-between">
             <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
             {def.isPersistent && (
               <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                   <circle cx="12" cy="12" r="3" fill="currentColor" />
                 </svg>
@@ -214,9 +238,13 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}
             placeholder={`${t('common:select')} ${def.label}`}
-            className={classNames("w-full", hasError ? "border-red-500! ring-red-500!" : "")}
+            className={classNames('w-full', hasError ? 'border-red-500! ring-red-500!' : '')}
           />
-          {hasError && <span className="text-xs text-red-500">{t('patients:page.fields.required', 'Campo obbligatorio')}</span>}
+          {hasError && (
+            <span className="text-xs text-red-500">
+              {t('patients:page.fields.required', 'Campo obbligatorio')}
+            </span>
+          )}
         </div>
       );
     }
@@ -224,11 +252,20 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
     // --- 4. Fallback Input ---
     return (
       <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between mb-1">
+        <div className="mb-1 flex items-center justify-between">
           <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">{def.label}</label>
           {def.isPersistent && (
             <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
                 <circle cx="12" cy="12" r="3" fill="currentColor" />
               </svg>
@@ -238,7 +275,10 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
         <Input
           value={validKey}
           onChange={(e) => onChange(def.id, eye, e.target.value)}
-          className={classNames("bg-white dark:bg-gray-800", hasError ? "border-red-500! focus:border-red-500! focus:ring-red-500!" : "")}
+          className={classNames(
+            'bg-white dark:bg-gray-800',
+            hasError ? 'border-red-500! focus:border-red-500! focus:ring-red-500!' : '',
+          )}
           placeholder={def.label}
         />
       </div>

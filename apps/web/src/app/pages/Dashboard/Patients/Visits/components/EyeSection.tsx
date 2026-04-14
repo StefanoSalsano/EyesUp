@@ -16,10 +16,7 @@ export const EyeSection = ({ title, values, definitions, side, renderValue }: Ey
   // Filter out records with no meaningful content:
   // - unchecked booleans (valBool===false), empty text, or absent numeric values
   const visibleValues = values.filter(
-    (v) =>
-      v.valBool === true ||
-      (typeof v.valText === 'string' && v.valText !== '') ||
-      v.valNum != null,
+    (v) => v.valBool === true || (typeof v.valText === 'string' && v.valText !== '') || v.valNum != null,
   );
 
   if (visibleValues.length === 0) {

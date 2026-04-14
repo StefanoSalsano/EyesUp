@@ -47,15 +47,12 @@ export default function ConfirmEmailChange() {
 
   return (
     <>
-      <PageMeta 
-        title={t('auth:confirmEmail.title')} 
-        description={t('auth:confirmEmail.description')} 
-      />
+      <PageMeta title={t('auth:confirmEmail.title')} description={t('auth:confirmEmail.description')} />
       <AuthLayout>
         <div className="text-center">
           {status === 'loading' && (
             <div className="flex flex-col items-center justify-center space-y-4">
-              <div className="h-12 w-12 animate-spin rounded-full border-4 border-brand-500 border-t-transparent"></div>
+              <div className="border-brand-500 h-12 w-12 animate-spin rounded-full border-4 border-t-transparent"></div>
               <p className="text-gray-600 dark:text-gray-400">{t('auth:confirmEmail.loading')}</p>
             </div>
           )}
@@ -63,14 +60,24 @@ export default function ConfirmEmailChange() {
           {status === 'error' && (
             <div className="space-y-6">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-500/10">
-                <svg className="h-10 w-10 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  className="h-10 w-10 text-red-600 dark:text-red-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{t('auth:confirmEmail.error.title')}</h2>
-              <p className="text-gray-600 dark:text-gray-400">
-                {t('auth:confirmEmail.error.message')}
-              </p>
+              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
+                {t('auth:confirmEmail.error.title')}
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400">{t('auth:confirmEmail.error.message')}</p>
               <Button onClick={() => navigate(ROUTES.SIGNIN)} variant="outline" className="w-full">
                 {t('auth:confirmEmail.error.cta')}
               </Button>
@@ -81,5 +88,3 @@ export default function ConfirmEmailChange() {
     </>
   );
 }
-
-

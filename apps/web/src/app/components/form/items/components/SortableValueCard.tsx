@@ -11,7 +11,15 @@ import { PickerSimpleSection } from '../picker/components/PickerSimpleSection';
 interface SortableValueCardProps {
   id: string;
   index: number;
-  value: { label: string; type: string; min?: number; max?: number; interval?: number; isPersistent?: boolean; isRequired?: boolean };
+  value: {
+    label: string;
+    type: string;
+    min?: number;
+    max?: number;
+    interval?: number;
+    isPersistent?: boolean;
+    isRequired?: boolean;
+  };
   error?: { label?: string; type?: string };
   removeValue: (index: number) => void;
   updateValue: (index: number, patch: Record<string, unknown>) => void;
