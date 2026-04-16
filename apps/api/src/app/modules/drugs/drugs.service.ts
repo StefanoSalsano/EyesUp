@@ -66,6 +66,18 @@ export class DrugsService {
   async update(id: number, data: UpdateDrugDto): Promise<DrugResponseDto> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const drug = (await (this.db.prisma as any).drug.update({ where: { id }, data })) as DrugEntity;
+
+    // Aggiorno il nome e il brand anche per tutti i trattamenti associati per mantenere la coerenza
+    // qualora il farmaco venga successivamente eliminato e rimanga solo lo snapshot
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (this.db.prisma as any).treatment.updateMany({
+      where: { drugId: id },
+      data: {
+        drugName: drug.name,
+        drugBrand: drug.brand,
+      },
+    });
+
     return this.toDrugPublic(drug);
   }
 

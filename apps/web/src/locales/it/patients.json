@@ -88,5 +88,23 @@
     "drugDeleted": "Rimosso",
     "drugDeletedWarning": "Il farmaco associato a questo trattamento è stato eliminato dal sistema. Le informazioni sono state preservate a scopo storico.",
     "noDrugPlaceholder": "Nessun farmaco previsto per questo tipo di trattamento"
+  },
+  "consents": {
+    "tabLabel": "Consensi",
+    "personalData": "Consenso ai Dati Personali",
+    "clinicalData": "Consenso ai Dati Clinici",
+    "research": "Consenso alla Ricerca",
+    "uploadSuccess": "Consenso caricato con successo",
+    "uploadError": "Errore durante il caricamento del consenso",
+    "deleteSuccess": "Consenso rimosso con successo",
+    "deleteError": "Errore durante la rimozione del consenso",
+    "deleteConfirmTitle": "Rimuovi Consenso",
+    "deleteConfirmText": "Sei sicuro di voler rimuovere questo consenso? Il file verrà cancellato. L'operazione non può essere annullata.",
+    "noFile": "Nessun documento caricato",
+    "uploadedAt": "Caricato il",
+    "download": "Visualizza",
+    "remove": "Rimuovi",
+    "dropzoneText": "Trascina qui il documento o clicca per sfogliare"
   }
 }
+

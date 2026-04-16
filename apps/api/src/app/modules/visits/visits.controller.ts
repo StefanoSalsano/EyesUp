@@ -66,8 +66,11 @@ export class VisitsController {
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number): Promise<VisitResponseDto> {
-    return this.visitsService.remove(id);
+  remove(
+    @Request() req: { user: { userId: number } },
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<VisitResponseDto> {
+    return this.visitsService.remove(id, req.user.userId);
   }
 
   @Get(':id/files')

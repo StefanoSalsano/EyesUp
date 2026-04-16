@@ -33,6 +33,7 @@ import { DrugsList } from '@fe/app/pages/Dashboard/Drugs/DrugsList';
 import { DrugCreate } from '@fe/app/pages/Dashboard/Drugs/DrugCreate';
 import { DrugEdit } from '@fe/app/pages/Dashboard/Drugs/DrugEdit';
 import { drugLoader } from '@fe/app/router/loader/drugs.loaders';
+import { LogsList } from '@fe/app/pages/Dashboard/Logs/LogsList';
 
 export const router = createBrowserRouter(
   [
@@ -109,6 +110,8 @@ export const router = createBrowserRouter(
           loader: drugLoader,
           element: <DrugEdit />,
         },
+
+        { path: ROUTES.LOGS, element: <LogsList /> },
       ],
     },
 

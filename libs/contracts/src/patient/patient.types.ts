@@ -22,3 +22,22 @@ export interface PatientFiltersDto {
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }
+
+export enum ConsentType {
+  PERSONAL_DATA = 'PERSONAL_DATA',
+  CLINICAL_DATA = 'CLINICAL_DATA',
+  RESEARCH = 'RESEARCH',
+}
+
+export interface PatientConsentResponseDto {
+  id: number;
+  patientId: number;
+  type: ConsentType | string;
+  filename: string;
+  mimetype?: string | null;
+  path: string;
+  size?: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+

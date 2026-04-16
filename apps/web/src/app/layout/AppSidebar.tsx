@@ -8,6 +8,7 @@ import {
   ItemsIcon,
   PillIcon,
   UserIcon,
+  ListIcon,
 } from '../icons';
 import { useSidebar } from '../context/SidebarContext';
 import { useTranslation } from 'react-i18next';
@@ -50,8 +51,13 @@ const AppSidebar: React.FC = () => {
       },
       {
         icon: <ItemsIcon />,
-        name: t('sideBar:items'),
+        name: t('sideBar:items', 'Items'),
         path: ROUTES.ITEMS,
+      },
+      {
+        icon: <ListIcon />,
+        name: t('sideBar:logs', 'Log'),
+        path: ROUTES.LOGS,
       },
     ],
     [t],

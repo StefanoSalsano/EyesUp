@@ -108,6 +108,7 @@ export function DrugsList() {
       closeModal();
       setSelectedDrug(null);
       await queryClient.invalidateQueries({ queryKey: ['drugs'] });
+      await queryClient.invalidateQueries({ queryKey: ['treatments'] });
     } catch (e: any) {
       console.error(e);
       let msg = t('drugs:delete.error');

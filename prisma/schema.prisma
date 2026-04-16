@@ -83,6 +83,7 @@ model User {
   refreshTokens  RefreshToken[]
   passwordResets PasswordReset[]
   emailChanges   EmailChange[]
+  auditLogs      AuditLog[]
 
   createdAt DateTime @default(now())
 
@@ -175,6 +176,7 @@ model Patient {
   visits         Visit[]
   clinicalValues ClinicalValue[]
   treatments     Treatment[]
+  consents       PatientConsent[]
 
   @@index([buildId])
   @@map("patients")
@@ -423,4 +425,43 @@ model TreatmentFile {
 
   @@index([treatmentId])
   @@map("treatment_files")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entityType String   @map("entity_type") @db.VarChar(50) // "patient" | "visit"
+  entityId   Int      @map("entity_id")
+  action     String   @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+enum ConsentType {
+  PERSONAL_DATA
+  CLINICAL_DATA
+  RESEARCH
+}
+
+model PatientConsent {
+  id        Int         @id @default(autoincrement())
+  patientId Int         @map("patient_id")
+  patient   Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  type      ConsentType
+
+  filename String  @db.VarChar(255)
+  mimetype String? @db.VarChar(50)
+  path     String  @db.VarChar(500)
+  size     Int?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([patientId, type])
+  @@index([patientId])
+  @@map("patient_consents")
 }

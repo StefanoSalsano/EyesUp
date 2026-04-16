@@ -166,9 +166,9 @@ export function PatientForm(props: PatientFormProps) {
       } else if (mode === 'edit' && formKey) {
         await updatePatientApi(payload, formKey);
         await queryClient.invalidateQueries({ queryKey: ['patient', formKey] });
-        await queryClient.invalidateQueries({ queryKey: ['patients'] });
         notifyHelper.success(t('patients:edit.title'), t('patients:edit.success'));
       }
+      await queryClient.invalidateQueries({ queryKey: ['patients'] });
       navigate(ROUTES.PATIENTS);
     } catch (e: any) {
       console.log(e);

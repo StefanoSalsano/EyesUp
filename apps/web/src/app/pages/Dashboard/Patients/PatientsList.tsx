@@ -475,12 +475,21 @@ export function PatientsList() {
                           </h4>
                           {p.gender && (
                             <Badge
-                              color={p.gender.toLowerCase() === 'm' ? 'info' : 'warning'}
+                              color={['m', 'male'].includes(p.gender.toLowerCase()) ? 'info' : 'warning'}
                               variant="light"
                               size="sm"
                               className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase"
                             >
-                              {p.gender}
+                              {t(
+                                `forms:patients.gender.options.${
+                                  p.gender.toLowerCase() === 'm'
+                                    ? 'male'
+                                    : p.gender.toLowerCase() === 'f'
+                                      ? 'female'
+                                      : p.gender.toLowerCase()
+                                }`,
+                                { defaultValue: p.gender },
+                              )}
                             </Badge>
                           )}
                         </div>

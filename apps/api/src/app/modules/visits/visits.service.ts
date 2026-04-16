@@ -4,7 +4,8 @@ import { join } from 'path';
 import { Express } from 'express';
 import 'multer';
 import { PrismaService } from '@eyesup/db';
-import { Pagination, VisitResponseDto, PaginationMeta, VisitStatus, EyeSide } from '@eyesup/contracts';
+import { Pagination, VisitResponseDto, PaginationMeta, VisitStatus, EyeSide, AuditLogAction } from '@eyesup/contracts';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { GetVisitsQueryDto } from './dto/get-visits.dto';
 import { CreateVisitDto } from './dto/create-visit.dto';
 import { UpdateVisitDto } from './dto/update-visit.dto';
@@ -21,6 +22,7 @@ export class VisitsService {
   constructor(
     private readonly db: PrismaService,
     private readonly moduleRef: ModuleRef,
+    private readonly auditLogsService: AuditLogsService,
   ) {}
 
   async findAll(query: GetVisitsQueryDto): Promise<Pagination<VisitResponseDto>> {
@@ -347,6 +349,13 @@ export class VisitsService {
       },
     });
 
+    if (userId) {
+      await this.auditLogsService.createLog(userId, 'visit', visit.id, AuditLogAction.CREATE_VISIT);
+      if (dto.status === 'closed') {
+        await this.auditLogsService.createLog(userId, 'visit', visit.id, AuditLogAction.CLOSE_VISIT);
+      }
+    }
+
     return {
       ...visit,
       status: visit.status as VisitStatus,
@@ -408,6 +417,14 @@ export class VisitsService {
       },
     });
 
+    if (userId) {
+      if (dto.status === 'closed' && visit.status !== 'closed') {
+        await this.auditLogsService.createLog(userId, 'visit', updated.id, AuditLogAction.CLOSE_VISIT);
+      } else {
+        await this.auditLogsService.createLog(userId, 'visit', updated.id, AuditLogAction.UPDATE_VISIT);
+      }
+    }
+
     return {
       ...updated,
       status: updated.status as VisitStatus,
@@ -421,7 +438,7 @@ export class VisitsService {
     };
   }
 
-  async remove(id: number): Promise<VisitResponseDto> {
+  async remove(id: number, userId?: number): Promise<VisitResponseDto> {
     const visit = await this.db.prisma.visit.findUnique({
       where: { id },
       include: { files: true },
@@ -444,6 +461,10 @@ export class VisitsService {
     const deleted = await this.db.prisma.visit.delete({
       where: { id },
     });
+
+    if (userId) {
+      await this.auditLogsService.createLog(userId, 'visit', id, AuditLogAction.DELETE_VISIT);
+    }
 
     return {
       ...deleted,

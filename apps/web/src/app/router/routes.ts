@@ -9,5 +9,6 @@ export const ROUTES = {
   RESET: '/reset',
   ITEMS: '/items',
   DRUGS: '/drugs',
+  LOGS: '/logs',
   CONFIRM_EMAIL: '/confirm-email',
 };

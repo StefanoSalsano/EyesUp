@@ -4,10 +4,11 @@ import Button from '../../../components/ui/button/Button';
 import PageMeta from '../../../components/common/PageMeta';
 import { PatientVisitsTab } from './Tabs/PatientVisitsTab';
 import { PatientTreatmentsTab } from './Tabs/PatientTreatmentsTab';
+import { PatientConsentsTab } from './Tabs/PatientConsentsTab';
 import { useState } from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { ListIcon, PageIcon } from '../../../icons';
+import { ListIcon, PageIcon, DocsIcon } from '../../../icons';
 import { ROUTES } from '@fe/app/router/routes';
 import Badge from '../../../components/ui/badge/Badge';
 import { VisitEditor } from './VisitEditor';
@@ -24,7 +25,7 @@ const ALLOW_MULTIPLE_VISITS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_VISITS
 
 export function PatientDetails() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'visits' | 'treatments'>('visits');
+  const [activeTab, setActiveTab] = useState<'visits' | 'treatments' | 'consents'>('visits');
   const [isVisitEditorOpen, setIsVisitEditorOpen] = useState(false);
   const [persistentInitialValues, setPersistentInitialValues] = useState<
     Record<string, string | number | boolean>
@@ -308,6 +309,18 @@ export function PatientDetails() {
             <PageIcon className={'text-[20px]'} />
             {t('treatments', 'Trattamenti')}
           </button>
+          <button
+            onClick={() => setActiveTab('consents')}
+            className={classNames(
+              'items-center gap-2 flex border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
+              activeTab === 'consents'
+                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
+            )}
+          >
+            <DocsIcon className="text-[20px]" />
+            {t('patients:consents.tabLabel', 'Consensi')}
+          </button>
         </div>
       </div>
 
@@ -317,6 +330,10 @@ export function PatientDetails() {
 
         {activeTab === 'treatments' && (
           <PatientTreatmentsTab patientId={patient.id} onEdit={handleEditTreatment} />
+        )}
+        
+        {activeTab === 'consents' && (
+          <PatientConsentsTab patientId={Number(patient.id)} />
         )}
       </div>
 

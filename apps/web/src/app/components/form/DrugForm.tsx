@@ -94,6 +94,7 @@ export function DrugForm(props: DrugFormProps) {
         notifyHelper.success(t('drugs:edit.title'), t('drugs:edit.success'));
       }
       await queryClient.invalidateQueries({ queryKey: ['drugs'] });
+      await queryClient.invalidateQueries({ queryKey: ['treatments'] });
       navigate(ROUTES.DRUGS);
     } catch (e: any) {
       console.error(e);

@@ -1,0 +1,33 @@
+{
+  "page": {
+    "title": "Log di Sistema",
+    "description": "Registro attività di sistema"
+  },
+  "history": {
+    "title": "Storico Attività",
+    "description": "Visualizza le azioni eseguite dagli utenti nel sistema riordinate dalla più recente."
+  },
+  "table": {
+    "header": {
+      "dateTime": "Data e Ora",
+      "user": "Utente",
+      "entity": "Entità",
+      "entityId": "ID Entità",
+      "action": "Azione"
+    }
+  },
+  "user": {
+    "placeholder": "Utente {{id}}"
+  },
+  "entities": {
+    "patient": "Paziente",
+    "visit": "Visita"
+  },
+  "state": {
+    "error": "Errore nel caricamento dei log.",
+    "empty": "Nessun log disponibile nel sistema.",
+    "loadingPrev": "Caricamento log precedenti...",
+    "scrollMore": "Scorri verso il basso per caricare di più",
+    "allLoaded": "Tutti i log caricati."
+  }
+}

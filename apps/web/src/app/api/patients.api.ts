@@ -1,5 +1,5 @@
 import { http } from './http/axios';
-import { Pagination, PatientFiltersDto, PatientResponseDto } from '@eyesup/contracts';
+import { Pagination, PatientFiltersDto, PatientResponseDto, PatientConsentResponseDto } from '@eyesup/contracts';
 
 export async function fetchPatientsApi(
   page: number,
@@ -45,3 +45,27 @@ export const checkFiscalCodeUniqueApi = async (fiscalCode: string): Promise<bool
     return false;
   }
 };
+
+export async function getPatientConsentsApi(patientId: string): Promise<PatientConsentResponseDto[]> {
+  const res = await http.get<PatientConsentResponseDto[]>(`/patients/${patientId}/consents`);
+  return res.data;
+}
+
+export async function uploadPatientConsentApi(
+  patientId: string,
+  type: string,
+  file: File,
+): Promise<PatientConsentResponseDto> {
+  const formData = new FormData();
+  formData.append('type', type);
+  formData.append('file', file);
+  const res = await http.post<PatientConsentResponseDto>(`/patients/${patientId}/consents/upload`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+}
+
+export async function deletePatientConsentApi(patientId: string, consentId: string): Promise<{ success: boolean }> {
+  const res = await http.delete<{ success: boolean }>(`/patients/${patientId}/consents/${consentId}`);
+  return res.data;
+}

@@ -3,7 +3,8 @@ import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PrismaService } from '@eyesup/db';
 import { Prisma, Patient } from '@prisma/client';
 import { CreatePatientDto } from './dto/create-patient.dto';
-import { Pagination, PaginationMeta, PatientResponseDto } from '@eyesup/contracts';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { Pagination, PaginationMeta, PatientResponseDto, AuditLogAction } from '@eyesup/contracts';
 import { FindPatientsDto } from './dto/find-patients.dto';
 
 interface DBPatient
@@ -40,12 +41,17 @@ interface DBPatient
 
 @Injectable()
 export class PatientsService {
-  constructor(private db: PrismaService) {}
+  constructor(
+    private db: PrismaService,
+    private auditLogsService: AuditLogsService,
+  ) {}
 
-  async create(data: CreatePatientDto): Promise<PatientResponseDto> {
+  async create(data: CreatePatientDto, userId: number): Promise<PatientResponseDto> {
     await this.checkDuplicateFiscalCode(data.fiscalCode);
     try {
-      return this.toPatientPublic(await this.db.prisma.patient.create({ data }));
+      const patient = await this.db.prisma.patient.create({ data });
+      await this.auditLogsService.createLog(userId, 'patient', patient.id, AuditLogAction.CREATE_PATIENT);
+      return this.toPatientPublic(patient);
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new ConflictException('Codice fiscale già in uso');
@@ -242,12 +248,16 @@ export class PatientsService {
     return this.toPatientPublic(await this.db.prisma.patient.findUnique({ where: { id } }));
   }
 
-  async update(id: number, data: UpdatePatientDto) {
-    return await this.db.prisma.patient.update({ where: { id }, data });
+  async update(id: number, data: UpdatePatientDto, userId: number) {
+    const updated = await this.db.prisma.patient.update({ where: { id }, data });
+    await this.auditLogsService.createLog(userId, 'patient', id, AuditLogAction.UPDATE_PATIENT);
+    return updated;
   }
 
-  async remove(id: number): Promise<PatientResponseDto> {
-    return this.toPatientPublic(await this.db.prisma.patient.delete({ where: { id } }));
+  async remove(id: number, userId: number): Promise<PatientResponseDto> {
+    const deleted = await this.db.prisma.patient.delete({ where: { id } });
+    await this.auditLogsService.createLog(userId, 'patient', id, AuditLogAction.DELETE_PATIENT);
+    return this.toPatientPublic(deleted);
   }
 
   async checkDuplicateFiscalCode(fiscalCode: string): Promise<void> {

@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import * as fs from 'node:fs';
 import { parse } from 'csv-parse/sync';
+import { PatientGender, PatientEthnicity } from '../../libs/contracts/src';
 
 type Row = Record<string, string>;
 
@@ -29,6 +30,32 @@ function toDateOrNull(v?: string) {
   if (!s) return null;
   // MySQL export: "YYYY-MM-DD HH:mm:ss" -> interpreto UTC
   return new Date(s.replace(' ', 'T') + 'Z');
+}
+
+function mapGender(v?: string): PatientGender {
+  const s = v?.trim().toUpperCase();
+  switch (s) {
+    case 'M':
+      return PatientGender.Male;
+    case 'F':
+      return PatientGender.Female;
+    default:
+      return PatientGender.Other;
+  }
+}
+
+function mapEthnicity(v?: string): PatientEthnicity {
+  const s = v?.trim();
+  switch (s) {
+    case 'Caucasica':
+      return PatientEthnicity.Caucasian;
+    case 'Africana':
+      return PatientEthnicity.African;
+    case 'Asiatica':
+      return PatientEthnicity.Asian;
+    default:
+      return PatientEthnicity.Caucasian;
+  }
 }
 
 export async function importPatients(prisma: PrismaClient) {
@@ -62,8 +89,8 @@ export async function importPatients(prisma: PrismaClient) {
       surname: (pick(r, 'surname') ?? '').trim(),
       fiscalCode,
 
-      gender: (pick(r, 'gender') ?? 'UNDEFINED').trim(),
-      ethnicity: (pick(r, 'ethnicity') ?? 'UNDEFINED').trim(),
+      gender: mapGender(pick(r, 'gender')),
+      ethnicity: mapEthnicity(pick(r, 'ethnicity')),
 
       birthDate: (() => {
         const d = toDateOrNull(pick(r, 'birth_date'));
