@@ -15,25 +15,23 @@ export const VisitItemList = ({ node, values, onEdit }: VisitItemListProps) => {
   const nodeValues = values?.filter((v) => node.values.some((def) => def.id === v.valueDefId)) || [];
 
   const formatValue = (def: ValueDefDto, value: ClinicalValueResponseDto) => {
-    if (def.type === 'checkbutton') {
-      return <span className="font-medium text-gray-900 dark:text-white">{def.label}</span>;
-    }
-
-    if (def.type === 'checkbutton_year') {
-      return (
+    const labelContent = (
+      <div className="flex flex-col">
         <span className="font-medium text-gray-900 dark:text-white">
           {def.label}
-          {value.valText && <span className="ml-1">({value.valText})</span>}
+          {def.type === 'checkbutton_year' && value.valText && (
+            <span className="ml-1 font-normal">({value.valText})</span>
+          )}
+          {def.type === 'checkbutton_text' && value.valText && (
+            <span className="ml-1 font-normal">: {value.valText}</span>
+          )}
         </span>
-      );
-    }
+        {def.icd10 && <span className="text-[10px] font-medium text-gray-400 uppercase">{def.icd10}</span>}
+      </div>
+    );
 
-    if (def.type === 'checkbutton_text') {
-      return (
-        <span className="font-medium text-gray-900 dark:text-white">
-          {def.label}:{value.valText && <span className="ml-1">{value.valText}</span>}
-        </span>
-      );
+    if (def.type === 'checkbutton' || def.type === 'checkbutton_year' || def.type === 'checkbutton_text') {
+      return labelContent;
     }
 
     if (def.type === 'note') {
@@ -45,7 +43,12 @@ export const VisitItemList = ({ node, values, onEdit }: VisitItemListProps) => {
       );
     }
 
-    return <span>{def.label}</span>;
+    return (
+      <div className="flex flex-col">
+        <span>{def.label}</span>
+        {def.icd10 && <span className="text-[10px] font-medium text-gray-400 uppercase">{def.icd10}</span>}
+      </div>
+    );
   };
 
   const handleClick = (e: React.MouseEvent) => {

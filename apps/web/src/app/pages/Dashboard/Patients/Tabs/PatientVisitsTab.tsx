@@ -13,7 +13,8 @@ import Button from '@fe/app/components/ui/button/Button';
 import { deleteVisitApi, updateVisitApi } from '@fe/app/api/visits.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { useQueryClient } from '@tanstack/react-query';
-import { TrashBinIcon, LockIcon } from '@fe/app/icons';
+import { TrashBinIcon, LockIcon, FileIcon, GridIcon } from '@fe/app/icons';
+import { useUploadStore } from '@fe/app/store/useUploadStore';
 
 interface Props {
   patientId: number;
@@ -34,6 +35,20 @@ export function PatientVisitsTab({ patientId }: Props) {
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
   const [visitToClose, setVisitToClose] = useState<VisitResponseDto | null>(null);
   const [isClosing, setIsClosing] = useState(false);
+
+  const jobsMap = useUploadStore((state) => state.jobs);
+  const uploadJobs = useMemo(
+    () => Object.values(jobsMap).filter((j) => j.mode === 'visit'),
+    [jobsMap],
+  );
+
+  useEffect(() => {
+    const hasNewlySuccessful = uploadJobs.some((j) => j.status === 'success');
+    if (hasNewlySuccessful) {
+      queryClient.invalidateQueries({ queryKey: ['visits', patientId] });
+      useUploadStore.getState().clearCompleted();
+    }
+  }, [uploadJobs, queryClient, patientId]);
 
   const handleDeleteVisit = async () => {
     if (!visitToDelete) return;
@@ -319,6 +334,34 @@ export function PatientVisitsTab({ patientId }: Props) {
                             </div>
                           )}
                         </div>
+
+                        {/* Attachment Indicators */}
+                        {(visit.hasImages || visit.hasDocuments) && (
+                          <div className="mt-1 flex items-center gap-2">
+                            {visit.hasImages && (
+                              <div
+                                className="flex items-center gap-1.5 rounded-full bg-brand-50 px-2 py-0.5 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                                title={t('patients:visit.hasImages', 'Contiene immagini')}
+                              >
+                                <GridIcon className="h-3 w-3" />
+                                <span className="text-[9px] font-bold tracking-wider uppercase">
+                                  {t('common:images', 'Immagini')}
+                                </span>
+                              </div>
+                            )}
+                            {visit.hasDocuments && (
+                              <div
+                                className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
+                                title={t('patients:visit.hasDocuments', 'Contiene documenti')}
+                              >
+                                <FileIcon className="h-3 w-3" />
+                                <span className="text-[9px] font-bold tracking-wider uppercase">
+                                  {t('common:documents', 'Documenti')}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
 

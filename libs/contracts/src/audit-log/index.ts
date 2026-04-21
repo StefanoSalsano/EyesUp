@@ -1,11 +1,8 @@
 export enum AuditLogAction {
-  CREATE_PATIENT = 'nuovo paziente',
-  UPDATE_PATIENT = 'modifica paziente',
-  DELETE_PATIENT = 'cancellazione paziente', // "cancellazione" was requested for patient
-  CREATE_VISIT = 'nuova visita',
-  UPDATE_VISIT = 'modifica visita',
-  CLOSE_VISIT = 'chiusura visita',
-  DELETE_VISIT = 'cancellazione visita',
+  CREATE = 'create',
+  UPDATE = 'edit',
+  DELETE = 'delete',
+  CLOSE = 'close',
 }
 
 export interface AuditLogResponseDto {
@@ -14,8 +11,9 @@ export interface AuditLogResponseDto {
   user: {
     name: string | null;
     surname: string | null;
+    role: string;
   };
-  entityType: 'patient' | 'visit';
+  entityType: 'patient' | 'visit' | 'treatment';
   entityId: number;
   action: string;
   createdAt: Date;

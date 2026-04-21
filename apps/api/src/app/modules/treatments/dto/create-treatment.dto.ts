@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsDateString, IsEnum, IsInt, IsOptional, IsString } from 'class-validator';
-import { EyeSide, TreatmentType } from '@eyesup/contracts';
+import { EyeSide } from '@eyesup/contracts';
 
 export class CreateTreatmentDto {
   @ApiProperty()
@@ -12,10 +12,10 @@ export class CreateTreatmentDto {
   @IsInt()
   drugId?: number;
 
-  @ApiProperty({ required: false, enum: TreatmentType })
+  @ApiProperty({ required: false })
   @IsOptional()
-  @IsEnum(TreatmentType)
-  type?: TreatmentType;
+  @IsInt()
+  typeId?: number;
 
   @ApiProperty({ required: false })
   @IsOptional()

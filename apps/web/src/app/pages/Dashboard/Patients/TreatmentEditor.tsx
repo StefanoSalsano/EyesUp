@@ -12,7 +12,8 @@ import { useCreateTreatment, useUpdateTreatment } from '@fe/app/hooks/useTreatme
 import { useDrugs } from '@fe/app/hooks/useDrugs';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { TFunction } from 'i18next';
-import { EyeSide, TreatmentType } from '@eyesup/contracts';
+import { EyeSide } from '@eyesup/contracts';
+import { useTreatmentTypes } from '@fe/app/hooks/useTreatmentTypes';
 import Select from '@fe/app/components/form/Select';
 import Input from '@fe/app/components/form/input/InputField';
 import Checkbox from '@fe/app/components/form/input/Checkbox';
@@ -38,43 +39,17 @@ export const getTreatmentSchema = (t: TFunction) =>
     eye: z.nativeEnum(EyeSide, {
       message: t('validation:required', 'Campo obbligatorio'),
     }),
-    type: z.nativeEnum(TreatmentType, {
+    typeId: z.number({
       message: t('validation:required', 'Campo obbligatorio'),
-    }),
+    }).nullable(),
     surgeon: z.string().min(1, { message: t('validation:required', 'Campo obbligatorio') }),
-    drugId: z.string().optional().or(z.literal('')),
+    drugId: z.string().nullable().optional(),
     untreated: z.boolean(),
     missing: z.boolean(),
     lot: z.string().optional().or(z.literal('')),
     expirationDate: z.date().optional().nullable(),
     complications: z.string().optional().or(z.literal('')),
     notes: z.string().optional().or(z.literal('')),
-  })
-  .superRefine((data, ctx) => {
-    // Se è IVT E NON è untreated/missing, allora Farmaco, Lotto e Scadenza sono obbligatori
-    if (data.type === TreatmentType.IVT && !data.untreated && !data.missing) {
-      if (!data.drugId) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: t('validation:required', 'Campo obbligatorio'),
-          path: ['drugId'],
-        });
-      }
-      if (!data.lot) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: t('validation:required', 'Campo obbligatorio'),
-          path: ['lot'],
-        });
-      }
-      if (!data.expirationDate) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: t('validation:required', 'Campo obbligatorio'),
-          path: ['expirationDate'],
-        });
-      }
-    }
   });
 
 export type TreatmentFormData = z.infer<ReturnType<typeof getTreatmentSchema>>;
@@ -84,7 +59,12 @@ interface TreatmentEditorProps {
   onClose: () => void;
   patientId: number;
   treatmentId?: string;
-  initialData?: Partial<TreatmentFormData>;
+  initialData?: Partial<TreatmentFormData> & {
+    treatmentTypeName?: string;
+    typeDeleted?: boolean;
+    drugName?: string;
+    drugDeleted?: boolean;
+  };
 }
 
 export function TreatmentEditor({
@@ -99,6 +79,10 @@ export function TreatmentEditor({
   const updateTreatment = useUpdateTreatment();
   const { data: drugsData } = useDrugs();
   const allDrugs = drugsData?.pages.flatMap((page) => page.data) || [];
+
+  // Caricamento dinamico dei tipi di trattamento
+  const { data: treatmentTypesData, isLoading: isLoadingTypes } = useTreatmentTypes();
+  const allTreatmentTypes = treatmentTypesData?.pages.flatMap((p) => p.data) || [];
 
   const treatmentSchema = useMemo(() => getTreatmentSchema(t), [t]);
   const queryClient = useQueryClient();
@@ -224,7 +208,7 @@ export function TreatmentEditor({
         initialData || {
           date: new Date(),
           eye: undefined,
-          type: undefined,
+          typeId: undefined,
           drugId: '',
           surgeon: '',
           untreated: false,
@@ -238,17 +222,80 @@ export function TreatmentEditor({
     }
   }, [isOpen, initialData, reset]);
 
-  const selectedType = watch('type');
+  const selectedTypeId = watch('typeId');
   const isUntreated = watch('untreated');
   const isMissing = watch('missing');
 
+  // Trova il tipo selezionato e controlla hasDrug
+  const selectedTreatmentType = allTreatmentTypes.find((t) => t.id === selectedTypeId);
+  const selectedTypeHasDrug = useMemo(() => {
+    if (selectedTreatmentType) return selectedTreatmentType.hasDrug;
+    // Se il tipo è eliminato e avevamo un farmaco (o un farmaco eliminato), mostriamo comunque la sezione
+    return !!(initialData?.typeDeleted && (initialData.drugId || initialData.drugDeleted));
+
+  }, [selectedTreatmentType, initialData]);
+
+  const treatmentTypeOptions = useMemo(() => {
+    const options = allTreatmentTypes.map((type) => ({
+      label: type.name,
+      value: type.id.toString(),
+    }));
+
+    const currentTypeId = watch('typeId');
+    const mappedCurrentId = currentTypeId === null && initialData?.typeDeleted ? 'deleted_type' : currentTypeId?.toString();
+    const isCurrentInOptions = options.some(o => o.value === mappedCurrentId);
+
+    if (!isCurrentInOptions && initialData?.treatmentTypeName) {
+      if (initialData.typeDeleted && mappedCurrentId === 'deleted_type') {
+        options.push({
+          label: `${initialData.treatmentTypeName} (${t('common:removed', 'Rimosso')})`,
+          value: 'deleted_type',
+        });
+      } else if (!initialData.typeDeleted && currentTypeId) {
+        options.push({
+          label: initialData.treatmentTypeName,
+          value: currentTypeId.toString(),
+        });
+      }
+    }
+
+    return options;
+  }, [allTreatmentTypes, watch('typeId'), initialData, t]);
+
+  const drugOptions = useMemo(() => {
+    const options = allDrugs.map((drug) => ({
+      label: drug.name,
+      value: drug.id.toString(),
+    }));
+
+    const currentDrugId = watch('drugId');
+    const mappedCurrentId = currentDrugId === null && initialData?.drugDeleted ? 'deleted_drug' : currentDrugId?.toString();
+    const isCurrentInOptions = options.some(o => o.value === mappedCurrentId);
+
+    if (!isCurrentInOptions && initialData?.drugName) {
+      if (initialData.drugDeleted && mappedCurrentId === 'deleted_drug') {
+        options.push({
+          label: `${initialData.drugName} (${t('common:removed', 'Rimosso')})`,
+          value: 'deleted_drug',
+        });
+      } else if (!initialData.drugDeleted && currentDrugId) {
+        options.push({
+          label: initialData.drugName,
+          value: currentDrugId.toString(),
+        });
+      }
+    }
+
+    return options;
+  }, [allDrugs, watch('drugId'), initialData, t]);
+
   useEffect(() => {
-    if (selectedType && selectedType !== TreatmentType.IVT) {
+    if (selectedTypeId && !selectedTypeHasDrug) {
       setValue('drugId', '');
       setValue('lot', '');
       setValue('expirationDate', null);
     }
-  }, [selectedType, setValue]);
+  }, [selectedTypeId, selectedTypeHasDrug, setValue]);
 
   // Mutual exclusivity logic and clearing related fields
   useEffect(() => {
@@ -267,8 +314,8 @@ export function TreatmentEditor({
     }
   }, [isMissing, setValue]);
 
-  const isTrackingDisabled = selectedType !== TreatmentType.IVT || isUntreated || isMissing;
-  const isDrugRequired = selectedType === TreatmentType.IVT && !isUntreated && !isMissing;
+  const isTrackingDisabled = !selectedTypeHasDrug || isUntreated || isMissing;
+  const isDrugRequired = selectedTypeHasDrug && !isUntreated && !isMissing;
 
   const onSubmit = async (data: TreatmentFormData) => {
     try {
@@ -283,7 +330,7 @@ export function TreatmentEditor({
         for (const [, treatmentsData] of queries) {
           if (treatmentsData && treatmentsData.pages) {
             const found = treatmentsData.pages.some((page) =>
-              page.data.some((tr) => 
+              page.data.some((tr) =>
                 (tr.date || tr.createdAt).startsWith(targetDateStr) &&
                 tr.eye === data.eye &&
                 (!treatmentId || tr.id.toString() !== treatmentId)
@@ -309,7 +356,8 @@ export function TreatmentEditor({
         ...data,
         patientId,
         date: data.date.toISOString(),
-        drugId: data.type === TreatmentType.IVT && data.drugId ? parseInt(data.drugId as string, 10) : null,
+        typeId: data.typeId,
+        drugId: selectedTypeHasDrug && data.drugId ? (parseInt(data.drugId, 10)) : null,
         expirationDate: data.expirationDate ? data.expirationDate.toISOString() : null,
       };
 
@@ -402,6 +450,13 @@ export function TreatmentEditor({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto bg-gray-50/50 p-6 dark:bg-black/10">
           <div className="flex flex-col gap-8">
+            {(initialData?.typeDeleted || initialData?.drugDeleted) && (
+              <Alert
+                variant="warning"
+                title={t('common:warning', 'Attenzione')}
+                message={t('treatments:deletedElementsWarning', 'Questo trattamento utilizza un tipo o un farmaco che è stato rimosso. Le informazioni sono conservate per scopi storici.')}
+              />
+            )}
             {/* Sezione 1: Informazioni Operative */}
             <section className="space-y-4">
               <h4 className="text-[11px] font-bold tracking-widest text-gray-400 uppercase">
@@ -428,18 +483,19 @@ export function TreatmentEditor({
                   <Label>
                     {t('forms:treatments.type.label', 'Tipo')} <span className="text-error-500">*</span>
                   </Label>
-                  <Select
-                    options={Object.values(TreatmentType).map((type) => ({
-                      label: type,
-                      value: type,
-                    }))}
-                    placeholder={t('forms:treatments.type.placeholder', 'Seleziona tipo')}
-                    allowEmpty={true}
-                    error={!!errors.type}
-                    hint={errors.type?.message}
-                    defaultValue={watch('type')}
-                    onChange={(val) => setValue('type', val as TreatmentType)}
-                  />
+                  {isLoadingTypes ? (
+                    <div className="h-10 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800" />
+                  ) : (
+                    <Select
+                      options={treatmentTypeOptions}
+                      placeholder={t('forms:treatments.type.placeholder', 'Seleziona tipo')}
+                      allowEmpty={true}
+                      error={!!errors.typeId}
+                      hint={errors.typeId?.message}
+                      defaultValue={watch('typeId') === null && initialData?.typeDeleted ? 'deleted_type' : watch('typeId')?.toString()}
+                      onChange={(val) => setValue('typeId', val === 'deleted_type' ? null : (val ? parseInt(val, 10) : (undefined as unknown as number)))}
+                    />
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -481,8 +537,8 @@ export function TreatmentEditor({
               </div>
             </section>
 
-            {/* Sezione 2: Box Trattamento IVT (Condizionale) */}
-            {selectedType === TreatmentType.IVT && (
+            {/* Sezione 2: Box Trattamento con Farmaco (Condizionale) */}
+            {selectedTypeHasDrug && (
               <section className="relative overflow-hidden rounded-2xl border border-brand-100 bg-brand-50/20 p-5 dark:border-brand-900/30 dark:bg-brand-500/5">
                 <div className="mb-5 flex items-center justify-between">
                   <h4 className="text-[11px] font-bold tracking-widest text-brand-600 uppercase dark:text-brand-400">
@@ -511,16 +567,13 @@ export function TreatmentEditor({
                       {isDrugRequired && <span className="text-error-500">*</span>}
                     </Label>
                     <Select
-                      options={allDrugs.map((drug) => ({
-                        label: drug.name,
-                        value: drug.id.toString(),
-                      }))}
+                      options={drugOptions}
                       placeholder={t('forms:treatments.drug.placeholder', 'Seleziona farmaco')}
                       allowEmpty={true}
                       error={!!errors.drugId}
                       hint={errors.drugId?.message}
-                      defaultValue={watch('drugId')}
-                      onChange={(val) => setValue('drugId', val)}
+                      defaultValue={watch('drugId') === null && initialData?.drugDeleted ? 'deleted_drug' : (watch('drugId') || '')}
+                      onChange={(val) => setValue('drugId', val === 'deleted_drug' ? null : (val || null))}
                     />
                   </div>
 
@@ -650,7 +703,7 @@ export function TreatmentEditor({
                   const isImage = file.type === 'image' || file.mimetype?.startsWith('image/');
                   const isDeleting = deletingFileIds.has(Number(file.id));
                   const url = getStorageUrl(file.path);
-                  
+
                   // Find index in combined images array
                   const imgIndex = isImage ? images.findIndex(img => img.url === url) : -1;
 
@@ -711,7 +764,7 @@ export function TreatmentEditor({
                 {pendingFiles.map((file, idx) => {
                   const isImage = file.type.startsWith('image/');
                   const url = URL.createObjectURL(file);
-                  
+
                   // Find index in combined images array
                   const imgIndex = isImage ? images.findIndex(img => img.url === url) : -1;
 

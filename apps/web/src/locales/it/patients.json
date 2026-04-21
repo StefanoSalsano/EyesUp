@@ -75,7 +75,9 @@
     "closeConfirmTitle": "Chiudi Visita",
     "closeConfirmText": "Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l'operatore che l'ha chiusa. La visita rimarrà comunque modificabile.",
     "closeSuccess": "Visita chiusa con successo",
-    "closeError": "Errore durante la chiusura della visita"
+    "closeError": "Errore durante la chiusura della visita",
+    "hasImages": "Contiene immagini",
+    "hasDocuments": "Contiene documenti"
   },
   "treatments": {
     "deleteConfirmTitle": "Elimina Trattamento",
@@ -87,6 +89,7 @@
     "drugDetails": "Dettagli Farmaco",
     "drugDeleted": "Rimosso",
     "drugDeletedWarning": "Il farmaco associato a questo trattamento è stato eliminato dal sistema. Le informazioni sono state preservate a scopo storico.",
+    "typeTreatmentDeleteWarning": "Il tipo di trattamento è stato eliminato dal sistema. Le informazioni sono state preservate a scopo storico.",
     "noDrugPlaceholder": "Nessun farmaco previsto per questo tipo di trattamento"
   },
   "consents": {

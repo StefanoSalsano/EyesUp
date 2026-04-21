@@ -227,17 +227,17 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
               return (
                 <div
                   key={treatment.id}
-                  className="group relative flex flex-col gap-6 rounded-4xl border border-gray-100 bg-white p-6 transition-all duration-300 hover:border-brand-200 hover:shadow-2xl hover:shadow-brand-500/5 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-brand-500/30"
+                  className="group hover:border-brand-200 hover:shadow-brand-500/5 dark:hover:border-brand-500/30 relative flex flex-col gap-6 rounded-4xl border border-gray-100 bg-white p-6 transition-all duration-300 hover:shadow-2xl dark:border-gray-800 dark:bg-gray-800/40"
                 >
                   {/* Card Header */}
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-gray-300/40 pb-5 dark:border-gray-700/60">
+                  <div className="flex flex-col gap-4 border-b border-gray-300/40 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700/60">
                     <div className="flex items-center gap-4">
                       {/* Date mini-box */}
                       <div className="bg-brand-50 dark:bg-brand-500/10 border-brand-100 dark:border-brand-500/20 group-hover:bg-brand-500 group-hover:border-brand-500 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border shadow-sm transition-all duration-300">
-                        <span className="text-brand-600 dark:text-brand-400 group-hover:text-white text-[11px] font-black tracking-widest uppercase leading-none transition-colors duration-300">
+                        <span className="text-brand-600 dark:text-brand-400 text-[11px] leading-none font-black tracking-widest uppercase transition-colors duration-300 group-hover:text-white">
                           {month}
                         </span>
-                        <span className="text-2xl font-black text-gray-900 dark:text-white group-hover:text-white leading-none mt-1 transition-colors duration-300">
+                        <span className="mt-1 text-2xl leading-none font-black text-gray-900 transition-colors duration-300 group-hover:text-white dark:text-white">
                           {day}
                         </span>
                       </div>
@@ -247,8 +247,18 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                           {weekday}
                         </h4>
                         <div className="flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-                          <svg className="h-3.5 w-3.5 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          <svg
+                            className="h-3.5 w-3.5 shrink-0 text-gray-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                           </svg>
                           <span>
                             {`${t('common:lastUpdate')}: `}
@@ -259,13 +269,13 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                     </div>
 
                     {/* Quick Actions (Moved to header) */}
-                    <div className="flex items-center justify-end gap-2 shrink-0">
+                    <div className="flex shrink-0 items-center justify-end gap-2">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           if (onEdit) onEdit(treatment);
                         }}
-                        className="bg-gray-50 text-gray-400 hover:bg-brand-50 hover:text-brand-600 dark:bg-gray-900/50 dark:hover:bg-brand-900/20 dark:hover:text-brand-400 flex h-11 w-11 items-center justify-center rounded-xl transition-all"
+                        className="hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-900/20 dark:hover:text-brand-400 flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all dark:bg-gray-900/50"
                         title={t('common:edit', 'Modifica')}
                       >
                         <PencilIcon className="h-5 w-5" />
@@ -276,7 +286,7 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                           setTreatmentToDelete(treatment);
                           setIsDeleteModalOpen(true);
                         }}
-                        className="bg-gray-50 text-gray-400 hover:bg-red-50 hover:text-red-500 dark:bg-gray-900/50 dark:hover:bg-red-900/20 dark:hover:text-red-400 flex h-11 w-11 items-center justify-center rounded-xl transition-all"
+                        className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all hover:bg-red-50 hover:text-red-500 dark:bg-gray-900/50 dark:hover:bg-red-900/20 dark:hover:text-red-400"
                         title={t('common:delete', 'Elimina')}
                       >
                         <TrashBinIcon className="h-5 w-5" />
@@ -289,30 +299,62 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                     {/* Generali */}
                     <div className="flex flex-col justify-between gap-5">
                       {/* Tipo */}
-                      <div className="flex items-center gap-3">
-                        <div className="bg-blue-50/50 border border-blue-100/50 dark:bg-blue-500/10 dark:border-blue-500/20 shadow-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-blue-500">
-                          <FileIcon className="h-5 w-5" />
+
+                      {treatment.treatmentType && (
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100/50 bg-blue-50/50 text-blue-500 shadow-sm dark:border-blue-500/20 dark:bg-blue-500/10">
+                            <FileIcon className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
+                              {t('common:type')}
+                            </p>
+                            <p className="font-bold text-gray-900 capitalize dark:text-white">
+                              {treatment.treatmentType?.name ?? '-'}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
-                            {t('common:type')}
-                          </p>
-                          <p className="font-bold text-gray-900 dark:text-white capitalize">
-                            {treatment.type}
-                          </p>
+                      )}
+
+                      {treatment.typeDeleted && (
+                        /* Tipo di trattamento eliminato: mostra snapshot + warning in tooltip */
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/70 bg-amber-50/40 text-amber-500 shadow-sm dark:border-blue-500/20 dark:bg-blue-500/10">
+                            <FileIcon className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-bold tracking-wider text-amber-500 uppercase dark:text-gray-500">
+                              {t('common:type')}
+                            </p>
+                            <p className="font-bold text-gray-900 capitalize line-through decoration-amber-400/60 dark:text-white">
+                              {treatment.treatmentTypeName}
+                            </p>
+                          </div>
+
+                          <div className="group/info relative cursor-help text-amber-500 transition-colors hover:text-amber-600">
+                            <InfoIcon className="h-4 w-4" />
+
+                            {/* Info Tooltip */}
+                            <div className="pointer-events-none absolute bottom-full left-1/2 z-300 mb-3 w-64 origin-bottom -translate-x-1/2 scale-0 transition-all duration-200 group-hover/info:scale-100">
+                              <div className="rounded-2xl border border-white/10 bg-gray-900/95 p-4 text-[11px] leading-relaxed text-white shadow-2xl backdrop-blur-md dark:border-gray-700 dark:bg-gray-800/95 dark:text-gray-100">
+                                {t('patients:treatments.typeTreatmentDeleteWarning')}
+                                <div className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b border-white/10 bg-gray-900/95 dark:border-gray-700 dark:bg-gray-800/95"></div>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       {/* Occhio */}
                       <div className="flex items-center gap-3">
-                        <div className="bg-indigo-50/50 border border-indigo-100/50 dark:bg-indigo-500/10 dark:border-indigo-500/20 shadow-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-indigo-500">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-100/50 bg-indigo-50/50 text-indigo-500 shadow-sm dark:border-indigo-500/20 dark:bg-indigo-500/10">
                           <EyeIcon className="h-5 w-5" />
                         </div>
                         <div>
                           <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
                             {t('common:eye')}
                           </p>
-                          <p className="font-bold text-gray-900 dark:text-white capitalize">
+                          <p className="font-bold text-gray-900 capitalize dark:text-white">
                             {t(`common:${treatment.eye}EyeShort`, treatment.eye)}
                           </p>
                         </div>
@@ -320,9 +362,14 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
 
                       {/* Surgeon */}
                       <div className="flex items-center gap-3">
-                        <div className="bg-teal-50/50 border border-teal-100/50 dark:bg-teal-500/10 dark:border-teal-500/20 shadow-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-teal-600">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-100/50 bg-teal-50/50 text-teal-600 shadow-sm dark:border-teal-500/20 dark:bg-teal-500/10">
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                            />
                           </svg>
                         </div>
                         <div>
@@ -338,34 +385,37 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
 
                     {/* Dettagli Farmaco */}
                     {treatment.drug ? (
-                      <div className="flex flex-col gap-4 rounded-2xl border border-brand-200/60 bg-brand-50/30 p-5 dark:border-brand-900/40 dark:bg-brand-500/5 shadow-sm">
+                      <div className="border-brand-200/60 bg-brand-50/30 dark:border-brand-900/40 dark:bg-brand-500/5 flex flex-col gap-4 rounded-2xl border p-5 shadow-sm">
                         <div className="flex items-center justify-between">
-                          <h5 className="text-[10px] font-bold tracking-widest text-brand-600 uppercase dark:text-brand-400">
+                          <h5 className="text-brand-600 dark:text-brand-400 text-[10px] font-bold tracking-widest uppercase">
                             {t('patients:treatments.drugDetails')}
                           </h5>
                           {(treatment.untreated || treatment.missing) && (
-                            <Badge variant="light" color="success" size="sm" className="font-bold uppercase tracking-wide">
+                            <Badge
+                              variant="light"
+                              color="success"
+                              size="sm"
+                              className="font-bold tracking-wide uppercase"
+                            >
                               {treatment.untreated ? t('untreated', 'Non Trattato') : t('missing', 'Missing')}
                             </Badge>
                           )}
                         </div>
 
                         <div className="flex items-center gap-3">
-                          <div className="bg-brand-50 dark:bg-brand-500/10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-brand-600 dark:text-brand-400">
+                          <div className="bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                             <PillIcon className="h-5 w-5" />
                           </div>
                           <div>
-                            <p className="text-[10px] font-bold tracking-wider text-brand-600 uppercase dark:text-brand-400">
+                            <p className="text-brand-600 dark:text-brand-400 text-[10px] font-bold tracking-wider uppercase">
                               {t('common:drug')}
                             </p>
-                            <p className="font-bold text-gray-900 dark:text-white">
-                              {treatment.drug.name}
-                            </p>
+                            <p className="font-bold text-gray-900 dark:text-white">{treatment.drug.name}</p>
                           </div>
                         </div>
 
                         {(treatment.lot || treatment.expirationDate) && (
-                          <div className="mt-1 flex items-center justify-between gap-4 border-t border-brand-100/50 pt-4 dark:border-brand-900/30">
+                          <div className="border-brand-100/50 dark:border-brand-900/30 mt-1 flex items-center justify-between gap-4 border-t pt-4">
                             {treatment.lot && (
                               <div>
                                 <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
@@ -377,7 +427,13 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                               </div>
                             )}
                             {treatment.expirationDate && (
-                              <div className={treatment.lot ? "border-l border-brand-100/50 pl-4 dark:border-brand-900/50" : ""}>
+                              <div
+                                className={
+                                  treatment.lot
+                                    ? 'border-brand-100/50 dark:border-brand-900/50 border-l pl-4'
+                                    : ''
+                                }
+                              >
                                 <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
                                   {t('common:expiration')}
                                 </p>
@@ -391,31 +447,40 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                       </div>
                     ) : treatment.drugDeleted ? (
                       /* Farmaco eliminato: mostra snapshot + tracking info + warning in tooltip */
-                      <div className="flex flex-col gap-4 rounded-2xl border border-amber-200/70 bg-amber-50/40 p-5 dark:border-amber-700/30 dark:bg-amber-500/5 shadow-sm">
+                      <div className="flex flex-col gap-4 rounded-2xl border border-amber-200/70 bg-amber-50/40 p-5 shadow-sm dark:border-amber-700/30 dark:bg-amber-500/5">
                         <div className="flex items-center justify-between">
                           <h5 className="text-[10px] font-bold tracking-widest text-amber-600 uppercase dark:text-amber-500">
                             {t('patients:treatments.drugDetails')}
                           </h5>
-                          <div className="group/info relative flex items-center gap-2">
-                            <Badge variant="light" color="warning" size="sm" className="font-bold uppercase tracking-wide">
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant="light"
+                              color="warning"
+                              size="sm"
+                              className="font-bold tracking-wide uppercase"
+                            >
                               {t('patients:treatments.drugDeleted')}
                             </Badge>
-                            <div className="cursor-help text-amber-500 hover:text-amber-600 transition-colors">
-                              <InfoIcon className="h-4 w-4" />
-                            </div>
 
-                            {/* Info Tooltip */}
-                            <div className="absolute right-0 bottom-full mb-3 w-64 scale-0 group-hover/info:scale-100 transition-all duration-200 origin-bottom-right z-30 pointer-events-none">
-                              <div className="bg-gray-900/95 dark:bg-gray-800/95 text-white dark:text-gray-100 text-[11px] p-4 rounded-2xl shadow-2xl backdrop-blur-md border border-white/10 dark:border-gray-700 leading-relaxed">
-                                {t('patients:treatments.drugDeletedWarning')}
-                                <div className="absolute -bottom-1.5 right-4 w-3 h-3 bg-gray-900/95 dark:bg-gray-800/95 border-r border-b border-white/10 dark:border-gray-700 rotate-45"></div>
+                            <div className="group/info relative cursor-help text-amber-500 transition-colors hover:text-amber-600">
+                              <InfoIcon className="h-4 w-4" />
+
+                              {/* Info Tooltip */}
+                              <div className="pointer-events-none absolute right-0 bottom-full z-300 mb-3 w-64 origin-bottom-right scale-0 transition-all duration-200 group-hover/info:scale-100">
+                                {/* Freccia (fissa sopra l'icona) */}
+                                <div className="absolute right-2 -bottom-1.5 h-3 w-3 translate-x-1/2 rotate-45 border-r border-b border-white/10 bg-gray-900/95 dark:border-gray-700 dark:bg-gray-800/95"></div>
+
+                                {/* Balloon (spostato a destra) */}
+                                <div className="absolute -right-6 bottom-0 w-full rounded-2xl border border-white/10 bg-gray-900/95 p-4 text-[11px] leading-relaxed text-white shadow-2xl backdrop-blur-md dark:border-gray-700 dark:bg-gray-800/95 dark:text-gray-100">
+                                  {t('patients:treatments.drugDeletedWarning')}
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-3">
-                          <div className="bg-amber-100 dark:bg-amber-500/10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-amber-600 dark:text-amber-400">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
                             <PillIcon className="h-5 w-5" />
                           </div>
                           <div>
@@ -426,7 +491,9 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                               {treatment.drugName}
                             </p>
                             {treatment.drugBrand && (
-                              <p className="text-xs text-gray-400 dark:text-gray-500">{treatment.drugBrand}</p>
+                              <p className="text-xs text-gray-400 dark:text-gray-500">
+                                {treatment.drugBrand}
+                              </p>
                             )}
                           </div>
                         </div>
@@ -444,7 +511,13 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                               </div>
                             )}
                             {treatment.expirationDate && (
-                              <div className={treatment.lot ? "border-l border-amber-200/40 pl-4 dark:border-amber-900/30" : ""}>
+                              <div
+                                className={
+                                  treatment.lot
+                                    ? 'border-l border-amber-200/40 pl-4 dark:border-amber-900/30'
+                                    : ''
+                                }
+                              >
                                 <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
                                   {t('common:expiration')}
                                 </p>
@@ -459,22 +532,27 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                         {/* Note: Warning banner removed and replaced with info tooltip for cleaner clinical view */}
                       </div>
                     ) : (
-                      <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-gray-200 bg-gray-50/20 p-5 dark:border-gray-800/30 dark:bg-white/5 items-center justify-center min-h-[140px] text-center shadow-xs">
+                      <div className="flex min-h-[140px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-gray-200 bg-gray-50/20 p-5 text-center shadow-xs dark:border-gray-800/30 dark:bg-white/5">
                         {(treatment.untreated || treatment.missing) && (
                           <div className="mb-2">
-                             <Badge variant="light" color="success" size="sm" className="font-bold uppercase tracking-wide">
+                            <Badge
+                              variant="light"
+                              color="success"
+                              size="sm"
+                              className="font-bold tracking-wide uppercase"
+                            >
                               {treatment.untreated ? t('untreated', 'Non Trattato') : t('missing', 'Missing')}
                             </Badge>
                           </div>
                         )}
-                        <div className="bg-gray-100 dark:bg-gray-800 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-gray-300 dark:text-gray-700">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gray-100 text-gray-300 dark:bg-gray-800 dark:text-gray-700">
                           <PillIcon className="h-6 w-6 opacity-40" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase mb-1">
+                          <p className="mb-1 text-[10px] font-bold tracking-widest text-gray-400 uppercase">
                             {t('patients:treatments.drugDetails')}
                           </p>
-                          <p className="text-xs font-medium text-gray-500 italic px-4">
+                          <p className="px-4 text-xs font-medium text-gray-500 italic">
                             {t('patients:treatments.noDrugPlaceholder')}
                           </p>
                         </div>
@@ -486,9 +564,9 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                   {(treatment.complications || treatment.notes) && (
                     <div className="flex flex-col gap-4">
                       {treatment.complications && (
-                        <div className="rounded-2xl border border-red-200/60 bg-red-50/30 p-5 dark:border-red-900/30 dark:bg-red-500/5 shadow-sm">
+                        <div className="rounded-2xl border border-red-200/60 bg-red-50/30 p-5 shadow-sm dark:border-red-900/30 dark:bg-red-500/5">
                           <p className="mb-2 flex items-center gap-2 text-[10px] font-bold tracking-widest text-red-500 uppercase">
-                            <span className="bg-red-500 h-1.5 w-1.5 rounded-full animate-pulse"></span>
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500"></span>
                             {t('common:complications')}
                           </p>
                           <p className="text-sm leading-relaxed text-gray-600 italic dark:text-gray-300">
@@ -497,7 +575,7 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                         </div>
                       )}
                       {treatment.notes && (
-                        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 dark:border-gray-800 dark:bg-white/5 shadow-sm">
+                        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 shadow-sm dark:border-gray-800 dark:bg-white/5">
                           <p className="mb-2 text-[10px] font-bold tracking-widest text-gray-400 uppercase dark:text-gray-500">
                             {t('common:clinicalNotes')}
                           </p>
@@ -512,23 +590,23 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                   {/* Attachments Section */}
                   {(images.length > 0 || documents.length > 0) && (
                     <div className="space-y-4">
-                    <div className="relative flex items-center justify-center gap-3">
-                      <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800"></div>
-                      <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 flex items-center gap-2 rounded-full px-4 py-1.5 shadow-sm">
-                        <FileIcon className="h-3.5 w-3.5 text-brand-500" />
-                        <span className="text-[10px] font-black tracking-widest text-gray-400 uppercase">
-                          {t('common:attachments')}
-                        </span>
+                      <div className="relative flex items-center justify-center gap-3">
+                        <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800"></div>
+                        <div className="flex items-center gap-2 rounded-full border border-gray-100 bg-white px-4 py-1.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                          <FileIcon className="text-brand-500 h-3.5 w-3.5" />
+                          <span className="text-[10px] font-black tracking-widest text-gray-400 uppercase">
+                            {t('common:attachments')}
+                          </span>
+                        </div>
+                        <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800"></div>
                       </div>
-                      <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800"></div>
-                    </div>
 
                       <div className="flex flex-wrap gap-4">
                         {/* Images Gallery */}
                         {images.map((img, idx) => (
                           <div
                             key={img.id}
-                            className="group relative aspect-square h-20 w-20 cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-sm transition-all hover:ring-4 hover:ring-brand-500/10 dark:border-gray-800 dark:bg-gray-900"
+                            className="group hover:ring-brand-500/10 relative aspect-square h-20 w-20 cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-sm transition-all hover:ring-4 dark:border-gray-800 dark:bg-gray-900"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedImages(images);
@@ -541,7 +619,7 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                               className="h-full w-full object-cover transition-transform duration-500 hover:scale-110"
                               loading="lazy"
                             />
-                            <div className="absolute inset-0 transition-colors duration-300 hover:bg-brand-500/10 pointer-events-none" />
+                            <div className="hover:bg-brand-500/10 pointer-events-none absolute inset-0 transition-colors duration-300" />
                           </div>
                         ))}
 
@@ -563,9 +641,7 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                                 {doc.filename}
                               </p>
                               {doc.size && (
-                                <p className="text-[10px] text-gray-500">
-                                  {(doc.size / 1024).toFixed(1)} KB
-                                </p>
+                                <p className="text-[10px] text-gray-500">{(doc.size / 1024).toFixed(1)} KB</p>
                               )}
                             </div>
                           </a>
@@ -573,8 +649,6 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
                       </div>
                     </div>
                   )}
-
-
                 </div>
               );
             })}

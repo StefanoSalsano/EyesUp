@@ -1,5 +1,10 @@
 {
   "patients": "Pazienti",
   "items": "Items",
-  "drugs": "Farmaci"
+  "drugs": "Farmaci",
+  "clinicalManagement": "Gestione Clinica",
+  "treatmentTypes": "Trattamenti",
+  "logs": "Logs",
+  "aiAssistant": "AI Assistant 1",
+  "aiAssistantTwo": "AI Assistant 2"
 }

@@ -11,6 +11,7 @@ import {
   UploadedFiles,
   Delete,
   Patch,
+  Request,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Express } from 'express';
@@ -28,8 +29,11 @@ export class TreatmentsController {
   constructor(private readonly treatmentsService: TreatmentsService) {}
 
   @Post()
-  create(@Body() createTreatmentDto: CreateTreatmentDto): Promise<TreatmentResponseDto> {
-    return this.treatmentsService.create(createTreatmentDto);
+  create(
+    @Request() req: { user: { userId: number } },
+    @Body() createTreatmentDto: CreateTreatmentDto,
+  ): Promise<TreatmentResponseDto> {
+    return this.treatmentsService.create(createTreatmentDto, req.user.userId);
   }
 
   @Get()
@@ -44,15 +48,19 @@ export class TreatmentsController {
 
   @Patch(':id')
   update(
+    @Request() req: { user: { userId: number } },
     @Param('id', ParseIntPipe) id: number,
     @Body() updateTreatmentDto: UpdateTreatmentDto,
   ): Promise<TreatmentResponseDto> {
-    return this.treatmentsService.update(id, updateTreatmentDto);
+    return this.treatmentsService.update(id, updateTreatmentDto, req.user.userId);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number): Promise<TreatmentResponseDto> {
-    return this.treatmentsService.remove(id);
+  remove(
+    @Request() req: { user: { userId: number } },
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<TreatmentResponseDto> {
+    return this.treatmentsService.remove(id, req.user.userId);
   }
 
   @Get(':id/files')

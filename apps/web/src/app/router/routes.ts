@@ -9,6 +9,9 @@ export const ROUTES = {
   RESET: '/reset',
   ITEMS: '/items',
   DRUGS: '/drugs',
+  TREATMENT_TYPES: '/treatment-types',
   LOGS: '/logs',
   CONFIRM_EMAIL: '/confirm-email',
+  AI_ASSISTANT: '/ai-assistant',
+  AI_ASSISTANT_TWO: '/ai-assistant-two',
 };

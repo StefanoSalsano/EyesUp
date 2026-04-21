@@ -1,7 +1,7 @@
 import { EyeSide } from '../item/item.enum';
 import { TreatmentFileResponseDto } from './treatment-file.dto';
 import { DrugResponseDto } from '../drug/drug.types';
-import { TreatmentType } from './treatment.enum';
+import { TreatmentTypeResponseDto } from '../treatment-type/treatment-type.dto';
 
 export interface TreatmentResponseDto {
   id: number;
@@ -13,7 +13,12 @@ export interface TreatmentResponseDto {
   drugBrand: string | null;
   // true se drugId==null ma drugName!=null (farmaco era presente, poi eliminato)
   drugDeleted: boolean;
-  type: TreatmentType | null;
+  typeId: number | null;
+  treatmentType?: TreatmentTypeResponseDto | null;
+  // Snapshot del tipo di trattamento — preservati anche dopo la cancellazione del TreatmentType
+  treatmentTypeName: string | null;
+  // true se typeId==null ma treatmentTypeName!=null (tipo era presente, poi eliminato)
+  typeDeleted: boolean;
   date: string | null;
   eye: EyeSide;
   surgeon: string | null;

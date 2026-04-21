@@ -17,6 +17,7 @@ export interface ValueDefDto {
   isPersistent?: boolean | null;
   isRequired?: boolean | null;
   dictionaryId: number | null;
+  icd10?: string | null;
 }
 
 export type ItemTreeNodeDto = {
@@ -55,6 +56,7 @@ export interface CreateValueDefDto {
   isPersistent?: boolean;
   isRequired?: boolean;
   dictionaryId?: number | null;
+  icd10?: string | null;
 }
 
 export interface CreateItemDto {

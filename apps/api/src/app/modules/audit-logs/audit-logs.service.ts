@@ -6,7 +6,7 @@ import { AuditLogResponseDto, Pagination } from '@eyesup/contracts';
 export class AuditLogsService {
   constructor(private prisma: PrismaService) {}
 
-  async createLog(userId: number, entityType: 'patient' | 'visit', entityId: number, action: string): Promise<void> {
+  async createLog(userId: number, entityType: 'patient' | 'visit' | 'treatment', entityId: number, action: string): Promise<void> {
     await this.prisma.prisma.auditLog.create({
       data: {
         userId,
@@ -27,7 +27,7 @@ export class AuditLogsService {
         orderBy: { createdAt: 'desc' },
         include: {
           user: {
-            select: { name: true, surname: true },
+            select: { name: true, surname: true, role: true },
           },
         },
       }),
@@ -38,13 +38,14 @@ export class AuditLogsService {
       data: data.map(log => ({
         id: log.id,
         userId: log.userId,
-        entityType: log.entityType as 'patient' | 'visit',
+        entityType: log.entityType as 'patient' | 'visit' | 'treatment',
         entityId: log.entityId,
         action: log.action,
         createdAt: log.createdAt,
         user: {
           name: log.user.name,
           surname: log.user.surname,
+          role: log.user.role,
         },
       })),
       meta: {

@@ -50,7 +50,7 @@ export class PatientsService {
     await this.checkDuplicateFiscalCode(data.fiscalCode);
     try {
       const patient = await this.db.prisma.patient.create({ data });
-      await this.auditLogsService.createLog(userId, 'patient', patient.id, AuditLogAction.CREATE_PATIENT);
+      await this.auditLogsService.createLog(userId, 'patient', patient.id, AuditLogAction.CREATE);
       return this.toPatientPublic(patient);
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -130,9 +130,9 @@ export class PatientsService {
       const visitConditionSql =
         hasDraftVisit || startDate || endDate
           ? Prisma.sql`AND EXISTS (
-              SELECT 1 FROM visits v 
-              WHERE v.patient_id = patients.id 
-              ${draftSql} 
+              SELECT 1 FROM visits v
+              WHERE v.patient_id = patients.id
+              ${draftSql}
               ${dateFilterSql}
             )`
           : Prisma.empty;
@@ -250,13 +250,13 @@ export class PatientsService {
 
   async update(id: number, data: UpdatePatientDto, userId: number) {
     const updated = await this.db.prisma.patient.update({ where: { id }, data });
-    await this.auditLogsService.createLog(userId, 'patient', id, AuditLogAction.UPDATE_PATIENT);
+    await this.auditLogsService.createLog(userId, 'patient', id, AuditLogAction.UPDATE);
     return updated;
   }
 
   async remove(id: number, userId: number): Promise<PatientResponseDto> {
     const deleted = await this.db.prisma.patient.delete({ where: { id } });
-    await this.auditLogsService.createLog(userId, 'patient', id, AuditLogAction.DELETE_PATIENT);
+    await this.auditLogsService.createLog(userId, 'patient', id, AuditLogAction.DELETE);
     return this.toPatientPublic(deleted);
   }
 

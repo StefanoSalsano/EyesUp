@@ -14,6 +14,8 @@ export class VisitResponseDto {
   updatedBy?: string | null;
   closedBy?: string | null;
   closedAt?: string | null;
+  hasImages?: boolean;
+  hasDocuments?: boolean;
 }
 
 export class VisitListQueryDto {

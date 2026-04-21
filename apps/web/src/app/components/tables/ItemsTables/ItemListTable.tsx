@@ -26,13 +26,19 @@ export function ItemListTable(props: ItemListTableProps) {
           <TableRow>
             <TableCell
               isHeader
-              className="text-theme-xs w-2/3 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+              className="text-theme-xs w-1/2 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
             >
               {t('items:page.tableHeaders.label')}
             </TableCell>
             <TableCell
               isHeader
-              className="text-theme-xs w-1/3 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+              className="text-theme-xs w-1/4 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+            >
+              ICD-10
+            </TableCell>
+            <TableCell
+              isHeader
+              className="text-theme-xs w-1/4 px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
             >
               {t('items:page.tableHeaders.type')}
             </TableCell>
@@ -44,6 +50,9 @@ export function ItemListTable(props: ItemListTableProps) {
             <TableRow key={`${props.item.id}-${value.id}`} className="even:bg-gray-100">
               <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
                 {value.label}
+              </TableCell>
+              <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400 font-mono">
+                {value.icd10 || '-'}
               </TableCell>
               <TableCell className="text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400">
                 {value.type}

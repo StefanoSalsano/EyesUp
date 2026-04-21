@@ -48,42 +48,12 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
     if (type === 'checkbutton') {
       return (
         <div onClick={() => handleBoolChange(!isChecked)} className={toggleButtonClasses}>
-          <div className="flex items-center gap-2">
-            <span className="text-base font-semibold">
-              {def.label}
-              {def.isRequired && <span className="ml-1 text-red-500">*</span>}
-            </span>
-            {def.isPersistent && (
-              <span className="text-sky-500 dark:text-sky-400" title={t('patients:visit.isPersistentBadge')}>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
-                  <circle cx="12" cy="12" r="3" fill="currentColor" />
-                </svg>
-              </span>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    if (type === 'checkbutton_year') {
-      return (
-        <div
-          onClick={() => handleBoolChange(!isChecked)}
-          className={classNames(toggleButtonClasses, 'h-auto flex-col items-start gap-4')}
-        >
-          <div className="flex w-full items-center justify-between">
+          <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-base font-semibold">{def.label}</span>
+              <span className="text-base font-semibold">
+                {def.label}
+                {def.isRequired && <span className="ml-1 text-red-500">*</span>}
+              </span>
               {def.isPersistent && (
                 <span
                   className="text-sky-500 dark:text-sky-400"
@@ -104,6 +74,45 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
                   </svg>
                 </span>
               )}
+            </div>
+            {def.icd10 && <span className="text-md font-normal text-gray-400">{def.icd10}</span>}
+          </div>
+        </div>
+      );
+    }
+
+    if (type === 'checkbutton_year') {
+      return (
+        <div
+          onClick={() => handleBoolChange(!isChecked)}
+          className={classNames(toggleButtonClasses, 'h-auto flex-col items-start gap-4')}
+        >
+          <div className="flex w-full items-center justify-between">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <span className="text-base font-semibold">{def.label}</span>
+                {def.isPersistent && (
+                  <span
+                    className="text-sky-500 dark:text-sky-400"
+                    title={t('patients:visit.isPersistentBadge')}
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
+                      <circle cx="12" cy="12" r="3" fill="currentColor" />
+                    </svg>
+                  </span>
+                )}
+              </div>
+              {def.icd10 && <span className="text-md font-normal text-gray-400">{def.icd10}</span>}
             </div>
           </div>
 
@@ -132,28 +141,33 @@ export const EditorItemList = ({ node, values, onChange, validationErrors }: Edi
           className={classNames(toggleButtonClasses, 'h-auto flex-col items-start gap-4')}
         >
           <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-base font-semibold">{def.label}</span>
-              {def.isPersistent && (
-                <span
-                  className="text-sky-500 dark:text-sky-400"
-                  title={t('patients:visit.isPersistentBadge')}
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
-                    <circle cx="12" cy="12" r="3" fill="currentColor" />
-                  </svg>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <span className="text-base font-semibold">
+                  {def.label}
                 </span>
-              )}
+                {def.isPersistent && (
+                  <span
+                    className="text-sky-500 dark:text-sky-400"
+                    title={t('patients:visit.isPersistentBadge')}
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
+                      <circle cx="12" cy="12" r="3" fill="currentColor" />
+                    </svg>
+                  </span>
+                )}
+              </div>
+              {def.icd10 && <span className="text-md font-normal text-gray-400">{def.icd10}</span>}
             </div>
           </div>
           <div onClick={(e) => isChecked && e.stopPropagation()} className="w-full">

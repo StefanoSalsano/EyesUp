@@ -51,6 +51,11 @@ export class CreateValueDefDto {
   @IsOptional()
   @IsBoolean()
   isRequired?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  icd10?: string | null;
 }
 
 export class CreateItemDto {

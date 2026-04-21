@@ -34,7 +34,14 @@ type ValueType = 'checkbutton' | 'checkbutton_year' | 'checkbutton_text' | 'note
 type ItemListFormState = {
   itemLabel: string;
   eyeScope: EyeScope;
-  values: { id: string; label: string; type: ValueType; isPersistent?: boolean; isRequired?: boolean }[];
+  values: {
+    id: string;
+    label: string;
+    type: ValueType;
+    isPersistent?: boolean;
+    isRequired?: boolean;
+    icd10?: string;
+  }[];
 };
 
 interface ItemListFormProps {
@@ -61,6 +68,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         type: ValueTypeEnum,
         isPersistent: z.boolean().optional().default(false),
         isRequired: z.boolean().optional().default(false),
+        icd10: z.string().optional(),
       }),
     [t, ValueTypeEnum],
   );
@@ -85,7 +93,9 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
   const emptyState: ItemListFormState = {
     itemLabel: '',
     eyeScope: EyeScope.double,
-    values: [{ id: generateId(), label: '', type: 'checkbutton', isPersistent: false, isRequired: false }],
+    values: [
+      { id: generateId(), label: '', type: 'checkbutton', isPersistent: false, isRequired: false, icd10: '' },
+    ],
   };
 
   // ✅ mappa initialData -> form state (edit)
@@ -104,10 +114,20 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
                 type: (v.type as ValueType) ?? 'checkbutton',
                 isPersistent: v.isPersistent ?? false,
                 isRequired: v.isRequired ?? false,
+                icd10: v.icd10 ?? '',
               }))
-          : [{ id: generateId(), label: '', type: 'checkbutton', isPersistent: false, isRequired: false }],
+          : [
+              {
+                id: generateId(),
+                label: '',
+                type: 'checkbutton',
+                isPersistent: false,
+                isRequired: false,
+                icd10: '',
+              },
+            ],
     };
-  }
+}
 
   const [form, setForm] = useState<ItemListFormState>(() => {
     if (mode === 'edit' && initialData) return mapItemToState(initialData);
@@ -137,7 +157,14 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
       ...p,
       values: [
         ...p.values,
-        { id: generateId(), label: '', type: 'checkbutton', isPersistent: false, isRequired: false },
+        {
+          id: generateId(),
+          label: '',
+          type: 'checkbutton',
+          isPersistent: false,
+          isRequired: false,
+          icd10: '',
+        },
       ],
     }));
   }
@@ -233,6 +260,7 @@ export function ItemListForm({ mode, itemId, initialData }: ItemListFormProps) {
         type: v.type,
         isPersistent: v.isPersistent,
         isRequired: v.isRequired,
+        icd10: (v.type === 'checkbutton' || v.type === 'checkbutton_year') ? (v.icd10 || null) : null,
       })),
     };
 

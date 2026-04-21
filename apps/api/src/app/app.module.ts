@@ -16,6 +16,7 @@ import { VisitsModule } from './modules/visits/visits.module';
 import { DrugsModule } from './modules/drugs/drugs.module';
 import { TreatmentsModule } from './modules/treatments/treatments.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
+import { TreatmentTypesModule } from './modules/treatment-types/treatment-types.module';
 
 registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates'));
 
@@ -31,6 +32,7 @@ registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates
     ItemsModule,
     DrugsModule,
     TreatmentsModule,
+    TreatmentTypesModule,
     AuditLogsModule,
   ],
   controllers: [AppController],

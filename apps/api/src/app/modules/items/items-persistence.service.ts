@@ -192,6 +192,7 @@ export class ItemsPersistenceService {
         isPersistent: v.isPersistent ?? false,
         isRequired: v.isRequired ?? false,
         dictionaryId: v.dictionaryId ?? null,
+        icd10: v.icd10 ?? null,
       })) ?? []
     );
   }
@@ -236,6 +237,7 @@ export class ItemsPersistenceService {
           isPersistent: v.isPersistent ?? false,
           isRequired: v.isRequired ?? false,
           dictionaryId: v.dictionaryId ?? null,
+          icd10: v.icd10 ?? null,
         })),
       });
     }

@@ -13,7 +13,7 @@ import { ROUTES } from '@fe/app/router/routes';
 import Badge from '../../../components/ui/badge/Badge';
 import { VisitEditor } from './VisitEditor';
 import { useQueryClient, InfiniteData } from '@tanstack/react-query';
-import { Pagination, VisitResponseDto, TreatmentResponseDto, TreatmentType } from '@eyesup/contracts';
+import { Pagination, VisitResponseDto, TreatmentResponseDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { getLastVisitPersistentValuesApi, getLatestTemplateApi } from '@fe/app/api/visits.api';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
@@ -358,8 +358,8 @@ export function PatientDetails() {
             ? {
                 date: new Date(editingTreatment.date || editingTreatment.createdAt),
                 eye: editingTreatment.eye,
-                type: editingTreatment.type as TreatmentType,
-                drugId: editingTreatment.drugId?.toString() || '',
+                typeId: editingTreatment.typeId,
+                drugId: editingTreatment.drugId?.toString() ?? null,
                 surgeon: editingTreatment.surgeon || '',
                 untreated: editingTreatment.untreated || false,
                 missing: editingTreatment.missing || false,
@@ -369,6 +369,11 @@ export function PatientDetails() {
                   : null,
                 complications: editingTreatment.complications || '',
                 notes: editingTreatment.notes || '',
+                // Snapshot e stati di eliminazione
+                typeDeleted: editingTreatment.typeDeleted ?? undefined,
+                treatmentTypeName: editingTreatment.treatmentTypeName ?? undefined,
+                drugDeleted: editingTreatment.drugDeleted ?? undefined,
+                drugName: editingTreatment.drugName ?? undefined,
               }
             : undefined
         }

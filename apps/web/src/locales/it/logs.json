@@ -11,6 +11,7 @@
     "header": {
       "dateTime": "Data e Ora",
       "user": "Utente",
+      "role": "Ruolo",
       "entity": "Entità",
       "entityId": "ID Entità",
       "action": "Azione"
@@ -21,7 +22,8 @@
   },
   "entities": {
     "patient": "Paziente",
-    "visit": "Visita"
+    "visit": "Visita",
+    "treatment": "Trattamento"
   },
   "state": {
     "error": "Errore nel caricamento dei log.",
@@ -29,5 +31,13 @@
     "loadingPrev": "Caricamento log precedenti...",
     "scrollMore": "Scorri verso il basso per caricare di più",
     "allLoaded": "Tutti i log caricati."
+  },
+  "actions": {
+    "create": "Nuovo",
+    "edit": "Modifica",
+    "delete": "Cancellazione",
+    "close": "Chiusura",
+    "DELETE_CONSENT": "Eliminazione Consenso",
+    "UPLOAD_CONSENT": "Caricamento Consenso"
   }
 }

@@ -12,5 +12,5 @@ export * from './visit/visit-file.dto';
 export * from './drug/drug.types';
 export * from './treatment/treatment.dto';
 export * from './treatment/treatment-file.dto';
-export * from './treatment/treatment.enum';
+export * from './treatment-type/treatment-type.dto';
 export * from './audit-log';

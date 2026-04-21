@@ -19,6 +19,7 @@ interface SortableValueCardProps {
     interval?: number;
     isPersistent?: boolean;
     isRequired?: boolean;
+    icd10?: string;
   };
   error?: { label?: string; type?: string };
   removeValue: (index: number) => void;
@@ -50,6 +51,7 @@ export function SortableValueCard({
   };
 
   const hasTypeSelect = valueTypes && valueTypes.length > 0;
+  const showIcd10 = value.type === 'checkbutton' || value.type === 'checkbutton_year';
 
   function normalizeNumber(v: unknown) {
     if (typeof v === 'number') return v;
@@ -95,7 +97,17 @@ export function SortableValueCard({
       </div>
       <div className="p-5">
         <div className="grid gap-6 md:grid-cols-12">
-          <div className={hasTypeSelect ? 'md:col-span-8 lg:col-span-9' : 'md:col-span-12 lg:col-span-12'}>
+          <div
+            className={
+              showIcd10
+                ? hasTypeSelect
+                  ? 'md:col-span-5 lg:col-span-6'
+                  : 'md:col-span-9 lg:col-span-9'
+                : hasTypeSelect
+                  ? 'md:col-span-8 lg:col-span-9'
+                  : 'md:col-span-12 lg:col-span-12'
+            }
+          >
             <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
               {t('label')}
             </Label>
@@ -107,6 +119,20 @@ export function SortableValueCard({
             />
             {error?.label && <p className="text-sm text-red-600">{error.label}</p>}
           </div>
+
+          {showIcd10 && (
+            <div className={hasTypeSelect ? 'md:col-span-3 lg:col-span-3' : 'md:col-span-3 lg:col-span-3'}>
+              <Label className="mb-1.5 block text-xs font-medium tracking-wider text-gray-500 uppercase">
+                ICD-10
+              </Label>
+              <input
+                className="h-11 w-full rounded-lg border border-gray-300 px-3 py-2"
+                value={value.icd10 || ''}
+                onChange={(e) => updateValue(index, { icd10: e.target.value })}
+                placeholder="E11.9"
+              />
+            </div>
+          )}
 
           {hasTypeSelect && (
             <div className="md:col-span-4 lg:col-span-3">

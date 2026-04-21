@@ -32,6 +32,13 @@ export class VisitsService {
       .paginate({
         where: { patientId },
         orderBy: { date: 'desc' },
+        include: {
+          files: {
+            select: {
+              type: true,
+            },
+          },
+        },
       })
       .withPages({
         limit,
@@ -39,7 +46,10 @@ export class VisitsService {
         includePageCount: true,
       });
 
-    const { data, meta } = result as unknown as { data: Visit[]; meta: PaginationMeta };
+    const { data, meta } = result as unknown as {
+      data: (Visit & { files: { type: string }[] })[];
+      meta: PaginationMeta;
+    };
 
     return {
       data: data.map((visit) => ({
@@ -52,6 +62,8 @@ export class VisitsService {
         updatedBy: visit.updatedBy,
         closedBy: visit.closedBy,
         closedAt: visit.closedAt?.toISOString() ?? null,
+        hasImages: visit.files?.some((f) => f.type === 'image') ?? false,
+        hasDocuments: visit.files?.some((f) => f.type === 'file') ?? false,
       })),
       meta,
     };
@@ -60,6 +72,13 @@ export class VisitsService {
   async findOne(id: number): Promise<VisitDetailsResponseDto> {
     const visit = await this.db.prisma.visit.findUnique({
       where: { id },
+      include: {
+        files: {
+          select: {
+            type: true,
+          },
+        },
+      },
     });
 
     if (!visit) {
@@ -102,6 +121,8 @@ export class VisitsService {
         updatedBy: visit.updatedBy,
         closedBy: visit.closedBy,
         closedAt: visit.closedAt?.toISOString() ?? null,
+        hasImages: visit.files?.some((f) => f.type === 'image') ?? false,
+        hasDocuments: visit.files?.some((f) => f.type === 'file') ?? false,
       },
       template: tree,
       values: values.map((v) => ({
@@ -350,9 +371,9 @@ export class VisitsService {
     });
 
     if (userId) {
-      await this.auditLogsService.createLog(userId, 'visit', visit.id, AuditLogAction.CREATE_VISIT);
+      await this.auditLogsService.createLog(userId, 'visit', visit.id, AuditLogAction.CREATE);
       if (dto.status === 'closed') {
-        await this.auditLogsService.createLog(userId, 'visit', visit.id, AuditLogAction.CLOSE_VISIT);
+        await this.auditLogsService.createLog(userId, 'visit', visit.id, AuditLogAction.CLOSE);
       }
     }
 
@@ -419,9 +440,9 @@ export class VisitsService {
 
     if (userId) {
       if (dto.status === 'closed' && visit.status !== 'closed') {
-        await this.auditLogsService.createLog(userId, 'visit', updated.id, AuditLogAction.CLOSE_VISIT);
+        await this.auditLogsService.createLog(userId, 'visit', updated.id, AuditLogAction.CLOSE);
       } else {
-        await this.auditLogsService.createLog(userId, 'visit', updated.id, AuditLogAction.UPDATE_VISIT);
+        await this.auditLogsService.createLog(userId, 'visit', updated.id, AuditLogAction.UPDATE);
       }
     }
 
@@ -463,7 +484,7 @@ export class VisitsService {
     });
 
     if (userId) {
-      await this.auditLogsService.createLog(userId, 'visit', id, AuditLogAction.DELETE_VISIT);
+      await this.auditLogsService.createLog(userId, 'visit', id, AuditLogAction.DELETE);
     }
 
     return {

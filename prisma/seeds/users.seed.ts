@@ -38,7 +38,7 @@ export async function seedUsers(prisma: PrismaClient) {
     where: { email: 'henos@libero.it' },
     update: {
       passwordHash,
-      role: 'responsabile',
+      role: 'admin',
       name: 'Davide',
       surname: 'Palmisano',
       title: 'dott',
@@ -50,7 +50,7 @@ export async function seedUsers(prisma: PrismaClient) {
     create: {
       email: 'henos@libero.it',
       passwordHash,
-      role: 'responsabile',
+      role: 'admin',
       name: 'Davide',
       surname: 'Palmisano',
       title: 'dott',
@@ -64,7 +64,7 @@ export async function seedUsers(prisma: PrismaClient) {
     where: { email: 'simone.difrancesco@goonitalia.it' },
     update: {
       passwordHash,
-      role: 'responsabile',
+      role: 'admin',
       name: 'Simone',
       surname: 'Di Francesco',
       title: 'dott',
@@ -74,7 +74,7 @@ export async function seedUsers(prisma: PrismaClient) {
     create: {
       email: 'simone.difrancesco@goonitalia.it',
       passwordHash,
-      role: 'responsabile',
+      role: 'admin',
       name: 'Simone',
       surname: 'Di Francesco',
       title: 'dott',
@@ -88,7 +88,7 @@ export async function seedUsers(prisma: PrismaClient) {
     where: { email: 'fabio.patriarca@goonitalia.it' },
     update: {
       passwordHash,
-      role: 'responsabile',
+      role: 'admin',
       name: 'Fabio',
       surname: 'Patriarca',
       title: 'dott',
@@ -98,7 +98,7 @@ export async function seedUsers(prisma: PrismaClient) {
     create: {
       email: 'fabio.patriarca@goonitalia.it',
       passwordHash,
-      role: 'responsabile',
+      role: 'admin',
       name: 'Fabio',
       surname: 'Patriarca',
       title: 'dott',

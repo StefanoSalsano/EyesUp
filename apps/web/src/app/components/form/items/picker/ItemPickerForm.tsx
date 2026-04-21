@@ -9,6 +9,7 @@ import { createNewItemApi, updateItemApi } from '@fe/app/api/items.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { queryClient } from '@fe/app/api/http/queryClient';
 import { useNavigate } from 'react-router-dom';
+import { useMe } from '@fe/app/hooks/useMe';
 
 // New UI Components
 import { generateId } from '@fe/app/helpers/uuid';
@@ -269,6 +270,8 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
 export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: user } = useMe();
+  const templateVersionId = user?.build?.templateVersionId ?? 1;
 
   /** ---- ZOD ---- */
   const ExtraTypeEnum = useMemo(() => z.enum(['string', 'number']), []);

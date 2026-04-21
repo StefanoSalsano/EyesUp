@@ -2,13 +2,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TreatmentsService } from './treatments.service';
 import { PrismaService } from '@eyesup/db';
 import { ConfigModule } from '@nestjs/config';
-import { EyeSide, TreatmentType } from '@eyesup/contracts';
+import { EyeSide } from '@eyesup/contracts';
 import { NotFoundException } from '@nestjs/common';
 
 describe('TreatmentsService', () => {
   let service: TreatmentsService;
   let db: PrismaService;
   let patientId: number;
+  let typeId: number;
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -24,8 +25,8 @@ describe('TreatmentsService', () => {
         name: 'Test',
         surname: 'Treatment',
         fiscalCode: `TRT_${Date.now()}`,
-        gender: 'Male',
-        ethnicity: 'EU',
+        gender: 'male',
+        ethnicity: 'caucasian',
         birthDate: new Date('1980-01-01'),
         birthPlace: 'Milano',
         email: 'treatment@test.com',
@@ -35,6 +36,9 @@ describe('TreatmentsService', () => {
       },
     });
     patientId = patient.id;
+
+    const treatmentType = await db.prisma.treatmentType.findFirst();
+    typeId = treatmentType ? treatmentType.id : 1;
   });
 
   afterAll(async () => {
@@ -50,7 +54,7 @@ describe('TreatmentsService', () => {
     // CREATE
     const created = await service.create({
       patientId,
-      type: TreatmentType.IYAG,
+      typeId,
       date: new Date().toISOString(),
       eye: EyeSide.left,
       surgeon: 'Dr. House',
@@ -58,7 +62,7 @@ describe('TreatmentsService', () => {
     });
 
     expect(created.id).toBeDefined();
-    expect(created.type).toBe(TreatmentType.IYAG);
+    expect(created.typeId).toBe(typeId);
     const treatmentId = created.id;
 
     // READ
@@ -90,7 +94,7 @@ describe('TreatmentsService', () => {
     it('should throw NotFoundException on non-existent patient', async () => {
       const invalidDto = {
         patientId: 999999,
-        type: TreatmentType.Las,
+        typeId,
         eye: EyeSide.right,
       };
       await expect(service.create(invalidDto)).rejects.toThrow(NotFoundException);

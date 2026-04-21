@@ -19,6 +19,7 @@ import { ValidationErrors } from './VisitEditorComponents/types';
 import { useDropzone } from 'react-dropzone';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface VisitEditorProps {
   isOpen: boolean;
@@ -131,6 +132,7 @@ export function VisitEditor({
   status = 'draft',
 }: VisitEditorProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [tree, setTree] = useState<ItemTreeNodeDto[]>([]);
   const [loading, setLoading] = useState(false);
   // Store values as a flat map with composite keys
@@ -168,6 +170,7 @@ export function VisitEditor({
       setDeletingFileIds((prev) => new Set(prev).add(fileId));
       await deleteVisitFileApi(visitId, fileId);
       setExistingFiles((prev) => prev.filter((f) => Number(f.id) !== fileId));
+      queryClient.invalidateQueries({ queryKey: ['visits', patientId] });
     } catch (error) {
       console.error('Failed to delete file', error);
     } finally {

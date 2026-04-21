@@ -3,6 +3,8 @@ import { PatientsService } from './patients.service';
 import { PrismaService } from '@eyesup/db';
 import { ConfigModule } from '@nestjs/config';
 import { PatientGender, PatientResponseDto } from '@eyesup/contracts';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
+
 
 describe('PatientsService', () => {
   let service: PatientsService;
@@ -11,11 +13,21 @@ describe('PatientsService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true })],
-      providers: [PatientsService, PrismaService],
+      providers: [
+        PatientsService,
+        PrismaService,
+        {
+          provide: AuditLogsService,
+          useValue: {
+            createLog: jest.fn().mockResolvedValue(undefined),
+          },
+        },
+      ],
     }).compile();
 
     service = module.get<PatientsService>(PatientsService);
   });
+
 
   it('should be defined', () => {
     expect(service).toBeDefined();
@@ -25,6 +37,7 @@ describe('PatientsService', () => {
     // CREATE
     const cf = `TEST_CF_${Date.now()}`;
     const created = await service.create({
+
       name: 'Mario',
       surname: 'Rossi',
       fiscalCode: cf,
@@ -37,7 +50,8 @@ describe('PatientsService', () => {
       phoneMain: '3333333333',
       formattedAddress: 'Roma',
       info: null,
-    });
+    }, 1);
+
 
     expect(created.id).toBeDefined();
     patientId = created.id;
@@ -49,11 +63,13 @@ describe('PatientsService', () => {
     // UPDATE
     const updated = await service.update(patientId, {
       name: 'Luigi',
-    });
+    }, 1);
+
     expect(updated.name).toBe('Luigi');
 
     // DELETE
-    const deleted = await service.remove(patientId);
+    const deleted = await service.remove(patientId, 1);
+
     expect(deleted.id).toBe(patientId);
   });
 
@@ -75,9 +91,10 @@ describe('PatientsService', () => {
         info: null,
       };
 
-      await service.create(dto);
-      await expect(service.create(dto)).rejects.toThrow(); // Should be ConflictException
+      await service.create(dto, 1);
+      await expect(service.create(dto, 1)).rejects.toThrow(); // Should be ConflictException
     });
+
   });
 
   describe('Search & Filters', () => {
@@ -97,7 +114,8 @@ describe('PatientsService', () => {
         phoneMain: '111',
         formattedAddress: 'Cremona',
         info: null,
-      });
+      }, 1);
+
       p2 = await service.create({
         name: 'Roberto',
         surname: 'Mancini',
@@ -111,13 +129,15 @@ describe('PatientsService', () => {
         phoneMain: '222',
         formattedAddress: 'Jesi',
         info: null,
-      });
+      }, 1);
+
     });
 
     afterAll(async () => {
-      await service.remove(p1.id);
-      await service.remove(p2.id);
+      await service.remove(p1.id, 1);
+      await service.remove(p2.id, 1);
     });
+
 
     it('should search by name or surname', async () => {
       const result = await service.findAll({ page: 1, limit: 10, search: 'Gianl' });
@@ -157,7 +177,8 @@ describe('PatientsService', () => {
         phoneMain: '1',
         formattedAddress: 'X',
         info: null,
-      });
+      }, 1);
+
       const b = await service.create({
         name: 'A-Name',
         surname: 'TEST_SORT_A',
@@ -171,7 +192,8 @@ describe('PatientsService', () => {
         phoneMain: '1',
         formattedAddress: 'X',
         info: null,
-      });
+      }, 1);
+
 
       const result = await service.findAll({
         page: 1,
@@ -189,9 +211,10 @@ describe('PatientsService', () => {
       expect(indexZ).not.toBe(-1);
       expect(indexA).toBeLessThan(indexZ);
 
-      await service.remove(a.id);
-      await service.remove(b.id);
+      await service.remove(a.id, 1);
+      await service.remove(b.id, 1);
     });
+
 
     it('should provide correct pagination meta', async () => {
       const result = await service.findAll({ page: 1, limit: 1 });

@@ -19,12 +19,15 @@ const formatValue = (def: ValueDefDto, value: ClinicalValueResponseDto) => {
   }
 
   return (
-    <span className="font-medium text-gray-900 dark:text-white">
-      {def.label}:
-      {value.valText && (
-        <span className="ml-1 font-normal text-gray-700 dark:text-gray-300">{value.valText}</span>
-      )}
-    </span>
+    <div className="flex flex-col">
+      <span className="font-medium text-gray-900 dark:text-white">
+        {def.label}:
+        {value.valText && (
+          <span className="ml-1 font-normal text-gray-700 dark:text-gray-300">{value.valText}</span>
+        )}
+      </span>
+      {def.icd10 && <span className="text-[10px] font-medium text-gray-400 uppercase">{def.icd10}</span>}
+    </div>
   );
 };
 

@@ -23,22 +23,6 @@ enum EyeScope {
   double // solo eye=left/right
 }
 
-enum TreatmentType {
-  IVT
-  Las
-  ALT
-  IYAG
-  CYAG
-  Crio
-  CFC
-  PDT
-  FACO
-  PPV
-  Trab
-  STI
-  AL
-}
-
 model Build {
   id        Int     @id @default(autoincrement())
   title     String? @db.VarChar(255)
@@ -199,9 +183,9 @@ model Visit {
   date   DateTime    @db.Timestamptz(6)
   status VisitStatus @default(draft)
 
-  createdBy String? @map("created_by")
-  updatedBy String? @map("updated_by")
-  closedBy  String? @map("closed_by")
+  createdBy String?   @map("created_by")
+  updatedBy String?   @map("updated_by")
+  closedBy  String?   @map("closed_by")
   closedAt  DateTime? @map("closed_at") @db.Timestamptz(6)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -301,6 +285,7 @@ model ValueDef {
   label String  @db.VarChar(255)
   seq   Int
   type  String  @db.VarChar(50)
+  icd10 String? @db.VarChar(255)
 
   min      Float?
   max      Float?
@@ -377,6 +362,20 @@ model Drug {
   @@map("drugs")
 }
 
+model TreatmentType {
+  id      Int     @id @default(autoincrement())
+  name    String  @db.VarChar(255)
+  hasDrug Boolean @default(false) @map("has_drug")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  treatments Treatment[]
+
+  @@index([name])
+  @@map("treatment_types")
+}
+
 model Treatment {
   id        Int     @id @default(autoincrement())
   patientId Int     @map("patient_id")
@@ -388,7 +387,12 @@ model Treatment {
   drugName  String? @map("drug_name") @db.VarChar(255)
   drugBrand String? @map("drug_brand") @db.VarChar(255)
 
-  type           TreatmentType?
+  typeId        Int?           @map("type_id")
+  treatmentType TreatmentType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+
+  // Snapshot del tipo di trattamento
+  treatmentTypeName String? @map("treatment_types_name") @db.VarChar(255)
+
   date           DateTime? @db.Timestamptz(6)
   eye            EyeSide   @default(none)
   surgeon        String?   @db.VarChar(255)
@@ -406,6 +410,7 @@ model Treatment {
 
   @@index([patientId])
   @@index([drugId])
+  @@index([typeId])
   @@map("treatments")
 }
 

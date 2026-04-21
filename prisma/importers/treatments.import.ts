@@ -1,4 +1,4 @@
-import { PrismaClient, EyeSide, TreatmentType } from '@prisma/client';
+import { PrismaClient, EyeSide } from '@prisma/client';
 import * as fs from 'node:fs';
 import { parse } from 'csv-parse/sync';
 
@@ -34,6 +34,10 @@ export async function importTreatments(prisma: PrismaClient) {
     return;
   }
 
+  // Fetch all treatment types to create a mapping
+  const treatmentTypes = await prisma.treatmentType.findMany();
+  const typeMap = new Map(treatmentTypes.map((t) => [t.name, t.id]));
+
   const content = fs.readFileSync(csvPath, 'utf8');
   const rows = parse(content, {
     columns: true,
@@ -62,7 +66,10 @@ export async function importTreatments(prisma: PrismaClient) {
     }
 
     // se patient non esiste, skip (evita crash seed)
-    const existsPatient = await prisma.patient.findUnique({ where: { id: patientId }, select: { id: true } });
+    const existsPatient = await prisma.patient.findUnique({
+      where: { id: patientId },
+      select: { id: true },
+    });
     if (!existsPatient) {
       skipped++;
       continue;
@@ -70,8 +77,11 @@ export async function importTreatments(prisma: PrismaClient) {
 
     const drugIdStr = pick(r, 'drug_id');
     let drugId = drugIdStr ? Number(drugIdStr) : null;
-    const type = pick(r, 'type') ?? null;
-    const isIvt = type === 'IVT';
+    const typeName = pick(r, 'type') ?? null;
+    const isIvt = typeName === 'IVT';
+
+    // Mappatura verso il nuovo sistema di TreatmentType
+    const typeId = typeName ? typeMap.get(typeName) ?? null : null;
 
     const rawUntreated = pick(r, 'untreated') === '1';
     const rawMissing = pick(r, 'missing') === '1';
@@ -117,7 +127,8 @@ export async function importTreatments(prisma: PrismaClient) {
       drugId,
       drugName,
       drugBrand,
-      type: (type as unknown) as TreatmentType | null,
+      typeId,
+      treatmentTypeName: typeName, // Snapshot del nome
       date,
       eye: parseEye(pick(r, 'eye')),
       surgeon: pick(r, 'surgeon') ?? null,

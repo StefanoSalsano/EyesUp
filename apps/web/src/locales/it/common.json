@@ -75,5 +75,9 @@
   "expiration": "Scadenza",
   "surgeon": "Chirurgo",
   "complications": "Complicanze",
-  "clinicalNotes": "Note Cliniche"
+  "clinicalNotes": "Note Cliniche",
+  "search": "Cerca...",
+  "deleted": "Eliminato con successo",
+  "name": "Nome",
+  "enterName": "Inserisci il nome"
 }

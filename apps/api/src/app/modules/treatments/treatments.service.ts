@@ -4,18 +4,22 @@ import { join } from 'path';
 import { Express } from 'express';
 import 'multer';
 import { PrismaService } from '@eyesup/db';
-import { EyeSide, TreatmentType, TreatmentResponseDto, TreatmentFileResponseDto, Pagination, PaginationMeta } from '@eyesup/contracts';
+import { EyeSide, TreatmentResponseDto, TreatmentFileResponseDto, Pagination, PaginationMeta, AuditLogAction } from '@eyesup/contracts';
 import { GetTreatmentsQueryDto } from './dto/get-treatments.dto';
 import { CreateTreatmentDto } from './dto/create-treatment.dto';
 import { UpdateTreatmentDto } from './dto/update-treatment.dto';
-import { Treatment, TreatmentFile, Drug } from '@prisma/client';
+import { Treatment, TreatmentFile, Drug, TreatmentType } from '@prisma/client';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
 
 // Flag per disabilitare il limite di un trattamento per occhio al giorno (default: false)
 const ALLOW_MULTIPLE_TREATMENTS_PER_DAY = process.env.ALLOW_MULTIPLE_TREATMENTS === 'true';
 
 @Injectable()
 export class TreatmentsService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly auditLogsService: AuditLogsService,
+  ) {}
 
   async findAll(query: GetTreatmentsQueryDto): Promise<Pagination<TreatmentResponseDto>> {
     const { patientId, page = 1, limit = 10 } = query;
@@ -27,6 +31,7 @@ export class TreatmentsService {
         include: {
           files: true,
           drug: true,
+          treatmentType: true,
         },
       })
       .withPages({
@@ -35,7 +40,7 @@ export class TreatmentsService {
         includePageCount: true,
       });
 
-    const { data, meta } = result as unknown as { data: (Treatment & { files: TreatmentFile[]; drug: Drug | null })[]; meta: PaginationMeta };
+    const { data, meta } = result as unknown as { data: (Treatment & { files: TreatmentFile[]; drug: Drug | null; treatmentType: TreatmentType | null })[]; meta: PaginationMeta };
 
     return {
       data: data.map((t) => this.mapTreatmentToDto(t)),
@@ -49,6 +54,7 @@ export class TreatmentsService {
       include: {
         files: true,
         drug: true,
+        treatmentType: true,
       },
     });
 
@@ -59,7 +65,7 @@ export class TreatmentsService {
     return this.mapTreatmentToDto(treatment);
   }
 
-  async create(dto: CreateTreatmentDto): Promise<TreatmentResponseDto> {
+  async create(dto: CreateTreatmentDto, userId: number): Promise<TreatmentResponseDto> {
     const patient = await this.db.prisma.patient.findUnique({
       where: { id: dto.patientId },
     });
@@ -87,7 +93,9 @@ export class TreatmentsService {
       });
 
       if (existingTreatment) {
-        throw new BadRequestException(`Ci dispiace, esiste già un trattamento per l'occhio ${dto.eye} in questa data per questo paziente.`);
+        throw new BadRequestException(
+          `Ci dispiace, esiste già un trattamento per l'occhio ${dto.eye} in questa data per questo paziente.`,
+        );
       }
     }
 
@@ -102,13 +110,23 @@ export class TreatmentsService {
       }
     }
 
+    // Snapshot del tipo di trattamento: recupera il tipo di trattamento prima di creare il trattamento
+    let treatmentTypeName: string | null = null;
+    if (dto.typeId) {
+      const treatmentType = await this.db.prisma.treatmentType.findUnique({ where: { id: dto.typeId } });
+      if (treatmentType) {
+        treatmentTypeName = treatmentType.name;
+      }
+    }
+
     const treatment = await this.db.prisma.treatment.create({
       data: {
         patient: { connect: { id: dto.patientId } },
         ...(dto.drugId && { drug: { connect: { id: dto.drugId } } }),
+        ...(dto.typeId && { treatmentType: { connect: { id: dto.typeId } } }),
         drugName,
         drugBrand,
-        type: dto.type,
+        treatmentTypeName,
         date: dto.date ? new Date(dto.date) : null,
         eye: dto.eye as unknown as EyeSide,
         surgeon: dto.surgeon,
@@ -120,11 +138,12 @@ export class TreatmentsService {
         missing: dto.missing,
       },
     });
+    await this.auditLogsService.createLog(userId, 'treatment', treatment.id, AuditLogAction.CREATE);
 
     return this.mapTreatmentToDto(treatment);
   }
 
-  async update(id: number, dto: UpdateTreatmentDto): Promise<TreatmentResponseDto> {
+  async update(id: number, dto: UpdateTreatmentDto, userId: number): Promise<TreatmentResponseDto> {
     const treatment = await this.db.prisma.treatment.findUnique({
       where: { id },
     });
@@ -156,7 +175,9 @@ export class TreatmentsService {
         });
 
         if (existingTreatment) {
-          throw new BadRequestException(`Ci dispiace, esiste già un trattamento per l'occhio ${targetEye} in questa data per questo paziente.`);
+          throw new BadRequestException(
+            `Ci dispiace, esiste già un trattamento per l'occhio ${targetEye} in questa data per questo paziente.`,
+          );
         }
       }
     }
@@ -179,6 +200,21 @@ export class TreatmentsService {
       }
     }
 
+    // Aggiorna lo snapshot del tipo di trattamento se il typeId cambia
+    let treatmentTypeNameUpdate: string | null | undefined = undefined;
+    if (dto.typeId !== undefined) {
+      if (dto.typeId !== null) {
+        // Nuovo tipo di trattamento selezionato: aggiorna lo snapshot
+        const treatmentType = await this.db.prisma.treatmentType.findUnique({ where: { id: dto.typeId } });
+        if (treatmentType) {
+          treatmentTypeNameUpdate = treatmentType.name;
+        }
+      } else {
+        // Tipo di trattamento rimosso esplicitamente dall'utente: azzera lo snapshot
+        treatmentTypeNameUpdate = null;
+      }
+    }
+
     const updated = await this.db.prisma.treatment.update({
       where: { id },
       data: {
@@ -186,7 +222,11 @@ export class TreatmentsService {
         ...(dto.drugId === null && treatment.drugId !== null ? { drug: { disconnect: true } } : {}),
         ...(drugNameUpdate !== undefined && { drugName: drugNameUpdate }),
         ...(drugBrandUpdate !== undefined && { drugBrand: drugBrandUpdate }),
-        ...(dto.type !== undefined && { type: dto.type }),
+        ...(dto.typeId !== undefined && dto.typeId !== null
+          ? { treatmentType: { connect: { id: dto.typeId } } }
+          : {}),
+        ...(treatmentTypeNameUpdate !== undefined && { treatmentTypeName: treatmentTypeNameUpdate }),
+        ...(dto.typeId === null && treatment.typeId !== null ? { treatmentType: { disconnect: true } } : {}),
         ...(dto.date !== undefined && { date: dto.date ? new Date(dto.date) : null }),
         ...(dto.eye !== undefined && { eye: dto.eye as unknown as EyeSide }),
         ...(dto.surgeon !== undefined && { surgeon: dto.surgeon }),
@@ -200,11 +240,12 @@ export class TreatmentsService {
         ...(dto.missing !== undefined && { missing: dto.missing }),
       },
     });
+    await this.auditLogsService.createLog(userId, 'treatment', id, AuditLogAction.UPDATE);
 
     return this.mapTreatmentToDto(updated);
   }
 
-  async remove(id: number): Promise<TreatmentResponseDto> {
+  async remove(id: number, userId: number): Promise<TreatmentResponseDto> {
     const treatment = await this.db.prisma.treatment.findUnique({
       where: { id },
       include: { files: true },
@@ -227,6 +268,7 @@ export class TreatmentsService {
     const deleted = await this.db.prisma.treatment.delete({
       where: { id },
     });
+    await this.auditLogsService.createLog(userId, 'treatment', id, AuditLogAction.DELETE);
 
     return this.mapTreatmentToDto(deleted);
   }
@@ -324,9 +366,11 @@ export class TreatmentsService {
     }
   }
 
-  private mapTreatmentToDto(treatment: Treatment & { files?: TreatmentFile[]; drug?: Drug | null }): TreatmentResponseDto {
+  private mapTreatmentToDto(treatment: Treatment & { files?: TreatmentFile[]; drug?: Drug | null; treatmentType?: TreatmentType | null }): TreatmentResponseDto {
     // drugDeleted = true se il farmaco era stato associato (drugName presente) ma ora drugId è null
+    // typeDeleted = true se il tipo di trattamento era stato associato (treatmentTypeName presente) ma ora typeId è null
     const drugDeleted = !treatment.drugId && !!treatment.drugName;
+    const typeDeleted = !treatment.typeId && !!treatment.treatmentTypeName;
 
     return {
       id: treatment.id,
@@ -350,7 +394,18 @@ export class TreatmentsService {
       drugName: treatment.drugName,
       drugBrand: treatment.drugBrand,
       drugDeleted,
-      type: treatment.type as unknown as TreatmentType,
+      typeId: treatment.typeId,
+      treatmentType: treatment.treatmentType
+        ? {
+            id: treatment.treatmentType.id,
+            name: treatment.treatmentType.name,
+            hasDrug: treatment.treatmentType.hasDrug,
+            createdAt: treatment.treatmentType.createdAt.toISOString(),
+            updatedAt: treatment.treatmentType.updatedAt.toISOString(),
+          }
+        : undefined,
+      treatmentTypeName: treatment.treatmentTypeName,
+      typeDeleted,
       date: treatment.date ? treatment.date.toISOString() : null,
       eye: treatment.eye as unknown as EyeSide,
       surgeon: treatment.surgeon,

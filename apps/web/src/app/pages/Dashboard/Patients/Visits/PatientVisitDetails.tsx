@@ -94,10 +94,11 @@ export function PatientVisitDetails() {
     const hasNewlySuccessful = uploadJobs.some((j) => j.status === 'success');
     if (hasNewlySuccessful) {
       queryClient.invalidateQueries({ queryKey: ['visit_files', visit?.visit?.id] });
+      queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
       // Clear completed from store to prevent infinite refetching
       useUploadStore.getState().clearCompleted();
     }
-  }, [uploadJobs, queryClient, visit?.visit?.id]);
+  }, [uploadJobs, queryClient, visit?.visit?.id, patient.id]);
 
   const uploadingFiles = useMemo(() => {
     return uploadJobs.filter((j) => j.status === 'uploading').flatMap((job) => job.files);
@@ -188,6 +189,7 @@ export function PatientVisitDetails() {
     // Invalidate both the visit data and files so the loader re-fetches fresh data
     queryClient.invalidateQueries({ queryKey: ['visit_files', visit?.visit?.id] });
     queryClient.invalidateQueries({ queryKey: ['visit', String(visitInfo.id)] });
+    queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
     navigate('.', { replace: true });
   };
 

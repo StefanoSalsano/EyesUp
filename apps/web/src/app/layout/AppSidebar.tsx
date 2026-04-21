@@ -9,6 +9,8 @@ import {
   PillIcon,
   UserIcon,
   ListIcon,
+  ChatIcon,
+  TaskIcon,
 } from '../icons';
 import { useSidebar } from '../context/SidebarContext';
 import { useTranslation } from 'react-i18next';
@@ -55,9 +57,24 @@ const AppSidebar: React.FC = () => {
         path: ROUTES.ITEMS,
       },
       {
+        icon: <TaskIcon />,
+        name: t('sideBar:treatmentTypes'),
+        path: ROUTES.TREATMENT_TYPES,
+      },
+      {
         icon: <ListIcon />,
-        name: t('sideBar:logs', 'Log'),
+        name: t('sideBar:logs', 'Logs'),
         path: ROUTES.LOGS,
+      },
+      {
+        icon: <ChatIcon />,
+        name: t('sideBar:aiAssistant', 'AI Assistant 1'),
+        path: ROUTES.AI_ASSISTANT,
+      },
+      {
+        icon: <ChatIcon />,
+        name: t('sideBar:aiAssistantTwo', 'AI Assistant 2'),
+        path: ROUTES.AI_ASSISTANT_TWO,
       },
     ],
     [t],

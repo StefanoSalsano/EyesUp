@@ -1,0 +1,10 @@
+{
+  "total": "Totale",
+  "notFound": "Nessun tipo di trattamento trovato.",
+  "requiresDrug": "Richiede Farmaco",
+  "deleteTitle": "Elimina Tipo Trattamento",
+  "deleteConfirm": "Sei sicuro di voler eliminare il tipo di trattamento <b>{{name}}</b>?",
+  "createTitle": "Nuovo Tipo Trattamento",
+  "addLabel": "Aggiungi Tipo Trattamento",
+  "editTitle": "Modifica Tipo Trattamento"
+}

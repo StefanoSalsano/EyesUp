@@ -34,6 +34,11 @@ import { DrugCreate } from '@fe/app/pages/Dashboard/Drugs/DrugCreate';
 import { DrugEdit } from '@fe/app/pages/Dashboard/Drugs/DrugEdit';
 import { drugLoader } from '@fe/app/router/loader/drugs.loaders';
 import { LogsList } from '@fe/app/pages/Dashboard/Logs/LogsList';
+import { AiAssistant } from '@fe/app/pages/Dashboard/AiAssistant/AiAssistant';
+import { TreatmentTypesList } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypesList';
+import { TreatmentTypeCreate } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypeCreate';
+import { TreatmentTypeEdit } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypeEdit';
+import { AiAssistantTwo } from '@fe/app/pages/Dashboard/AiAssistantTwo/AiAssistantTwo';
 
 export const router = createBrowserRouter(
   [
@@ -112,6 +117,12 @@ export const router = createBrowserRouter(
         },
 
         { path: ROUTES.LOGS, element: <LogsList /> },
+        { path: ROUTES.AI_ASSISTANT, element: <AiAssistant /> },
+        { path: ROUTES.AI_ASSISTANT_TWO, element: <AiAssistantTwo /> },
+
+        { path: ROUTES.TREATMENT_TYPES, element: <TreatmentTypesList /> },
+        { path: `${ROUTES.TREATMENT_TYPES}/create`, element: <TreatmentTypeCreate /> },
+        { path: `${ROUTES.TREATMENT_TYPES}/edit/:id`, element: <TreatmentTypeEdit /> },
       ],
     },
 

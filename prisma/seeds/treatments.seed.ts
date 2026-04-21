@@ -7,9 +7,14 @@ export async function seedTreatments(prisma: PrismaClient) {
 
   const patients = await prisma.patient.findMany({ select: { id: true } });
   const drugs = await prisma.drug.findMany({ select: { id: true, name: true, brand: true } });
+  const treatmentTypes = await prisma.treatmentType.findMany({ select: { id: true } });
 
   if (!patients.length) {
     console.warn(`⚠️ Nessun paziente trovato, impossibile creare treatments.`);
+    return;
+  }
+  if (!treatmentTypes.length) {
+    console.warn(`⚠️ Nessun tipo di trattamento trovato. Creare prima i tipi.`);
     return;
   }
 
@@ -20,6 +25,7 @@ export async function seedTreatments(prisma: PrismaClient) {
     const drugId = drug ? drug.id : null;
     const drugName = drug ? drug.name : null;
     const drugBrand = drug ? (drug.brand ?? null) : null;
+    const typeId = faker.helpers.arrayElement(treatmentTypes).id;
 
     await prisma.treatment.create({
       data: {
@@ -27,7 +33,7 @@ export async function seedTreatments(prisma: PrismaClient) {
         drugId,
         drugName,
         drugBrand,
-        type: 'IVT',
+        typeId,
         date: faker.date.past(),
         eye: faker.helpers.arrayElement([EyeSide.left, EyeSide.right, EyeSide.none]),
         surgeon: faker.person.fullName(),
