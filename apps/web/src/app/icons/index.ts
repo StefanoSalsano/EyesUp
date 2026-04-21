@@ -58,6 +58,8 @@ import { ReactComponent as MenuIcon } from './menu.svg';
 import { ReactComponent as PillIcon } from './pill.svg';
 import { ReactComponent as ItemsIcon } from './items.svg';
 
+import { ReactComponent as ImageIcon } from './image.svg';
+
 export {
   ErrorHexaIcon,
   AlertHexaIcon,
@@ -118,4 +120,5 @@ export {
   MenuIcon,
   PillIcon,
   ItemsIcon,
+  ImageIcon,
 };
