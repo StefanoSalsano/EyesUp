@@ -79,5 +79,9 @@
   "search": "Cerca...",
   "deleted": "Eliminato con successo",
   "name": "Nome",
-  "enterName": "Inserisci il nome"
+  "enterName": "Inserisci il nome",
+  "success": "Successo",
+  "uploading": "Caricamento in corso...",
+  "addFile": "Aggiungi file",
+  "addFileHint": "Clicca qui per aggiungere immagini o documenti"
 }

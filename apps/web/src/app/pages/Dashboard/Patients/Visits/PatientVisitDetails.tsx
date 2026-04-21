@@ -198,16 +198,16 @@ export function PatientVisitDetails() {
     try {
       await deleteVisitApi(visitInfo.id);
       notifyHelper.success(
-        t('success', 'Successo'),
-        t('patients:visit.deleteSuccess', 'Visita eliminata con successo'),
+        t('common:success'),
+        t('patients:visit.deleteSuccess'),
       );
       queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
       navigate(`/patients/${patient.id}`, { replace: true });
     } catch (e) {
       console.error(e);
       notifyHelper.error(
-        t('error', 'Errore'),
-        t('patients:visit.deleteError', "Errore durante l'eliminazione della visita"),
+        t('common:error'),
+        t('patients:visit.deleteError'),
       );
     } finally {
       setIsDeleting(false);
@@ -219,8 +219,8 @@ export function PatientVisitDetails() {
     try {
       await updateVisitApi(String(visitInfo.id), { status: 'closed' });
       notifyHelper.success(
-        t('success', 'Successo'),
-        t('patients:visit.closeSuccess', 'Visita chiusa con successo'),
+        t('common:success'),
+        t('patients:visit.closeSuccess'),
       );
       queryClient.invalidateQueries({ queryKey: ['visit', String(visitInfo.id)] });
       queryClient.invalidateQueries({ queryKey: ['visits', patient.id] });
@@ -229,8 +229,8 @@ export function PatientVisitDetails() {
     } catch (e) {
       console.error(e);
       notifyHelper.error(
-        t('error', 'Errore'),
-        t('patients:visit.closeError', 'Errore durante la chiusura della visita'),
+        t('common:error'),
+        t('patients:visit.closeError'),
       );
     } finally {
       setIsClosing(false);
@@ -277,15 +277,15 @@ export function PatientVisitDetails() {
             <button
               onClick={() => setIsCloseModalOpen(true)}
               className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:hover:bg-brand-900/40 flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors"
-              title={t('patients:visit.close', 'Chiudi Visita')}
+              title={t('patients:visit.close')}
             >
-              {t('patients:visit.close', 'Chiudi Visita')}
+              {t('patients:visit.close')}
             </button>
           )}
           <button
             onClick={() => setIsDeleteModalOpen(true)}
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-500 transition-colors hover:bg-red-100 hover:text-red-600 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40 dark:hover:text-red-300"
-            title={t('patients:visit.delete', 'Elimina Visita')}
+            title={t('patients:visit.delete')}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -578,7 +578,7 @@ export function PatientVisitDetails() {
                     <div className="flex-1 overflow-hidden">
                       <p className="truncate font-medium text-gray-900 dark:text-white">{doc.name}</p>
                       <p className="text-brand-500 mt-0.5 text-xs font-bold tracking-widest uppercase">
-                        Caricamento in corso...
+                        {t('common:uploading')}
                       </p>
                     </div>
                   </div>
@@ -597,9 +597,9 @@ export function PatientVisitDetails() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
               </div>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white">Aggiungi file</h3>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white">{t('common:addFile')}</h3>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                Clicca qui per aggiungere immagini o documenti
+                {t('common:addFileHint')}
               </p>
             </div>
           )}
@@ -717,13 +717,10 @@ export function PatientVisitDetails() {
             </svg>
           </div>
           <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
-            {t('patients:visit.deleteConfirmTitle', 'Elimina Visita')}
+            {t('patients:visit.deleteConfirmTitle')}
           </h3>
           <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
-            {t(
-              'patients:visit.deleteConfirmText',
-              'Sei sicuro di voler eliminare questa visita? Tutte le informazioni, i valori e i file allegati verranno persi. Questa azione non può essere annullata.',
-            )}
+            {t('patients:visit.deleteConfirmText')}
           </p>
           <div className="flex gap-3">
             <Button
@@ -733,7 +730,7 @@ export function PatientVisitDetails() {
               onClick={() => setIsDeleteModalOpen(false)}
               disabled={isDeleting}
             >
-              {t('common:no', 'No')}
+              {t('common:no')}
             </Button>
             <Button
               variant="primary"
@@ -742,7 +739,7 @@ export function PatientVisitDetails() {
               onClick={handleDeleteVisit}
               disabled={isDeleting}
             >
-              {isDeleting ? t('common:deleting', 'Eliminazione...') : t('common:yes', 'Si')}
+              {isDeleting ? t('common:deleting') : t('common:yes')}
             </Button>
           </div>
         </div>
@@ -772,13 +769,10 @@ export function PatientVisitDetails() {
             </svg>
           </div>
           <h3 className="mb-2 text-center text-xl font-bold text-gray-900 dark:text-white">
-            {t('patients:visit.closeConfirmTitle', 'Chiudi Visita')}
+            {t('patients:visit.closeConfirmTitle')}
           </h3>
           <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
-            {t(
-              'patients:visit.closeConfirmText',
-              "Sei sicuro di voler chiudere questa visita? Lo stato cambierà in Chiuso e indicherà il tuo nome come l'operatore che l'ha chiusa. La visita rimarrà comunque modificabile.",
-            )}
+            {t('patients:visit.closeConfirmText')}
           </p>
           <div className="flex gap-3">
             <Button
@@ -788,7 +782,7 @@ export function PatientVisitDetails() {
               onClick={() => setIsCloseModalOpen(false)}
               disabled={isClosing}
             >
-              {t('common:cancel', 'Annulla')}
+              {t('common:cancel')}
             </Button>
             <Button
               variant="primary"
@@ -797,7 +791,7 @@ export function PatientVisitDetails() {
               onClick={handleCloseVisit}
               disabled={isClosing}
             >
-              {isClosing ? t('common:closing', 'Chiusura...') : t('common:confirm', 'Conferma')}
+              {isClosing ? t('common:closing') : t('common:confirm')}
             </Button>
           </div>
         </div>
