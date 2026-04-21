@@ -426,27 +426,6 @@ export function PatientVisitDetails() {
         uploadingDocuments.length > 0 ||
         canEdit) && (
         <div className="animate-in fade-in slide-in-from-bottom-5 mt-10 space-y-8 duration-700">
-          {canEdit &&
-            images.length === 0 &&
-            documents.length === 0 &&
-            uploadingImages.length === 0 &&
-            uploadingDocuments.length === 0 && (
-              <div
-                onClick={() => handleOpenEditorForFiles()}
-                className="group hover:border-brand-400 hover:bg-brand-50 dark:hover:border-brand-500 dark:hover:bg-brand-500/10 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 py-12 text-center transition-colors dark:border-gray-800 dark:bg-gray-800/50"
-              >
-                <div className="group-hover:bg-brand-100 group-hover:text-brand-600 dark:group-hover:bg-brand-900 dark:group-hover:text-brand-400 mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-colors dark:bg-gray-800">
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                </div>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">Aggiungi file</h3>
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Clicca qui per aggiungere immagini o documenti
-                </p>
-              </div>
-            )}
-
           {/* Images Gallery */}
           {(images.length > 0 || uploadingImages.length > 0) && (
             <div
@@ -605,6 +584,23 @@ export function PatientVisitDetails() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {canEdit && (
+            <div
+              onClick={() => handleOpenEditorForFiles()}
+              className="group hover:border-brand-400 hover:bg-brand-50 dark:hover:border-brand-500 dark:hover:bg-brand-500/10 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 py-12 text-center transition-colors dark:border-gray-800 dark:bg-gray-800/50"
+            >
+              <div className="group-hover:bg-brand-100 group-hover:text-brand-600 dark:group-hover:bg-brand-900 dark:group-hover:text-brand-400 mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm transition-colors dark:bg-gray-800">
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+              </div>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white">Aggiungi file</h3>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Clicca qui per aggiungere immagini o documenti
+              </p>
             </div>
           )}
         </div>
