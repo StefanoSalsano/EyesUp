@@ -39,6 +39,7 @@ import { TreatmentTypesList } from '@fe/app/pages/Dashboard/TreatmentTypes/Treat
 import { TreatmentTypeCreate } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypeCreate';
 import { TreatmentTypeEdit } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypeEdit';
 import { AiAssistantTwo } from '@fe/app/pages/Dashboard/AiAssistantTwo/AiAssistantTwo';
+import { CalendarPage } from '@fe/app/pages/Dashboard/Calendar/CalendarPage';
 
 export const router = createBrowserRouter(
   [
@@ -123,6 +124,8 @@ export const router = createBrowserRouter(
         { path: ROUTES.TREATMENT_TYPES, element: <TreatmentTypesList /> },
         { path: `${ROUTES.TREATMENT_TYPES}/create`, element: <TreatmentTypeCreate /> },
         { path: `${ROUTES.TREATMENT_TYPES}/edit/:id`, element: <TreatmentTypeEdit /> },
+
+        { path: ROUTES.CALENDAR, element: <CalendarPage /> },
       ],
     },
 

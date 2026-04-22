@@ -3,6 +3,7 @@ export enum AuditLogAction {
   UPDATE = 'edit',
   DELETE = 'delete',
   CLOSE = 'close',
+  CONVERT = 'convert',
 }
 
 export interface AuditLogResponseDto {
@@ -13,7 +14,7 @@ export interface AuditLogResponseDto {
     surname: string | null;
     role: string;
   };
-  entityType: 'patient' | 'visit' | 'treatment';
+  entityType: 'patient' | 'visit' | 'treatment' | 'appointment';
   entityId: number;
   action: string;
   createdAt: Date;

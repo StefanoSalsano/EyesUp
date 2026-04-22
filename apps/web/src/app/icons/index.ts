@@ -39,6 +39,7 @@ import { ReactComponent as EyeCloseIcon } from './eye-close.svg';
 import { ReactComponent as TimeIcon } from './time.svg';
 import { ReactComponent as CopyIcon } from './copy.svg';
 import { ReactComponent as ChevronLeftIcon } from './chevron-left.svg';
+import { ReactComponent as ChevronRightIcon } from './chevron-right.svg';
 import { ReactComponent as UserCircleIcon } from './user-circle.svg';
 import { ReactComponent as TaskIcon } from './task-icon.svg';
 import { ReactComponent as ListIcon } from './list.svg';
@@ -59,6 +60,9 @@ import { ReactComponent as PillIcon } from './pill.svg';
 import { ReactComponent as ItemsIcon } from './items.svg';
 
 import { ReactComponent as ImageIcon } from './image.svg';
+import { ReactComponent as SunIcon } from './sun.svg';
+import { ReactComponent as MoonIcon } from './moon.svg';
+
 
 export {
   ErrorHexaIcon,
@@ -102,6 +106,7 @@ export {
   TimeIcon,
   CopyIcon,
   ChevronLeftIcon,
+  ChevronRightIcon,
   UserCircleIcon,
   TaskIcon,
   ListIcon,
@@ -121,4 +126,6 @@ export {
   PillIcon,
   ItemsIcon,
   ImageIcon,
+  SunIcon,
+  MoonIcon,
 };

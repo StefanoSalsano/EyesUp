@@ -162,7 +162,7 @@ export const VisitItemPicker = ({ node, values, onEdit }: VisitItemPickerProps) 
           <EyeSection
             title={t('rightEye')}
             side="right"
-            values={nodeValues.filter((v) => v.eye === 'right')}
+            values={nodeValues.filter((v) => v.eye === 'RIGHT')}
             definitions={node.values}
             renderValue={(def, val) => formatValue(def, val)}
           />
@@ -171,7 +171,7 @@ export const VisitItemPicker = ({ node, values, onEdit }: VisitItemPickerProps) 
           <EyeSection
             title={t('leftEye')}
             side="left"
-            values={nodeValues.filter((v) => v.eye === 'left')}
+            values={nodeValues.filter((v) => v.eye === 'LEFT')}
             definitions={node.values}
             renderValue={(def, val) => formatValue(def, val)}
           />

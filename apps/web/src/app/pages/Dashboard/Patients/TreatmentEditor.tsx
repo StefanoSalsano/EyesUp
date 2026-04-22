@@ -78,11 +78,11 @@ export function TreatmentEditor({
   const createTreatment = useCreateTreatment();
   const updateTreatment = useUpdateTreatment();
   const { data: drugsData } = useDrugs();
-  const allDrugs = drugsData?.pages.flatMap((page) => page.data) || [];
+  const allDrugs = useMemo(() => drugsData?.pages.flatMap((page) => page.data) || [], [drugsData]);
 
   // Caricamento dinamico dei tipi di trattamento
   const { data: treatmentTypesData, isLoading: isLoadingTypes } = useTreatmentTypes();
-  const allTreatmentTypes = treatmentTypesData?.pages.flatMap((p) => p.data) || [];
+  const allTreatmentTypes = useMemo(() => treatmentTypesData?.pages.flatMap((p) => p.data) || [], [treatmentTypesData]);
 
   const treatmentSchema = useMemo(() => getTreatmentSchema(t), [t]);
   const queryClient = useQueryClient();
@@ -223,6 +223,7 @@ export function TreatmentEditor({
   }, [isOpen, initialData, reset]);
 
   const selectedTypeId = watch('typeId');
+  const selectedDrugId = watch('drugId');
   const isUntreated = watch('untreated');
   const isMissing = watch('missing');
 
@@ -241,7 +242,7 @@ export function TreatmentEditor({
       value: type.id.toString(),
     }));
 
-    const currentTypeId = watch('typeId');
+    const currentTypeId = selectedTypeId;
     const mappedCurrentId = currentTypeId === null && initialData?.typeDeleted ? 'deleted_type' : currentTypeId?.toString();
     const isCurrentInOptions = options.some(o => o.value === mappedCurrentId);
 
@@ -260,7 +261,7 @@ export function TreatmentEditor({
     }
 
     return options;
-  }, [allTreatmentTypes, watch('typeId'), initialData, t]);
+  }, [allTreatmentTypes, selectedTypeId, initialData, t]);
 
   const drugOptions = useMemo(() => {
     const options = allDrugs.map((drug) => ({
@@ -268,7 +269,7 @@ export function TreatmentEditor({
       value: drug.id.toString(),
     }));
 
-    const currentDrugId = watch('drugId');
+    const currentDrugId = selectedDrugId;
     const mappedCurrentId = currentDrugId === null && initialData?.drugDeleted ? 'deleted_drug' : currentDrugId?.toString();
     const isCurrentInOptions = options.some(o => o.value === mappedCurrentId);
 
@@ -287,7 +288,7 @@ export function TreatmentEditor({
     }
 
     return options;
-  }, [allDrugs, watch('drugId'), initialData, t]);
+  }, [allDrugs, selectedDrugId, initialData, t]);
 
   useEffect(() => {
     if (selectedTypeId && !selectedTypeHasDrug) {
@@ -382,9 +383,9 @@ export function TreatmentEditor({
       }
 
       onClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to save treatment', error);
-      const errorMessage = error.response?.data?.message || t('common:genericError', 'Si è verificato un errore imprevisto.');
+      const errorMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message || t('common:genericError', 'Si è verificato un errore imprevisto.');
       setSubmitError(errorMessage);
     }
   };
@@ -506,11 +507,11 @@ export function TreatmentEditor({
                     options={[
                       {
                         label: t('common:rightEye', 'Destro'),
-                        value: EyeSide.right,
+                        value: EyeSide.RIGHT,
                       },
                       {
                         label: t('common:leftEye', 'Sinistro'),
-                        value: EyeSide.left,
+                        value: EyeSide.LEFT,
                       },
                     ]}
                     placeholder={t('forms:treatments.eye.placeholder', 'Seleziona occhio')}

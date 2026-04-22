@@ -1,0 +1,212 @@
+import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { CalendarHeader } from './CalendarHeader';
+import { CalendarMonthView } from './CalendarMonthView';
+import { CalendarWeekView } from './CalendarWeekView';
+import { AppointmentDetailModal } from './AppointmentDetailModal';
+import { CreateAppointmentWizard } from './CreateAppointmentWizard';
+import { useCalendarQuery } from '@fe/app/hooks/useCalendar';
+import { addMonths, addWeeks } from './calendar.utils';
+import { AppointmentStatus } from '@eyesup/contracts';
+import type { AppointmentResponseDto, CalendarTreatmentDto, CreateAppointmentDto } from '@eyesup/contracts';
+import PageMeta from '@fe/app/components/common/PageMeta';
+import { useCreateAppointmentMutation, useUpdateAppointmentMutation, useDeleteAppointmentMutation, useConvertAppointmentMutation } from '@fe/app/hooks/useAppointments';
+import { notifyHelper } from '@fe/app/helpers/notify.helper';
+
+export const CalendarPage: React.FC = () => {
+  const { t } = useTranslation('common');
+
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [viewType, setViewType] = useState<'month' | 'week'>('month');
+
+  // Modals state
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<AppointmentResponseDto | CalendarTreatmentDto | null>(null);
+  const [selectedEventType, setSelectedEventType] = useState<'appointment' | 'treatment' | null>(null);
+  const [editingAppointment, setEditingAppointment] = useState<AppointmentResponseDto | null>(null);
+
+  const createMutation = useCreateAppointmentMutation();
+  const updateMutation = useUpdateAppointmentMutation();
+  const deleteMutation = useDeleteAppointmentMutation();
+  const convertMutation = useConvertAppointmentMutation();
+
+  // Calcola le date per la query API in base alla vista e alla data corrente
+  // Per semplicità, possiamo caricare i dati del mese corrente più un margine, oppure caricare dinamicamente in base a currentDate e viewType
+  const dateRange = useMemo(() => {
+    // Basic logic: get the first and last day of the current month shown
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const start = new Date(year, month, 1);
+    const end = new Date(year, month + 1, 0);
+
+    // Convert to ISO strings for API (YYYY-MM-DD)
+    const from = start.toISOString().split('T')[0];
+    const to = end.toISOString().split('T')[0];
+    return { from, to };
+  }, [currentDate]);
+
+  const { data: calendarData, isLoading } = useCalendarQuery(dateRange.from, dateRange.to);
+
+  const appointments = calendarData?.appointments || [];
+  const treatments = calendarData?.treatments || [];
+
+  const handlePrev = () => {
+    if (viewType === 'month') {
+      setCurrentDate(prev => addMonths(prev, -1));
+    } else {
+      setCurrentDate(prev => addWeeks(prev, -1));
+    }
+  };
+
+  const handleNext = () => {
+    if (viewType === 'month') {
+      setCurrentDate(prev => addMonths(prev, 1));
+    } else {
+      setCurrentDate(prev => addWeeks(prev, 1));
+    }
+  };
+
+  const handleToday = () => {
+    setCurrentDate(new Date());
+  };
+
+  const handleDayClick = (date: Date) => {
+    // When clicking a day on the month view, switch to week view focused on that week
+    setCurrentDate(date);
+    setViewType('week');
+  };
+
+  const handleNewAppointment = () => {
+    setEditingAppointment(null);
+    setIsWizardOpen(true);
+  };
+
+  const handleEventClick = (event: AppointmentResponseDto | CalendarTreatmentDto, type: 'appointment' | 'treatment') => {
+    setSelectedEvent(event);
+    setSelectedEventType(type);
+    setIsDetailOpen(true);
+  };
+
+  const handleSaveWizard = (data: CreateAppointmentDto) => {
+    if (editingAppointment) {
+      updateMutation.mutate(
+        { id: editingAppointment.id, data },
+        {
+          onSuccess: () => {
+            notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentUpdated', 'Appuntamento aggiornato con successo'));
+            setIsWizardOpen(false);
+            setEditingAppointment(null);
+          },
+          onError: () => {
+             notifyHelper.error(t('common:error', 'Errore'), t('calendar.updateError', 'Errore durante l\'aggiornamento dell\'appuntamento'));
+          }
+        }
+      );
+    } else {
+      createMutation.mutate(data, {
+        onSuccess: () => {
+          notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentCreated', 'Appuntamento creato con successo'));
+          setIsWizardOpen(false);
+        },
+        onError: () => {
+           notifyHelper.error(t('common:error', 'Errore'), t('calendar.createError', 'Errore durante la creazione dell\'appuntamento'));
+        }
+      });
+    }
+  };
+
+  return (
+    <>
+      <PageMeta
+        title={`${t('calendar.title', 'Calendario')} | EyesUp`}
+        description={t('calendar.description', 'Gestione appuntamenti')}
+      />
+      <div className="mx-auto max-w-screen-2xl p-4 md:p-6 2xl:p-10">
+        <CalendarHeader
+          currentDate={currentDate}
+          viewType={viewType}
+          onViewChange={setViewType}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onToday={handleToday}
+          onNewAppointment={handleNewAppointment}
+        />
+
+        {isLoading ? (
+          <div className="flex h-64 items-center justify-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent"></div>
+          </div>
+        ) : viewType === 'month' ? (
+          <CalendarMonthView
+            currentDate={currentDate}
+            appointments={appointments}
+            treatments={treatments}
+            onDayClick={handleDayClick}
+          />
+        ) : (
+          <CalendarWeekView
+            currentDate={currentDate}
+            appointments={appointments}
+            treatments={treatments}
+            onEventClick={handleEventClick}
+          />
+        )}
+      </div>
+
+      <CreateAppointmentWizard
+        isOpen={isWizardOpen}
+        onClose={() => setIsWizardOpen(false)}
+        onSave={handleSaveWizard}
+        initialData={editingAppointment}
+      />
+
+      <AppointmentDetailModal
+        isOpen={isDetailOpen}
+        onClose={() => setIsDetailOpen(false)}
+        event={selectedEvent}
+        type={selectedEventType}
+        onEdit={(app) => {
+          setIsDetailOpen(false);
+          setEditingAppointment(app);
+          setIsWizardOpen(true);
+        }}
+        onConvert={(app) => {
+          convertMutation.mutate(app.id, {
+            onSuccess: () => {
+               notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentConverted', 'Appuntamento convertito in trattamento'));
+               setIsDetailOpen(false);
+            },
+            onError: () => {
+               notifyHelper.error(t('common:error', 'Errore'), t('calendar.convertError', 'Errore durante la conversione'));
+            }
+          });
+        }}
+        onCancel={(app) => {
+          updateMutation.mutate({ id: app.id, data: { status: AppointmentStatus.CANCELLED } }, {
+            onSuccess: () => {
+               notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentCancelled', 'Appuntamento annullato'));
+               setIsDetailOpen(false);
+            },
+            onError: () => {
+               notifyHelper.error(t('common:error', 'Errore'), t('calendar.cancelError', 'Errore durante l\'annullamento'));
+            }
+          });
+        }}
+        onDelete={(app) => {
+          if (window.confirm(t('calendar.deleteConfirm', 'Sei sicuro di voler eliminare questo appuntamento?'))) {
+            deleteMutation.mutate(app.id, {
+              onSuccess: () => {
+                 notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentDeleted', 'Appuntamento eliminato'));
+                 setIsDetailOpen(false);
+              },
+              onError: () => {
+                 notifyHelper.error(t('common:error', 'Errore'), t('calendar.deleteError', 'Errore durante l\'eliminazione'));
+              }
+            });
+          }
+        }}
+      />
+    </>
+  );
+};

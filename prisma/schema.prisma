@@ -23,6 +23,17 @@ enum EyeScope {
   double // solo eye=left/right
 }
 
+enum TimeSlot {
+  MORNING
+  AFTERNOON
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
 model Build {
   id        Int     @id @default(autoincrement())
   title     String? @db.VarChar(255)
@@ -161,6 +172,7 @@ model Patient {
   clinicalValues ClinicalValue[]
   treatments     Treatment[]
   consents       PatientConsent[]
+  appointments   Appointment[]
 
   @@index([buildId])
   @@map("patients")
@@ -406,7 +418,8 @@ model Treatment {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  files TreatmentFile[]
+  files       TreatmentFile[]
+  appointment Appointment?
 
   @@index([patientId])
   @@index([drugId])
@@ -430,6 +443,33 @@ model TreatmentFile {
 
   @@index([treatmentId])
   @@map("treatment_files")
+}
+
+
+model Appointment {
+  id        Int     @id @default(autoincrement())
+  patientId Int     @map("patient_id")
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  eye      EyeSide           // left | right
+  date     DateTime          @db.Date
+  timeSlot TimeSlot          // MORNING | AFTERNOON
+  status   AppointmentStatus @default(SCHEDULED)
+
+  // Collegamento opzionale al Treatment generato
+  treatmentId Int?       @unique @map("treatment_id")
+  treatment   Treatment? @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
+
+  notes String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([patientId])
+  @@index([date])
+  @@index([date, eye])
+  @@index([status])
+  @@map("appointments")
 }
 
 model AuditLog {

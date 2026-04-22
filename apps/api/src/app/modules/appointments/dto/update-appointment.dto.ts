@@ -1,0 +1,30 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
+import { EyeSide, TimeSlot, AppointmentStatus } from '@eyesup/contracts';
+
+export class UpdateAppointmentDto {
+  @ApiProperty({ required: false, enum: EyeSide })
+  @IsOptional()
+  @IsEnum(EyeSide)
+  eye?: EyeSide;
+
+  @ApiProperty({ required: false, description: 'Data appuntamento (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsDateString()
+  date?: string;
+
+  @ApiProperty({ required: false, enum: TimeSlot })
+  @IsOptional()
+  @IsEnum(TimeSlot)
+  timeSlot?: TimeSlot;
+
+  @ApiProperty({ required: false, enum: AppointmentStatus })
+  @IsOptional()
+  @IsEnum(AppointmentStatus)
+  status?: AppointmentStatus;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}

@@ -1,4 +1,4 @@
-import { useLoaderData, useNavigate } from 'react-router-dom';
+import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom';
 import { PatientResponseDto } from '@eyesup/contracts';
 import Button from '../../../components/ui/button/Button';
 import PageMeta from '../../../components/common/PageMeta';
@@ -25,7 +25,9 @@ const ALLOW_MULTIPLE_VISITS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_VISITS
 
 export function PatientDetails() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'visits' | 'treatments' | 'consents'>('visits');
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab') as 'visits' | 'treatments' | 'consents';
+  const [activeTab, setActiveTab] = useState<'visits' | 'treatments' | 'consents'>(tabParam || 'visits');
   const [isVisitEditorOpen, setIsVisitEditorOpen] = useState(false);
   const [persistentInitialValues, setPersistentInitialValues] = useState<
     Record<string, string | number | boolean>
