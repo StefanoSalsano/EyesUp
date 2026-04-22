@@ -32,7 +32,7 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
   return (
     <div className="mb-6 flex flex-col justify-between space-y-4 sm:flex-row sm:items-center sm:space-y-0">
       <div className="flex items-center space-x-4">
-        <h2 className="text-xl font-bold capitalize text-gray-800 dark:text-white/90 sm:text-2xl">
+        <h2 className="text-xl font-bold capitalize text-gray-800 dark:text-white/90 sm:text-2xl min-w-[177px]">
           {title}
         </h2>
         <div className="flex items-center rounded-lg bg-gray-100 p-1 dark:bg-gray-800">

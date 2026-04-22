@@ -46,11 +46,11 @@ const AppSidebar: React.FC = () => {
         name: t('sideBar:patients'),
         path: ROUTES.PATIENTS,
       },
-      {
-        icon: <CalenderIcon />,
-        name: t('sideBar:calendar', 'Calendar'),
-        path: ROUTES.CALENDAR,
-      },
+      // {
+      //   icon: <CalenderIcon />,
+      //   name: t('sideBar:calendar', 'Calendar'),
+      //   path: ROUTES.CALENDAR,
+      // },
       {
         icon: <PillIcon />,
         name: t('sideBar:drugs'),

@@ -84,7 +84,7 @@ export class AppointmentsService {
     const appointment = await this.db.prisma.appointment.create({
       data: {
         patientId: dto.patientId,
-        eye: dto.eye as unknown as EyeSide,
+        eye: dto.eye,
         date: new Date(dto.date),
         timeSlot: dto.timeSlot as unknown as TimeSlot,
         notes: dto.notes ?? null,
