@@ -54,7 +54,7 @@ export const getTreatmentSchema = (t: TFunction) =>
 
 export type TreatmentFormData = z.infer<ReturnType<typeof getTreatmentSchema>>;
 
-interface TreatmentEditorProps {
+export interface TreatmentEditorProps {
   isOpen: boolean;
   onClose: () => void;
   patientId: number;
