@@ -76,16 +76,16 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
               <div className="flex-1">
                 <CalendarEyeColumn
                   eye={EyeSide.RIGHT}
-                  appointments={events[EyeSide.RIGHT][TimeSlot.MORNING].appointments.concat(events[EyeSide.RIGHT][TimeSlot.AFTERNOON].appointments)}
-                  treatments={events[EyeSide.RIGHT][TimeSlot.MORNING].treatments.concat(events[EyeSide.RIGHT][TimeSlot.AFTERNOON].treatments)}
+                  appointments={events[EyeSide.RIGHT].slots[TimeSlot.MORNING].appointments.concat(events[EyeSide.RIGHT].slots[TimeSlot.AFTERNOON].appointments)}
+                  treatments={events[EyeSide.RIGHT].treatments}
                   onEventClick={onEventClick}
                 />
               </div>
               <div className="flex-1">
                 <CalendarEyeColumn
                   eye={EyeSide.LEFT}
-                  appointments={events[EyeSide.LEFT][TimeSlot.MORNING].appointments.concat(events[EyeSide.LEFT][TimeSlot.AFTERNOON].appointments)}
-                  treatments={events[EyeSide.LEFT][TimeSlot.MORNING].treatments.concat(events[EyeSide.LEFT][TimeSlot.AFTERNOON].treatments)}
+                  appointments={events[EyeSide.LEFT].slots[TimeSlot.MORNING].appointments.concat(events[EyeSide.LEFT].slots[TimeSlot.AFTERNOON].appointments)}
+                  treatments={events[EyeSide.LEFT].treatments}
                   onEventClick={onEventClick}
                 />
               </div>

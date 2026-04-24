@@ -10,12 +10,14 @@ export interface CalendarDay {
 
 export interface DayEvents {
   appointments: AppointmentResponseDto[];
-  treatments: CalendarTreatmentDto[];
 }
 
 export type GroupedEvents = Record<
   EyeSide,
-  Record<TimeSlot, DayEvents>
+  {
+    slots: Record<TimeSlot, DayEvents>;
+    treatments: CalendarTreatmentDto[];
+  }
 >;
 
 // Helper to check if two dates are the same day
@@ -106,12 +108,18 @@ export const groupEventsForDay = (
   // Initialize empty structure
   const grouped: GroupedEvents = {
     [EyeSide.RIGHT]: {
-      [TimeSlot.MORNING]: { appointments: [], treatments: [] },
-      [TimeSlot.AFTERNOON]: { appointments: [], treatments: [] },
+      slots: {
+        [TimeSlot.MORNING]: { appointments: [] },
+        [TimeSlot.AFTERNOON]: { appointments: [] },
+      },
+      treatments: [],
     },
     [EyeSide.LEFT]: {
-      [TimeSlot.MORNING]: { appointments: [], treatments: [] },
-      [TimeSlot.AFTERNOON]: { appointments: [], treatments: [] },
+      slots: {
+        [TimeSlot.MORNING]: { appointments: [] },
+        [TimeSlot.AFTERNOON]: { appointments: [] },
+      },
+      treatments: [],
     },
   };
 
@@ -119,15 +127,15 @@ export const groupEventsForDay = (
   allAppointments.forEach(app => {
     const appDate = new Date(app.date);
     if (isSameDay(appDate, date)) {
-      grouped[app.eye][app.timeSlot].appointments.push(app);
+      grouped[app.eye].slots[app.timeSlot].appointments.push(app);
     }
   });
 
-  // Filter and group treatments
+  // Filter and group treatments (treatments have their own zone now)
   allTreatments.forEach(trt => {
     const trtDate = new Date(trt.date);
     if (isSameDay(trtDate, date)) {
-      grouped[trt.eye][trt.timeSlot].treatments.push(trt);
+      grouped[trt.eye].treatments.push(trt);
     }
   });
 
