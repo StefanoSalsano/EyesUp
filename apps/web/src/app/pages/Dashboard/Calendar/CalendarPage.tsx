@@ -83,9 +83,10 @@ export const CalendarPage: React.FC = () => {
   };
 
   const handleEventClick = (event: AppointmentResponseDto | CalendarTreatmentDto, type: 'appointment' | 'treatment') => {
-    setSelectedEvent(event);
-    setSelectedEventType(type);
-    setIsDetailOpen(true);
+    console.log('Dettagli appuntamenti');
+    // setSelectedEvent(event);
+    // setSelectedEventType(type);
+    // setIsDetailOpen(true);
   };
 
   const handleSaveWizard = (data: CreateAppointmentDto) => {

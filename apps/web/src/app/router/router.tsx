@@ -125,7 +125,7 @@ export const router = createBrowserRouter(
         { path: `${ROUTES.TREATMENT_TYPES}/create`, element: <TreatmentTypeCreate /> },
         { path: `${ROUTES.TREATMENT_TYPES}/edit/:id`, element: <TreatmentTypeEdit /> },
 
-        // { path: ROUTES.CALENDAR, element: <CalendarPage /> },
+        { path: ROUTES.CALENDAR, element: <CalendarPage /> },
       ],
     },
 

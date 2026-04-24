@@ -83,13 +83,13 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
           </button>
         </div>
 
-        <button
-          onClick={onNewAppointment}
-          className="flex items-center space-x-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600"
-        >
-          <PlusIcon className="h-5 w-5" />
-          <span className="hidden sm:inline">{t('calendar.newAppointment', 'Nuovo Appuntamento')}</span>
-        </button>
+        {/*<button*/}
+        {/*  onClick={onNewAppointment}*/}
+        {/*  className="flex items-center space-x-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600"*/}
+        {/*>*/}
+        {/*  <PlusIcon className="h-5 w-5" />*/}
+        {/*  <span className="hidden sm:inline">{t('calendar.newAppointment', 'Nuovo Appuntamento')}</span>*/}
+        {/*</button>*/}
       </div>
     </div>
   );
