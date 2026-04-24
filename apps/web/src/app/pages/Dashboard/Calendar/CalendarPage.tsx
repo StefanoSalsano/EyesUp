@@ -4,13 +4,15 @@ import { CalendarHeader } from './CalendarHeader';
 import { CalendarMonthView } from './CalendarMonthView';
 import { CalendarWeekView } from './CalendarWeekView';
 import { AppointmentDetailModal } from './AppointmentDetailModal';
+import { TreatmentDetailModal } from './TreatmentDetailModal';
 import { CreateAppointmentWizard } from './CreateAppointmentWizard';
+import { TreatmentEditor, TreatmentEditorProps } from '../Patients/TreatmentEditor';
 import { useCalendarQuery } from '@fe/app/hooks/useCalendar';
 import { addMonths, addWeeks } from './calendar.utils';
 import { AppointmentStatus } from '@eyesup/contracts';
 import type { AppointmentResponseDto, CalendarTreatmentDto, CreateAppointmentDto } from '@eyesup/contracts';
 import PageMeta from '@fe/app/components/common/PageMeta';
-import { useCreateAppointmentMutation, useUpdateAppointmentMutation, useDeleteAppointmentMutation, useConvertAppointmentMutation } from '@fe/app/hooks/useAppointments';
+import { useCreateAppointmentMutation, useUpdateAppointmentMutation, useDeleteAppointmentMutation } from '@fe/app/hooks/useAppointments';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 
 export const CalendarPage: React.FC = () => {
@@ -25,11 +27,13 @@ export const CalendarPage: React.FC = () => {
   const [selectedEvent, setSelectedEvent] = useState<AppointmentResponseDto | CalendarTreatmentDto | null>(null);
   const [selectedEventType, setSelectedEventType] = useState<'appointment' | 'treatment' | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<AppointmentResponseDto | null>(null);
+  const [isTreatmentEditorOpen, setIsTreatmentEditorOpen] = useState(false);
+  const [treatmentInitialData, setTreatmentInitialData] = useState<TreatmentEditorProps['initialData'] | null>(null);
+  const [wizardInitialData, setWizardInitialData] = useState<Partial<AppointmentResponseDto> | null>(null);
 
   const createMutation = useCreateAppointmentMutation();
   const updateMutation = useUpdateAppointmentMutation();
   const deleteMutation = useDeleteAppointmentMutation();
-  const convertMutation = useConvertAppointmentMutation();
 
   // Calcola le date per la query API in base alla vista e alla data corrente
   // Per semplicità, possiamo caricare i dati del mese corrente più un margine, oppure caricare dinamicamente in base a currentDate e viewType
@@ -79,14 +83,14 @@ export const CalendarPage: React.FC = () => {
 
   const handleNewAppointment = () => {
     setEditingAppointment(null);
+    setWizardInitialData(null);
     setIsWizardOpen(true);
   };
 
   const handleEventClick = (event: AppointmentResponseDto | CalendarTreatmentDto, type: 'appointment' | 'treatment') => {
-    console.log('Dettagli appuntamenti');
-    // setSelectedEvent(event);
-    // setSelectedEventType(type);
-    // setIsDetailOpen(true);
+    setSelectedEvent(event);
+    setSelectedEventType(type);
+    setIsDetailOpen(true);
   };
 
   const handleSaveWizard = (data: CreateAppointmentDto) => {
@@ -159,55 +163,83 @@ export const CalendarPage: React.FC = () => {
         isOpen={isWizardOpen}
         onClose={() => setIsWizardOpen(false)}
         onSave={handleSaveWizard}
-        initialData={editingAppointment}
+        initialData={editingAppointment || wizardInitialData}
       />
 
-      <AppointmentDetailModal
-        isOpen={isDetailOpen}
-        onClose={() => setIsDetailOpen(false)}
-        event={selectedEvent}
-        type={selectedEventType}
-        onEdit={(app) => {
-          setIsDetailOpen(false);
-          setEditingAppointment(app);
-          setIsWizardOpen(true);
-        }}
-        onConvert={(app) => {
-          convertMutation.mutate(app.id, {
-            onSuccess: () => {
-               notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentConverted', 'Appuntamento convertito in trattamento'));
-               setIsDetailOpen(false);
-            },
-            onError: () => {
-               notifyHelper.error(t('common:error', 'Errore'), t('calendar.convertError', 'Errore durante la conversione'));
-            }
-          });
-        }}
-        onCancel={(app) => {
-          updateMutation.mutate({ id: app.id, data: { status: AppointmentStatus.CANCELLED } }, {
-            onSuccess: () => {
-               notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentCancelled', 'Appuntamento annullato'));
-               setIsDetailOpen(false);
-            },
-            onError: () => {
-               notifyHelper.error(t('common:error', 'Errore'), t('calendar.cancelError', 'Errore durante l\'annullamento'));
-            }
-          });
-        }}
-        onDelete={(app) => {
-          if (window.confirm(t('calendar.deleteConfirm', 'Sei sicuro di voler eliminare questo appuntamento?'))) {
-            deleteMutation.mutate(app.id, {
+      {isTreatmentEditorOpen && selectedEvent && (
+        <TreatmentEditor
+          isOpen={isTreatmentEditorOpen}
+          onClose={() => setIsTreatmentEditorOpen(false)}
+          patientId={selectedEvent.patientId}
+          initialData={treatmentInitialData || undefined}
+        />
+      )}
+
+      {selectedEventType === 'appointment' && (
+        <AppointmentDetailModal
+          isOpen={isDetailOpen}
+          onClose={() => setIsDetailOpen(false)}
+          event={selectedEvent as AppointmentResponseDto}
+          onEdit={(app) => {
+            setIsDetailOpen(false);
+            setEditingAppointment(app);
+            setWizardInitialData(null);
+            setIsWizardOpen(true);
+          }}
+          onRegisterTreatment={(app) => {
+            setIsDetailOpen(false);
+            setTreatmentInitialData({
+              date: new Date(app.date),
+              eye: app.eye,
+            });
+            setIsTreatmentEditorOpen(true);
+          }}
+          onCancel={(app) => {
+            updateMutation.mutate({ id: app.id, data: { status: AppointmentStatus.CANCELLED } }, {
               onSuccess: () => {
-                 notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentDeleted', 'Appuntamento eliminato'));
+                 notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentCancelled', 'Appuntamento annullato'));
                  setIsDetailOpen(false);
               },
               onError: () => {
-                 notifyHelper.error(t('common:error', 'Errore'), t('calendar.deleteError', 'Errore durante l\'eliminazione'));
+                 notifyHelper.error(t('common:error', 'Errore'), t('calendar.cancelError', 'Errore durante l\'annullamento'));
               }
             });
-          }
-        }}
-      />
+          }}
+          onDelete={(app) => {
+            if (window.confirm(t('calendar.deleteConfirm', 'Sei sicuro di voler eliminare questo appuntamento?'))) {
+              deleteMutation.mutate(app.id, {
+                onSuccess: () => {
+                   notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentDeleted', 'Appuntamento eliminato'));
+                   setIsDetailOpen(false);
+                },
+                onError: () => {
+                   notifyHelper.error(t('common:error', 'Errore'), t('calendar.deleteError', 'Errore durante l\'eliminazione'));
+                }
+              });
+            }
+          }}
+        />
+      )}
+
+      {selectedEventType === 'treatment' && (
+        <TreatmentDetailModal
+          isOpen={isDetailOpen}
+          onClose={() => setIsDetailOpen(false)}
+          event={selectedEvent as CalendarTreatmentDto}
+          onScheduleNext={(date, eye, typeId, drugId) => {
+            // Apre il wizard con data e occhio preimpostati, se necessario
+            setEditingAppointment(null);
+            setWizardInitialData({
+              date: date.toISOString(),
+              eye,
+              patientId: selectedEvent?.patientId,
+              typeId,
+              drugId
+            });
+            setIsWizardOpen(true);
+          }}
+        />
+      )}
     </>
   );
 };

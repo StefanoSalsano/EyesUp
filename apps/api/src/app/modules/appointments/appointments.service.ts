@@ -17,7 +17,7 @@ import { Appointment, Patient, Treatment, TreatmentType, Drug } from '@prisma/cl
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 
-type AppointmentWithPatient = Appointment & { patient: Patient };
+type AppointmentWithRelations = Appointment & { patient: Patient; treatmentType: TreatmentType | null; drug: Drug | null };
 
 @Injectable()
 export class AppointmentsService {
@@ -44,7 +44,7 @@ export class AppointmentsService {
           date: { gte: fromDate, lte: toDate },
           status: { not: AppointmentStatus.CANCELLED },
         },
-        include: { patient: true },
+        include: { patient: true, treatmentType: true, drug: true },
         orderBy: [{ date: 'asc' }, { timeSlot: 'asc' }],
       }),
       this.db.prisma.treatment.findMany({
@@ -61,20 +61,37 @@ export class AppointmentsService {
     ]);
 
     return {
-      appointments: appointments.map((a) => this.mapToDto(a as AppointmentWithPatient)),
+      appointments: appointments.map((a) => this.mapToDto(a as AppointmentWithRelations)),
       treatments: treatments.map((t) => this.mapTreatmentToCalendarDto(t as Treatment & { patient: Patient; treatmentType: TreatmentType | null; drug: Drug | null })),
     };
   }
 
   // ─── CRUD ────────────────────────────────────────────────────────────────────
 
+  async findAll(query: { patientId?: number; from?: string }): Promise<AppointmentResponseDto[]> {
+    const fromDate = query.from ? new Date(query.from) : undefined;
+    if (fromDate) fromDate.setHours(0, 0, 0, 0);
+
+    const appointments = await this.db.prisma.appointment.findMany({
+      where: {
+        patientId: query.patientId,
+        date: fromDate ? { gte: fromDate } : undefined,
+        status: { not: AppointmentStatus.CANCELLED },
+      },
+      include: { patient: true, treatmentType: true, drug: true },
+      orderBy: [{ date: 'asc' }, { timeSlot: 'asc' }],
+    });
+
+    return appointments.map((a) => this.mapToDto(a as AppointmentWithRelations));
+  }
+
   async findOne(id: number): Promise<AppointmentResponseDto> {
     const appointment = await this.db.prisma.appointment.findUnique({
       where: { id },
-      include: { patient: true },
+      include: { patient: true, treatmentType: true, drug: true },
     });
     if (!appointment) throw new NotFoundException(`Appointment ${id} not found`);
-    return this.mapToDto(appointment as AppointmentWithPatient);
+    return this.mapToDto(appointment as AppointmentWithRelations);
   }
 
   async create(dto: CreateAppointmentDto): Promise<AppointmentResponseDto> {
@@ -88,12 +105,14 @@ export class AppointmentsService {
         date: new Date(dto.date),
         timeSlot: dto.timeSlot as unknown as TimeSlot,
         notes: dto.notes ?? null,
+        typeId: dto.typeId ?? null,
+        drugId: dto.drugId ?? null,
         status: AppointmentStatus.SCHEDULED as unknown as AppointmentStatus,
       },
-      include: { patient: true },
+      include: { patient: true, treatmentType: true, drug: true },
     });
 
-    return this.mapToDto(appointment as AppointmentWithPatient);
+    return this.mapToDto(appointment as AppointmentWithRelations);
   }
 
   async update(id: number, dto: UpdateAppointmentDto): Promise<AppointmentResponseDto> {
@@ -111,24 +130,25 @@ export class AppointmentsService {
         ...(dto.date !== undefined && { date: new Date(dto.date) }),
         ...(dto.timeSlot !== undefined && { timeSlot: dto.timeSlot as unknown as TimeSlot }),
         ...(dto.status !== undefined && { status: dto.status as unknown as AppointmentStatus }),
+        ...(dto.typeId !== undefined && { typeId: dto.typeId }),
+        ...(dto.drugId !== undefined && { drugId: dto.drugId }),
         ...(dto.notes !== undefined && { notes: dto.notes }),
       },
-      include: { patient: true },
+      include: { patient: true, treatmentType: true, drug: true },
     });
-
-    return this.mapToDto(updated as AppointmentWithPatient);
+    return this.mapToDto(updated as AppointmentWithRelations);
   }
 
   async remove(id: number): Promise<AppointmentResponseDto> {
     const appointment = await this.db.prisma.appointment.findUnique({
       where: { id },
-      include: { patient: true },
+      include: { patient: true, treatmentType: true, drug: true },
     });
     if (!appointment) throw new NotFoundException(`Appointment ${id} not found`);
 
     const deleted = await this.db.prisma.appointment.delete({ where: { id } });
 
-    return this.mapToDto({ ...deleted, patient: appointment.patient } as AppointmentWithPatient);
+    return this.mapToDto({ ...deleted, patient: appointment.patient, treatmentType: appointment.treatmentType, drug: appointment.drug } as AppointmentWithRelations);
   }
 
   /**
@@ -141,7 +161,7 @@ export class AppointmentsService {
   async convert(id: number): Promise<AppointmentResponseDto> {
     const appointment = await this.db.prisma.appointment.findUnique({
       where: { id },
-      include: { patient: true },
+      include: { patient: true, treatmentType: true, drug: true },
     });
     if (!appointment) throw new NotFoundException(`Appointment ${id} not found`);
 
@@ -169,15 +189,14 @@ export class AppointmentsService {
         status: AppointmentStatus.COMPLETED as unknown as AppointmentStatus,
         treatmentId: treatment.id,
       },
-      include: { patient: true },
+      include: { patient: true, treatmentType: true, drug: true },
     });
-
-    return this.mapToDto(updated as AppointmentWithPatient);
+    return this.mapToDto(updated as AppointmentWithRelations);
   }
 
   // ─── Mapping ─────────────────────────────────────────────────────────────────
 
-  private mapToDto(appointment: AppointmentWithPatient): AppointmentResponseDto {
+  private mapToDto(appointment: AppointmentWithRelations): AppointmentResponseDto {
     return {
       id: appointment.id,
       patientId: appointment.patientId,
@@ -188,6 +207,10 @@ export class AppointmentsService {
       timeSlot: appointment.timeSlot as unknown as TimeSlot,
       status: appointment.status as unknown as AppointmentStatus,
       treatmentId: appointment.treatmentId ?? null,
+      typeId: appointment.typeId ?? null,
+      treatmentTypeName: appointment.treatmentType?.name ?? null,
+      drugId: appointment.drugId ?? null,
+      drugName: appointment.drug?.name ?? null,
       notes: appointment.notes ?? null,
       createdAt: appointment.createdAt.toISOString(),
       updatedAt: appointment.updatedAt.toISOString(),

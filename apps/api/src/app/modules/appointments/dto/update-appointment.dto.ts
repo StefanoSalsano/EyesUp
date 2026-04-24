@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsEnum, IsInt, IsOptional, IsString } from 'class-validator';
 import { EyeSide, TimeSlot, AppointmentStatus } from '@eyesup/contracts';
 
 export class UpdateAppointmentDto {
@@ -22,6 +22,16 @@ export class UpdateAppointmentDto {
   @IsOptional()
   @IsEnum(AppointmentStatus)
   status?: AppointmentStatus;
+
+  @ApiProperty({ required: false, description: 'ID Tipo Trattamento opzionale' })
+  @IsOptional()
+  @IsInt()
+  typeId?: number;
+
+  @ApiProperty({ required: false, description: 'ID Farmaco opzionale' })
+  @IsOptional()
+  @IsInt()
+  drugId?: number;
 
   @ApiProperty({ required: false })
   @IsOptional()

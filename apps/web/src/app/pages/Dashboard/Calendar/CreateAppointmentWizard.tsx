@@ -7,6 +7,8 @@ import { Modal } from '@fe/app/components/ui/modal';
 import { EyeIcon, CheckCircleIcon, ArrowRightIcon, ChevronLeftIcon } from '../../../icons';
 import { addDays, addWeeks } from './calendar.utils';
 import { usePatients } from '@fe/app/hooks/usePatients';
+import { useTreatmentTypes } from '@fe/app/hooks/useTreatmentTypes';
+import { useDrugs } from '@fe/app/hooks/useDrugs';
 
 const PatientSelector = ({ value, onChange, disabled, t }: { value: number | null, onChange: (id: number) => void, disabled?: boolean, t: TFunction }) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -84,7 +86,7 @@ interface CreateAppointmentWizardProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (data: CreateAppointmentDto) => void;
-  initialData?: AppointmentResponseDto | null;
+  initialData?: Partial<AppointmentResponseDto> | null;
 }
 
 export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = ({
@@ -107,18 +109,40 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
 
   const [timeSlot, setTimeSlot] = useState<TimeSlot>(TimeSlot.MORNING);
   const [notes, setNotes] = useState<string>('');
+  
+  const [treatmentTypeId, setTreatmentTypeId] = useState<number | null>(null);
+  const [drugId, setDrugId] = useState<number | null>(null);
+
+  const { data: treatmentTypesData } = useTreatmentTypes();
+  const treatmentTypes = treatmentTypesData?.pages.flatMap(p => p.data) || [];
+  
+  const { data: drugsData } = useDrugs();
+  const drugs = drugsData?.pages.flatMap(p => p.data) || [];
 
   useEffect(() => {
     if (isOpen) {
       if (initialData) {
-        setPatientId(initialData.patientId);
-        setEye(initialData.eye);
-        const d = new Date(initialData.date);
-        setBaseDate(d.toISOString().split('T')[0]);
-        setCalculatedDate(d);
-        setTimeSlot(initialData.timeSlot);
-        setNotes(initialData.notes || '');
-        setStep(2); // Vai diretto allo step Data
+        if (initialData.patientId) setPatientId(initialData.patientId);
+        if (initialData.eye) setEye(initialData.eye as EyeSide);
+        if (initialData.date) {
+          const d = new Date(initialData.date);
+          setBaseDate(d.toISOString().split('T')[0]);
+          setCalculatedDate(d);
+        }
+        if (initialData.timeSlot) setTimeSlot(initialData.timeSlot as TimeSlot);
+        if (initialData.notes) setNotes(initialData.notes);
+        if (initialData.typeId) setTreatmentTypeId(initialData.typeId);
+        if (initialData.drugId) setDrugId(initialData.drugId);
+        
+        // Se abbiamo l'ID vuol dire che è un vero appuntamento in modifica, altrimenti stiamo solo precompilando
+        if (initialData.id) {
+          setStep(2);
+        } else if (initialData.patientId && initialData.eye && initialData.date) {
+          // Se abbiamo tutti i dati per un appuntamento pianificato (da un trattamento), vai diretto al riepilogo
+          setStep(3);
+        } else {
+          setStep(1);
+        }
       } else {
         resetForm();
       }
@@ -135,6 +159,8 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
     setCalculatedDate(new Date());
     setTimeSlot(TimeSlot.MORNING);
     setNotes('');
+    setTreatmentTypeId(null);
+    setDrugId(null);
   };
 
   const handleClose = () => {
@@ -173,6 +199,8 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
         eye,
         date: calculatedDate.toISOString().split('T')[0],
         timeSlot,
+        typeId: treatmentTypeId || undefined,
+        drugId: drugId || undefined,
         notes: notes || undefined,
       });
       handleClose();
@@ -202,7 +230,7 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
               <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {t('calendar.patient', 'Paziente')} <span className="text-red-500">*</span>
               </label>
-              <PatientSelector value={patientId} onChange={setPatientId} disabled={!!initialData} t={t} />
+              <PatientSelector value={patientId} onChange={setPatientId} disabled={!!initialData?.id} t={t} />
             </div>
 
             <div>
@@ -212,30 +240,65 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
               <div className="grid grid-cols-2 gap-4">
                 <button
                   type="button"
-                  disabled={!!initialData}
+                  disabled={!!initialData?.id}
                   onClick={() => setEye(EyeSide.RIGHT)}
                   className={`flex flex-col items-center justify-center rounded-xl border p-4 transition-all ${
                     eye === EyeSide.RIGHT
                       ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-300'
                       : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400'
-                  } ${initialData ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  } ${initialData?.id ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   <EyeIcon className="mb-2 h-8 w-8" />
                   <span className="font-semibold">{t('calendar.wizard.rightEyeOD', 'Occhio Destro (OD)')}</span>
                 </button>
                 <button
                   type="button"
-                  disabled={!!initialData}
+                  disabled={!!initialData?.id}
                   onClick={() => setEye(EyeSide.LEFT)}
                   className={`flex flex-col items-center justify-center rounded-xl border p-4 transition-all ${
                     eye === EyeSide.LEFT
                       ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-300'
                       : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400'
-                  } ${initialData ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  } ${initialData?.id ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   <EyeIcon className="mb-2 h-8 w-8" />
                   <span className="font-semibold">{t('calendar.wizard.leftEyeOS', 'Occhio Sinistro (OS)')}</span>
                 </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 border-t border-gray-100 pt-6 dark:border-gray-800">
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {t('calendar.wizard.plannedTreatment', 'Trattamento Pianificato (Opzionale)')}
+                </label>
+                <select
+                  className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  value={treatmentTypeId || ''}
+                  onChange={(e) => setTreatmentTypeId(Number(e.target.value) || null)}
+                >
+                  <option value="">{t('calendar.wizard.noTreatmentPlanned', '-- Nessun Trattamento --')}</option>
+                  {treatmentTypes.map(tt => (
+                    <option key={tt.id} value={tt.id}>{tt.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {t('calendar.wizard.drug', 'Farmaco (Opzionale)')}
+                </label>
+                <select
+                  className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  value={drugId || ''}
+                  onChange={(e) => setDrugId(Number(e.target.value) || null)}
+                  disabled={!treatmentTypeId}
+                >
+                  <option value="">{t('calendar.wizard.noDrugSelected', '-- Nessun Farmaco --')}</option>
+                  {drugs.map(d => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
               </div>
             </div>
           </div>
@@ -323,6 +386,22 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
                     {calculatedDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                   </span>
                 </div>
+                {treatmentTypeId && (
+                  <div className="col-span-2">
+                    <span className="block text-gray-500">{t('calendar.treatmentType', 'Tipo Trattamento')}</span>
+                    <span className="font-semibold text-gray-900 dark:text-white">
+                      {treatmentTypes.find(tt => tt.id === treatmentTypeId)?.name || initialData?.treatmentTypeName}
+                    </span>
+                  </div>
+                )}
+                {drugId && (
+                  <div className="col-span-2">
+                    <span className="block text-gray-500">{t('calendar.drug', 'Farmaco')}</span>
+                    <span className="font-semibold text-gray-900 dark:text-white">
+                      {drugs.find(d => d.id === drugId)?.name || initialData?.drugName}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 

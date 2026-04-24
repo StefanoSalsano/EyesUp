@@ -368,7 +368,8 @@ model Drug {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  treatments Treatment[]
+  treatments  Treatment[]
+  appointments Appointment[]
 
   @@index([name])
   @@map("drugs")
@@ -382,7 +383,8 @@ model TreatmentType {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  treatments Treatment[]
+  treatments  Treatment[]
+  appointments Appointment[]
 
   @@index([name])
   @@map("treatment_types")
@@ -459,6 +461,12 @@ model Appointment {
   // Collegamento opzionale al Treatment generato
   treatmentId Int?       @unique @map("treatment_id")
   treatment   Treatment? @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
+
+  typeId        Int?           @map("type_id")
+  treatmentType TreatmentType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+
+  drugId    Int?    @map("drug_id")
+  drug      Drug?   @relation(fields: [drugId], references: [id], onDelete: SetNull)
 
   notes String? @db.Text
 

@@ -16,6 +16,11 @@ export const appointmentsApi = {
     return response.data;
   },
 
+  getAppointments: async (params?: { patientId?: number; from?: string }): Promise<AppointmentResponseDto[]> => {
+    const response = await http.get<AppointmentResponseDto[]>(BASE_URL, { params });
+    return response.data;
+  },
+
   getAppointment: async (id: number): Promise<AppointmentResponseDto> => {
     const response = await http.get<AppointmentResponseDto>(`${BASE_URL}/${id}`);
     return response.data;

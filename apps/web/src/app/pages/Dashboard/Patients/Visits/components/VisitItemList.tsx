@@ -78,7 +78,7 @@ export const VisitItemList = ({ node, values, onEdit }: VisitItemListProps) => {
           <EyeSection
             title={t('rightEye')}
             side="right"
-            values={nodeValues.filter((v) => v.eye === 'RIGHT')}
+            values={nodeValues.filter((v) => v.eye === 'right')}
             definitions={node.values}
             renderValue={(def, val) => formatValue(def, val)}
           />
@@ -87,7 +87,7 @@ export const VisitItemList = ({ node, values, onEdit }: VisitItemListProps) => {
           <EyeSection
             title={t('leftEye')}
             side="left"
-            values={nodeValues.filter((v) => v.eye === 'LEFT')}
+            values={nodeValues.filter((v) => v.eye === 'left')}
             definitions={node.values}
             renderValue={(def, val) => formatValue(def, val)}
           />

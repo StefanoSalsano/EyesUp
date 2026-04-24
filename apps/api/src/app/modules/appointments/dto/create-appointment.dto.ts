@@ -20,6 +20,16 @@ export class CreateAppointmentDto {
   @IsEnum(TimeSlot)
   timeSlot: TimeSlot;
 
+  @ApiProperty({ required: false, description: 'ID Tipo Trattamento opzionale' })
+  @IsOptional()
+  @IsInt()
+  typeId?: number;
+
+  @ApiProperty({ required: false, description: 'ID Farmaco opzionale' })
+  @IsOptional()
+  @IsInt()
+  drugId?: number;
+
   @ApiProperty({ required: false, description: 'Note libere' })
   @IsOptional()
   @IsString()

@@ -1,7 +1,17 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { appointmentsApi } from '../api/appointments.api';
 import { CreateAppointmentDto, UpdateAppointmentDto } from '@eyesup/contracts';
 import { APPOINTMENTS_CALENDAR_QUERY_KEY } from './useCalendar';
+
+export const PATIENT_APPOINTMENTS_QUERY_KEY = 'patient-appointments';
+
+export const usePatientAppointments = (patientId?: number, from?: string) => {
+  return useQuery({
+    queryKey: [PATIENT_APPOINTMENTS_QUERY_KEY, patientId, from],
+    queryFn: () => appointmentsApi.getAppointments({ patientId, from }),
+    enabled: !!patientId,
+  });
+};
 
 export const useCreateAppointmentMutation = () => {
   const queryClient = useQueryClient();

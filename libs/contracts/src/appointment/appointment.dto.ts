@@ -14,6 +14,10 @@ export interface AppointmentResponseDto {
   timeSlot: TimeSlot;
   status: AppointmentStatus;
   treatmentId: number | null;
+  typeId: number | null;
+  treatmentTypeName: string | null;
+  drugId: number | null;
+  drugName: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -29,7 +33,9 @@ export interface CalendarTreatmentDto {
   date: string;
   /** Calcolato dal server: date.hour < 13 → MORNING, else AFTERNOON */
   timeSlot: TimeSlot;
+  typeId?: number;
   treatmentTypeName: string | null;
+  drugId?: number;
   drugName: string | null;
 }
 
@@ -43,12 +49,16 @@ export interface CreateAppointmentDto {
   eye: EyeSide;
   date: string;
   timeSlot: TimeSlot;
+  typeId?: number;
+  drugId?: number;
   notes?: string;
 }
 
 export interface UpdateAppointmentDto {
   date?: string;
   timeSlot?: TimeSlot;
+  typeId?: number;
+  drugId?: number;
   notes?: string;
   status?: AppointmentStatus;
 }

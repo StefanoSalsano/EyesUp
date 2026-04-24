@@ -121,6 +121,13 @@ export const groupEventsForDay = (
       },
       treatments: [],
     },
+    [EyeSide.NONE]: {
+      slots: {
+        [TimeSlot.MORNING]: { appointments: [] },
+        [TimeSlot.AFTERNOON]: { appointments: [] },
+      },
+      treatments: [],
+    },
   };
 
   // Filter and group appointments
@@ -164,7 +171,7 @@ export const addDays = (date: Date, days: number): Date => {
 };
 
 export const formatTimeSlot = (timeSlot: TimeSlot, t: TFunction): string => {
-  return timeSlot === TimeSlot.MORNING 
-    ? t('calendar.wizard.morning', 'Mattina') 
+  return timeSlot === TimeSlot.MORNING
+    ? t('calendar.wizard.morning', 'Mattina')
     : t('calendar.wizard.afternoon', 'Pomeriggio');
 };

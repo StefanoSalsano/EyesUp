@@ -1,5 +1,5 @@
 export enum EyeSide {
-  None = 'none',
+  NONE = 'none',
   LEFT = 'left',
   RIGHT = 'right',
 }

@@ -34,6 +34,14 @@ export class AppointmentsController {
     return this.appointmentsService.getCalendarData(from, to);
   }
 
+  @Get()
+  findAll(
+    @Query('patientId') patientId?: string,
+    @Query('from') from?: string,
+  ): Promise<AppointmentResponseDto[]> {
+    return this.appointmentsService.findAll({ patientId: patientId ? parseInt(patientId, 10) : undefined, from });
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number): Promise<AppointmentResponseDto> {
     return this.appointmentsService.findOne(id);
