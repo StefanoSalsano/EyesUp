@@ -129,6 +129,11 @@
     "goToTreatments": "Apri nei trattamenti",
     "appShort": "App",
     "trtShort": "Tratt",
+    "statuses": {
+      "SCHEDULED": "Programmato",
+      "COMPLETED": "Completato",
+      "CANCELLED": "Annullato"
+    },
     "wizard": {
       "step1": "1. Paziente",
       "step2": "2. Data",

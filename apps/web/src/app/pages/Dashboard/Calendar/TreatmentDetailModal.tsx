@@ -5,7 +5,17 @@ import { EyeSide, TimeSlot } from '@eyesup/contracts';
 import type { CalendarTreatmentDto } from '@eyesup/contracts';
 import { Modal } from '@fe/app/components/ui/modal';
 import { ROUTES } from '@fe/app/router/routes';
-import { UserIcon, EyeIcon, CalenderIcon, InfoIcon, WarningIcon } from '../../../icons';
+import {
+  UserIcon,
+  EyeIcon,
+  CalenderIcon,
+  InfoIcon,
+  WarningIcon,
+  PillIcon,
+  CheckCircleIcon,
+  CloseIcon,
+} from '@fe/app/icons';
+import { formatTimeSlot } from './calendar.utils';
 import { usePatientAppointments } from '@fe/app/hooks/useAppointments';
 
 interface TreatmentDetailModalProps {
@@ -19,7 +29,7 @@ interface TreatmentDetailModalProps {
     treatmentTypeName?: string | null,
     drugId?: number,
     drugName?: string | null,
-    timeSlot?: TimeSlot
+    timeSlot?: TimeSlot,
   ) => void;
 }
 
@@ -34,14 +44,12 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
   // Next appointment state
   const [nextDate, setNextDate] = useState<Date>(new Date());
 
-  console.log('sono un event', event);
-
   // Fetch future appointments for warnings
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const { data: futureAppointments } = usePatientAppointments(
     isOpen && event ? event.patientId : undefined,
-    today.toISOString()
+    today.toISOString(),
   );
 
   useEffect(() => {
@@ -75,14 +83,11 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
     });
   };
 
-
-
   const warning = useMemo(() => {
     if (!futureAppointments || !event) return null;
 
     let warningMsg = null;
 
-    // Controlla la differenza di giorni con tutti gli appuntamenti futuri
     for (const app of futureAppointments) {
       const appDate = new Date(app.date);
       appDate.setHours(0, 0, 0, 0);
@@ -95,18 +100,25 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
 
       if (app.eye === event.eye) {
         if (diffDays < 28) {
-          warningMsg = t('calendar.warningSameEye', 'Attenzione: un appuntamento per lo stesso occhio ({{eye}}) è previsto a meno di 28 giorni di distanza ({{days}} giorni).', {
-            eye: event.eye === EyeSide.RIGHT ? 'OD' : 'OS',
-            days: diffDays
-          });
-          break; // Priorità al warning stesso occhio
+          warningMsg = t(
+            'calendar.warningSameEye',
+            'Attenzione: un appuntamento per lo stesso occhio ({{eye}}) è previsto a meno di 28 giorni di distanza ({{days}} giorni).',
+            {
+              eye: event.eye === EyeSide.RIGHT ? 'OD' : 'OS',
+              days: diffDays,
+            },
+          );
+          break;
         }
       } else {
         if (diffDays < 12) {
-          warningMsg = t('calendar.warningOtherEye', 'Attenzione: un appuntamento per l\'altro occhio è previsto a meno di 12 giorni di distanza ({{days}} giorni).', {
-            days: diffDays
-          });
-          // Non break, in caso ci sia un warning peggiore dopo, ma in generale basta uno
+          warningMsg = t(
+            'calendar.warningOtherEye',
+            "Attenzione: un appuntamento per l'altro occhio è previsto a meno di 12 giorni di distanza ({{days}} giorni).",
+            {
+              days: diffDays,
+            },
+          );
         }
       }
     }
@@ -116,12 +128,15 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
 
   if (!event) return null;
 
-  const dateStr = new Date(event.date).toLocaleDateString('it-IT', {
+  const dateObj = new Date(event.date);
+  const dateStr = dateObj.toLocaleDateString('it-IT', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
+  const day = dateObj.getDate();
+  const month = dateObj.toLocaleString('it-IT', { month: 'short' });
 
   const nextDateStr = nextDate.toLocaleDateString('it-IT', {
     weekday: 'long',
@@ -131,171 +146,222 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
   });
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-lg p-6 sm:p-8">
-      <div className="mb-6 flex items-center space-x-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400">
-          <CalenderIcon className="h-5 w-5" />
-        </div>
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-          {t('calendar.treatmentDetails', 'Dettagli Trattamento')}
-        </h3>
-      </div>
-
-      <div className="space-y-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-800/50">
-        {/* Paziente */}
-        <div className="flex items-start space-x-3">
-          <UserIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              {t('calendar.patient', 'Paziente')}
-            </p>
-            <Link
-              to={`${ROUTES.PATIENTS}/${event.patientId}`}
-              className="text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 font-semibold transition-colors"
-              onClick={onClose}
-            >
-              {event.patientName} {event.patientSurname}
-            </Link>
-          </div>
-        </div>
-
-        {/* Data */}
-        <div className="flex items-start space-x-3">
-          <CalenderIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              {t('calendar.date', 'Data')}
-            </p>
-            <p className="font-medium text-gray-900 capitalize dark:text-white">{dateStr}</p>
-          </div>
-        </div>
-
-        {/* Occhio */}
-        <div className="flex items-start space-x-3">
-          <EyeIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              {t('calendar.eye', 'Occhio')}
-            </p>
-            <p className="font-medium text-gray-900 dark:text-white">
-              {event.eye === EyeSide.RIGHT
-                ? t('calendar.wizard.rightEyeOD', 'Occhio Destro (OD)')
-                : t('calendar.wizard.leftEyeOS', 'Occhio Sinistro (OS)')}
-            </p>
-          </div>
-        </div>
-
-        {/* Extra info treatment */}
-        <div className="flex items-start space-x-3">
-          <InfoIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              {t('calendar.treatmentType', 'Tipo Trattamento')}
-            </p>
-            <p className="font-medium text-gray-900 dark:text-white">{event.treatmentTypeName || '-'}</p>
-            {event.drugName && (
-              <p className="text-sm text-gray-600 dark:text-gray-300">
-                {t('calendar.drug', 'Farmaco')}: {event.drugName}
-              </p>
-            )}
+    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-xl overflow-hidden rounded-4xl p-0">
+      {/* Header with Background Accent */}
+      <div className="relative bg-green-50/50 p-8 pb-6 dark:bg-green-500/5">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-5">
+            {/* Date Badge */}
+            <div className="flex h-16 w-16 flex-col items-center justify-center rounded-2xl border-4 border-white bg-green-600 shadow-xl dark:border-gray-800">
+              <span className="text-[10px] leading-none font-black text-white/80 uppercase">{month}</span>
+              <span className="mt-1 text-2xl leading-none font-black text-white">{day}</span>
+            </div>
+            <div>
+              <h3 className="text-2xl font-black tracking-tight text-gray-900 dark:text-white">
+                {t('calendar.treatmentDetails', 'Dettagli Trattamento')}
+              </h3>
+              <p className="text-sm font-medium text-gray-500 capitalize dark:text-gray-400">{dateStr}</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-6 border-t border-gray-200 pt-6 dark:border-gray-700">
-        <h4 className="mb-4 text-sm font-bold text-gray-900 dark:text-white">
-          {t('calendar.scheduleNext', 'Programma Prossimo Appuntamento')}
-        </h4>
-
-        <div className="mb-4 space-y-3">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex items-center space-x-2">
-              <span className="w-16 text-xs font-medium text-gray-500 dark:text-gray-400">
-                {t('calendar.weeks', 'Settimane')}:
-              </span>
-              <button
-                onClick={() => handleAdjustDate(-1, 'weeks')}
-                disabled={isPast(new Date(nextDate.getTime() - 7 * 24 * 60 * 60 * 1000))}
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-              >
-                -1
-              </button>
-              <button
-                onClick={() => handleAdjustDate(1, 'weeks')}
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-              >
-                +1
-              </button>
+      <div className="space-y-6 p-8 pt-2">
+        {/* Main Info Grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* Patient Card */}
+          <div className="col-span-full rounded-3xl border border-gray-100 bg-gray-50/50 p-5 dark:border-gray-800 dark:bg-gray-900/40">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                <UserIcon className="h-6 w-6" />
+              </div>
+              <div className="flex-1">
+                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('calendar.patient', 'Paziente')}
+                </p>
+                <Link
+                  to={`${ROUTES.PATIENTS}/${event.patientId}`}
+                  className="group flex items-center gap-1.5"
+                  onClick={onClose}
+                >
+                  <span className="group-hover:text-brand-600 dark:group-hover:text-brand-400 text-lg font-bold text-gray-900 transition-colors dark:text-white">
+                    {event.patientName} {event.patientSurname}
+                  </span>
+                  <svg
+                    className="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-1"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
             </div>
+          </div>
 
-            <div className="flex items-center space-x-2">
-              <span className="w-16 text-xs font-medium text-gray-500 dark:text-gray-400">
-                {t('days', 'Giorni')}:
-              </span>
-              <button
-                onClick={() => handleAdjustDate(-1, 'days')}
-                disabled={isPast(new Date(nextDate.getTime() - 24 * 60 * 60 * 1000))}
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-              >
-                -1
-              </button>
-              <button
-                onClick={() => handleAdjustDate(1, 'days')}
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-              >
-                +1
-              </button>
+          {/* Eye & Info */}
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-100/50 bg-indigo-50/50 text-indigo-500 dark:border-indigo-500/20 dark:bg-indigo-500/10">
+                <EyeIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('calendar.eye', 'Occhio')}
+                </p>
+                <p className="font-bold text-gray-900 dark:text-white">
+                  {event.eye === EyeSide.RIGHT
+                    ? t('calendar.wizard.rightEyeOD', 'Occhio Destro (OD)')
+                    : t('calendar.wizard.leftEyeOS', 'Occhio Sinistro (OS)')}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-100/50 bg-teal-50/50 text-teal-600 dark:border-teal-500/20 dark:bg-teal-500/10">
+                <CalenderIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('calendar.wizard.timeSlot', 'Fascia Oraria')}
+                </p>
+                <p className="font-bold text-gray-900 dark:text-white">
+                  {event.timeSlot ? formatTimeSlot(event.timeSlot, t) : '-'}
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="bg-brand-50 dark:bg-brand-900/20 mb-4 rounded-md p-3">
-          <p className="text-brand-600 dark:text-brand-400 text-xs">
-            {t('calendar.selectedDate', 'Data selezionata')}
+        {/* Treatment Info Section */}
+        <div className="rounded-3xl border border-green-200/60 bg-green-50/30 p-5 shadow-sm dark:border-green-900/40 dark:bg-green-500/5">
+          <p className="mb-3 text-[10px] font-bold tracking-widest text-green-600 uppercase dark:text-green-400">
+            {t('calendar.treatmentType', 'Tipo Trattamento')}
           </p>
-          <p className="text-brand-900 dark:text-brand-100 font-medium capitalize">{nextDateStr}</p>
+          <div className="flex items-start gap-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-600 text-white shadow-md shadow-green-600/20">
+              <PillIcon className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-lg font-black text-gray-900 dark:text-white">
+                {event.treatmentTypeName || '-'}
+              </p>
+              {event.drugName && (
+                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <span className="opacity-60">{t('calendar.drug', 'Farmaco')}:</span> {event.drugName}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
-        {warning && (
-          <div className="mb-4 flex items-start space-x-2 rounded-md bg-yellow-50 p-3 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-500">
-            <WarningIcon className="mt-0.5 h-4 w-4 shrink-0 text-yellow-600 dark:text-yellow-500" />
-            <p className="text-sm font-medium">{warning}</p>
+        {/* Schedule Next Section */}
+        <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900/20">
+          <h4 className="mb-4 text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+            {t('calendar.scheduleNext', 'Programma Prossimo Appuntamento')}
+          </h4>
+
+          <div className="mb-6 flex flex-wrap gap-6">
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                {t('calendar.weeks', 'Settimane')}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleAdjustDate(-1, 'weeks')}
+                  disabled={isPast(new Date(nextDate.getTime() - 7 * 24 * 60 * 60 * 1000))}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-gray-700 transition-all hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                >
+                  -1
+                </button>
+                <button
+                  onClick={() => handleAdjustDate(1, 'weeks')}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-gray-700 transition-all hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                >
+                  +1
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                {t('days', 'Giorni')}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleAdjustDate(-1, 'days')}
+                  disabled={isPast(new Date(nextDate.getTime() - 24 * 60 * 60 * 1000))}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-gray-700 transition-all hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                >
+                  -1
+                </button>
+                <button
+                  onClick={() => handleAdjustDate(1, 'days')}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-gray-700 transition-all hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                >
+                  +1
+                </button>
+              </div>
+            </div>
           </div>
-        )}
 
-        <button
-          onClick={() => {
-            onScheduleNext?.(
-              nextDate,
-              event.eye,
-              event.typeId,
-              event.treatmentTypeName,
-              event.drugId,
-              event.drugName,
-              event.timeSlot
-            );
-            onClose();
-          }}
-          className="bg-brand-600 hover:bg-brand-700 focus:ring-brand-500 w-full rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-900"
-        >
-          {t('calendar.planAppointment', 'Pianifica Appuntamento')}
-        </button>
-      </div>
+          <div className="bg-brand-50/50 dark:bg-brand-500/5 border-brand-100 dark:border-brand-900/30 mb-4 rounded-2xl border p-4">
+            <p className="text-brand-600 dark:text-brand-400 mb-1 text-[10px] font-bold tracking-widest uppercase">
+              {t('calendar.selectedDate', 'Data selezionata')}
+            </p>
+            <p className="text-lg font-black text-gray-900 capitalize dark:text-white">{nextDateStr}</p>
+          </div>
 
-      <div className="mt-6 flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-700">
-        <Link
-          to={`${ROUTES.PATIENTS}/${event.patientId}?tab=treatments`}
-          onClick={onClose}
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-        >
-          {t('calendar.goToTreatments', 'Vai ai Trattamenti')}
-        </Link>
-        <button
-          onClick={onClose}
-          className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-        >
-          {t('common.close', 'Chiudi')}
-        </button>
+          {warning && (
+            <div className="mb-4 flex items-start gap-3 rounded-2xl border border-amber-100 bg-amber-50/50 p-4 dark:border-amber-900/30 dark:bg-amber-900/10">
+              <WarningIcon className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-500" />
+              <p className="text-sm font-bold text-amber-800 dark:text-amber-500">{warning}</p>
+            </div>
+          )}
+
+          <button
+            onClick={() => {
+              onScheduleNext?.(
+                nextDate,
+                event.eye,
+                event.typeId,
+                event.treatmentTypeName,
+                event.drugId,
+                event.drugName,
+                event.timeSlot,
+              );
+              onClose();
+            }}
+            className="bg-brand-600 hover:bg-brand-700 shadow-brand-600/20 flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-sm font-bold text-white shadow-lg transition-all active:scale-[0.98]"
+          >
+            <CheckCircleIcon className="h-5 w-5" />
+            <span>{t('calendar.planAppointment', 'Pianifica Appuntamento')}</span>
+          </button>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="mt-4 flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              to={`${ROUTES.PATIENTS}/${event.patientId}?tab=treatments`}
+              onClick={onClose}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white py-3 text-sm font-bold text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            >
+              <InfoIcon className="h-4 w-4" />
+              <span>{t('calendar.goToTreatments', 'Vai ai Trattamenti')}</span>
+            </Link>
+            <button
+              onClick={onClose}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-gray-100 bg-gray-50 py-3 text-sm font-bold text-gray-500 transition-all hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900/40 dark:text-gray-400"
+            >
+              <CloseIcon className="h-4 w-4" />
+              <span>{t('common.close', 'Chiudi')}</span>
+            </button>
+          </div>
+        </div>
       </div>
     </Modal>
   );

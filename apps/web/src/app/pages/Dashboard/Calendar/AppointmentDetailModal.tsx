@@ -6,7 +6,17 @@ import type { AppointmentResponseDto } from '@eyesup/contracts';
 import { Modal } from '@fe/app/components/ui/modal';
 import Badge from '@fe/app/components/ui/badge/Badge';
 import { ROUTES } from '@fe/app/router/routes';
-import { UserIcon, EyeIcon, CalenderIcon, PencilIcon, TrashBinIcon, CheckCircleIcon, CloseIcon, InfoIcon } from '../../../icons';
+import {
+  UserIcon,
+  EyeIcon,
+  CalenderIcon,
+  PencilIcon,
+  TrashBinIcon,
+  CheckCircleIcon,
+  CloseIcon,
+  InfoIcon,
+  PillIcon,
+} from '@fe/app/icons';
 import { formatTimeSlot } from './calendar.utils';
 
 interface AppointmentDetailModalProps {
@@ -33,157 +43,237 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
   if (!event) return null;
 
   const app = event;
-  const title = t('calendar.appointmentDetails', 'Dettagli Appuntamento');
 
   // Format data
-  const dateStr = new Date(event.date).toLocaleDateString('it-IT', {
+  const dateObj = new Date(event.date);
+  const dateStr = dateObj.toLocaleDateString('it-IT', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
+  const day = dateObj.getDate();
+  const month = dateObj.toLocaleString('it-IT', { month: 'short' });
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-lg p-6 sm:p-8">
-      <div className="flex items-center space-x-3 mb-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400">
-          <CalenderIcon className="h-5 w-5" />
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      className="w-full max-w-xl overflow-hidden rounded-4xl p-0"
+    >
+      {/* Header with Background Accent */}
+      <div className="bg-brand-50/50 dark:bg-brand-500/5 relative p-8 pb-6">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-5">
+            {/* Date Badge */}
+            <div className="bg-brand-500 flex h-16 w-16 flex-col items-center justify-center rounded-2xl border-4 border-white shadow-xl dark:border-gray-800">
+              <span className="text-[10px] font-black leading-none text-white/80 uppercase">
+                {month}
+              </span>
+              <span className="mt-1 text-2xl font-black leading-none text-white">
+                {day}
+              </span>
+            </div>
+            <div>
+              <h3 className="text-2xl font-black tracking-tight text-gray-900 dark:text-white">
+                {t('calendar.appointmentDetails', 'Dettagli Appuntamento')}
+              </h3>
+              <p className="text-sm font-medium text-gray-500 capitalize dark:text-gray-400">
+                {dateStr}
+              </p>
+            </div>
+          </div>
         </div>
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white">{title}</h3>
       </div>
 
-      <div className="space-y-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-800/50">
-        {/* Paziente */}
-        <div className="flex items-start space-x-3">
-          <UserIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.patient', 'Paziente')}</p>
-            <Link
-              to={`${ROUTES.PATIENTS}/${event.patientId}`}
-              className="font-semibold text-brand-600 transition-colors hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
-              onClick={onClose}
-            >
-              {event.patientName} {event.patientSurname}
-            </Link>
+      <div className="space-y-6 p-8 pt-2">
+        {/* Main Info Grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* Patient Card */}
+          <div className="col-span-full rounded-3xl border border-gray-100 bg-gray-50/50 p-5 dark:border-gray-800 dark:bg-gray-900/40">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                <UserIcon className="h-6 w-6" />
+              </div>
+              <div className="flex-1">
+                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('calendar.patient', 'Paziente')}
+                </p>
+                <Link
+                  to={`${ROUTES.PATIENTS}/${event.patientId}`}
+                  className="group flex items-center gap-1.5"
+                  onClick={onClose}
+                >
+                  <span className="text-lg font-bold text-gray-900 transition-colors group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
+                    {event.patientName} {event.patientSurname}
+                  </span>
+                  <svg
+                    className="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-1"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2.5}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
 
-        {/* Data e Ora */}
-        <div className="flex items-start space-x-3">
-          <CalenderIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.dateAndTime', 'Data e Orario')}</p>
-            <p className="font-medium text-gray-900 capitalize dark:text-white">
-              {dateStr}
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-300">
-              {formatTimeSlot(event.timeSlot, t)}
-            </p>
-          </div>
-        </div>
-
-        {/* Occhio */}
-        <div className="flex items-start space-x-3">
-          <EyeIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.eye', 'Occhio')}</p>
-            <p className="font-medium text-gray-900 dark:text-white">
-              {event.eye === EyeSide.RIGHT
-                ? t('calendar.wizard.rightEyeOD', 'Occhio Destro (OD)')
-                : t('calendar.wizard.leftEyeOS', 'Occhio Sinistro (OS)')}
-            </p>
-          </div>
-        </div>
-
-        {/* Extra info base type */}
-        <div className="flex items-start space-x-3">
-          <InfoIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-          <div className="flex-1">
-            <div className="flex items-center justify-between">
+          {/* Time & Status */}
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-100/50 bg-teal-50/50 text-teal-600 dark:border-teal-500/20 dark:bg-teal-500/10">
+                <CalenderIcon className="h-5 w-5" />
+              </div>
               <div>
-                <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.status', 'Stato')}</p>
-                <div className="mt-1">
+                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('calendar.wizard.timeSlot', 'Fascia Oraria')}
+                </p>
+                <p className="font-bold text-gray-900 dark:text-white">
+                  {formatTimeSlot(event.timeSlot, t)}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-100/50 bg-indigo-50/50 text-indigo-500 dark:border-indigo-500/20 dark:bg-indigo-500/10">
+                <EyeIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('calendar.eye', 'Occhio')}
+                </p>
+                <p className="font-bold text-gray-900 dark:text-white">
+                  {event.eye === EyeSide.RIGHT
+                    ? t('calendar.wizard.rightEyeOD', 'Occhio Destro (OD)')
+                    : t('calendar.wizard.leftEyeOS', 'Occhio Sinistro (OS)')}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/50 bg-amber-50/50 text-amber-600 dark:border-amber-500/20 dark:bg-amber-500/10">
+                <InfoIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                  {t('calendar.status', 'Stato')}
+                </p>
+                <div className="mt-0.5">
                   <Badge
-                    color={app.status === AppointmentStatus.SCHEDULED ? 'info' : app.status === AppointmentStatus.COMPLETED ? 'success' : 'error'}
+                    color={
+                      app.status === AppointmentStatus.SCHEDULED
+                        ? 'info'
+                        : app.status === AppointmentStatus.COMPLETED
+                          ? 'success'
+                          : 'error'
+                    }
                     variant="light"
                     size="sm"
+                    className="font-bold"
                   >
-                    {app.status}
+                    {t(`calendar.statuses.${app.status}`, app.status)}
                   </Badge>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            {app.treatmentTypeName && (
-              <div className="mt-3 border-t border-gray-100 pt-2 dark:border-gray-700">
-                <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.plannedTreatment', 'Trattamento Pianificato')}</p>
-                <p className="font-semibold text-gray-900 dark:text-white">
+        {/* Planned Treatment Section */}
+        {app.treatmentTypeName && (
+          <div className="border-brand-200/60 bg-brand-50/30 dark:border-brand-900/40 dark:bg-brand-500/5 rounded-3xl border p-5 shadow-sm">
+            <p className="text-brand-600 dark:text-brand-400 mb-3 text-[10px] font-bold tracking-widest uppercase">
+              {t('calendar.plannedTreatment', 'Trattamento Pianificato')}
+            </p>
+            <div className="flex items-start gap-4">
+              <div className="bg-brand-500 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md shadow-brand-500/20">
+                <PillIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-lg font-black text-gray-900 dark:text-white">
                   {app.treatmentTypeName}
                 </p>
                 {app.drugName && (
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
-                    <span className="font-medium">{t('calendar.drug', 'Farmaco')}:</span> {app.drugName}
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    <span className="opacity-60">{t('calendar.drug', 'Farmaco')}:</span>{' '}
+                    {app.drugName}
                   </p>
                 )}
               </div>
-            )}
-          </div>
-        </div>
-        {app.notes && (
-          <div className="flex items-start space-x-3">
-            <InfoIcon className="mt-0.5 h-5 w-5 text-gray-400" />
-            <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.notes', 'Note')}</p>
-              <p className="text-sm text-gray-700 dark:text-gray-300">
-                {app.notes}
-              </p>
             </div>
           </div>
         )}
-      </div>
 
-      {app.status === AppointmentStatus.SCHEDULED && (
-        <div className="mt-6 flex flex-wrap gap-2">
-          <button
-            onClick={() => onRegisterTreatment?.(app)}
-            className="flex flex-1 items-center justify-center space-x-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-green-600"
-          >
-            <CheckCircleIcon className="h-5 w-5" />
-            <span>{t('calendar.registerTreatment', 'Registra Trattamento')}</span>
-          </button>
+        {/* Notes */}
+        {app.notes && (
+          <div className="rounded-3xl border border-gray-100 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/20">
+            <p className="mb-2 text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+              {t('calendar.notes', 'Note')}
+            </p>
+            <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+              {app.notes}
+            </p>
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="mt-8 flex flex-col gap-3">
+          {app.status === AppointmentStatus.SCHEDULED && (
+            <>
+              <button
+                onClick={() => onRegisterTreatment?.(app)}
+                className="bg-brand-600 hover:bg-brand-700 shadow-brand-600/20 flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-sm font-bold text-white shadow-lg transition-all active:scale-[0.98]"
+              >
+                <CheckCircleIcon className="h-5 w-5" />
+                <span>{t('calendar.registerTreatment', 'Registra Trattamento')}</span>
+              </button>
+
+              <div className="grid grid-cols-3 gap-3">
+                <button
+                  onClick={() => onEdit?.(app)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white py-3 text-sm font-bold text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                  title={t('common.edit', 'Modifica')}
+                >
+                  <PencilIcon className="h-4 w-4" />
+                  <span className="hidden sm:inline">{t('common.edit', 'Modifica')}</span>
+                </button>
+
+                <button
+                  onClick={() => onCancel?.(app)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/50 py-3 text-sm font-bold text-amber-600 transition-all hover:bg-amber-100/50 dark:border-amber-900/30 dark:bg-amber-900/10 dark:text-amber-500"
+                  title={t('common.cancel', 'Annulla')}
+                >
+                  <CloseIcon className="h-4 w-4" />
+                  <span className="hidden sm:inline">{t('common.cancel', 'Annulla')}</span>
+                </button>
+
+                <button
+                  onClick={() => onDelete?.(app)}
+                  className="flex items-center justify-center rounded-2xl border border-red-100 bg-red-50/50 py-3 text-red-500 transition-all hover:bg-red-100/50 dark:border-red-900/30 dark:bg-red-900/10 dark:text-red-400"
+                  title={t('common.delete', 'Elimina')}
+                >
+                  <TrashBinIcon className="h-5 w-5" />
+                </button>
+              </div>
+            </>
+          )}
 
           <button
-            onClick={() => onEdit?.(app)}
-            className="flex items-center justify-center space-x-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            onClick={onClose}
+            className="mt-2 w-full rounded-2xl py-3 text-sm font-bold text-gray-400 transition-all hover:text-gray-600 dark:hover:text-gray-200"
           >
-            <PencilIcon className="h-5 w-5" />
-            <span className="sr-only sm:not-sr-only sm:ml-2">{t('common.edit', 'Modifica')}</span>
-          </button>
-
-          <button
-            onClick={() => onCancel?.(app)}
-            className="flex items-center justify-center space-x-2 rounded-lg border border-yellow-300 bg-white px-4 py-2.5 text-sm font-medium text-yellow-600 transition-colors hover:bg-yellow-50 dark:border-yellow-700 dark:bg-gray-800 dark:text-yellow-500 dark:hover:bg-yellow-900/20"
-          >
-            <CloseIcon className="h-5 w-5" />
-            <span className="sr-only sm:not-sr-only sm:ml-2">{t('common.cancel', 'Annulla')}</span>
-          </button>
-
-          <button
-            onClick={() => onDelete?.(app)}
-            className="flex items-center justify-center space-x-2 rounded-lg border border-red-300 bg-white px-4 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-800 dark:bg-gray-800 dark:text-red-500 dark:hover:bg-red-900/20"
-          >
-            <TrashBinIcon className="h-5 w-5" />
+            {t('common.close', 'Chiudi')}
           </button>
         </div>
-      )}
-
-      <div className="mt-6 flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-700">
-        <button
-          onClick={onClose}
-          className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-        >
-          {t('common.close', 'Chiudi')}
-        </button>
       </div>
     </Modal>
   );
