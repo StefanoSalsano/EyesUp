@@ -232,7 +232,9 @@ export class AppointmentsService {
       eye: t.eye as unknown as EyeSide,
       date: t.date ? t.date.toISOString() : new Date().toISOString(),
       timeSlot,
+      typeId: t.typeId,
       treatmentTypeName: t.treatmentType?.name ?? t.treatmentTypeName ?? null,
+      drugId: t.drugId,
       drugName: t.drug?.name ?? t.drugName ?? null,
     };
   }

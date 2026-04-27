@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { EyeSide } from '@eyesup/contracts';
+import { EyeSide, TimeSlot } from '@eyesup/contracts';
 import type { CalendarTreatmentDto } from '@eyesup/contracts';
 import { Modal } from '@fe/app/components/ui/modal';
 import { ROUTES } from '@fe/app/router/routes';
