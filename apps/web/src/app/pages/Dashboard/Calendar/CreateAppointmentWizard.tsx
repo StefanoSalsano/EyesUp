@@ -10,7 +10,7 @@ import { usePatients } from '@fe/app/hooks/usePatients';
 import { useTreatmentTypes } from '@fe/app/hooks/useTreatmentTypes';
 import { useDrugs } from '@fe/app/hooks/useDrugs';
 
-const PatientSelector = ({ value, onChange, disabled, t }: { value: number | null, onChange: (id: number) => void, disabled?: boolean, t: TFunction }) => {
+const PatientSelector = ({ value, initialName, onChange, disabled, t }: { value: number | null, initialName?: string | null, onChange: (id: number) => void, disabled?: boolean, t: TFunction }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -26,7 +26,7 @@ const PatientSelector = ({ value, onChange, disabled, t }: { value: number | nul
 
   const selectedPatient = patients.find(p => p.id === value);
   // Se c'è un valore selezionato e non stiamo cercando attivamente, mostriamo il nome
-  const displayValue = !isOpen && selectedPatient ? `${selectedPatient.name} ${selectedPatient.surname}` : searchTerm;
+  const displayValue = (!isOpen && (selectedPatient ? `${selectedPatient.name} ${selectedPatient.surname}` : initialName)) || searchTerm;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -100,6 +100,8 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
 
   // Form State
   const [patientId, setPatientId] = useState<number | null>(null);
+  const [patientName, setPatientName] = useState<string | null>(null);
+  const [patientSurname, setPatientSurname] = useState<string | null>(null);
   const [eye, setEye] = useState<EyeSide | null>(null);
 
   const [baseDate, setBaseDate] = useState<string>(new Date().toISOString().split('T')[0]);
@@ -109,35 +111,41 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
 
   const [timeSlot, setTimeSlot] = useState<TimeSlot>(TimeSlot.MORNING);
   const [notes, setNotes] = useState<string>('');
-  
+
   const [treatmentTypeId, setTreatmentTypeId] = useState<number | null>(null);
+  const [treatmentTypeName, setTreatmentTypeName] = useState<string | null>(null);
   const [drugId, setDrugId] = useState<number | null>(null);
+  const [drugName, setDrugName] = useState<string | null>(null);
 
   const { data: treatmentTypesData } = useTreatmentTypes();
   const treatmentTypes = treatmentTypesData?.pages.flatMap(p => p.data) || [];
-  
+
   const { data: drugsData } = useDrugs();
   const drugs = drugsData?.pages.flatMap(p => p.data) || [];
 
   useEffect(() => {
     if (isOpen) {
       if (initialData) {
-        if (initialData.patientId) setPatientId(initialData.patientId);
-        if (initialData.eye) setEye(initialData.eye as EyeSide);
-        if (initialData.date) {
+        if (initialData.patientId != null) setPatientId(initialData.patientId);
+        if (initialData.patientName != null) setPatientName(initialData.patientName);
+        if (initialData.patientSurname != null) setPatientSurname(initialData.patientSurname);
+        if (initialData.eye != null) setEye(initialData.eye as EyeSide);
+        if (initialData.date != null) {
           const d = new Date(initialData.date);
           setBaseDate(d.toISOString().split('T')[0]);
           setCalculatedDate(d);
         }
-        if (initialData.timeSlot) setTimeSlot(initialData.timeSlot as TimeSlot);
+        if (initialData.timeSlot != null) setTimeSlot(initialData.timeSlot as TimeSlot);
         if (initialData.notes) setNotes(initialData.notes);
-        if (initialData.typeId) setTreatmentTypeId(initialData.typeId);
-        if (initialData.drugId) setDrugId(initialData.drugId);
-        
+        if (initialData.typeId !== undefined) setTreatmentTypeId(initialData.typeId);
+        if (initialData.treatmentTypeName !== undefined) setTreatmentTypeName(initialData.treatmentTypeName);
+        if (initialData.drugId !== undefined) setDrugId(initialData.drugId);
+        if (initialData.drugName !== undefined) setDrugName(initialData.drugName);
+
         // Se abbiamo l'ID vuol dire che è un vero appuntamento in modifica, altrimenti stiamo solo precompilando
         if (initialData.id) {
           setStep(2);
-        } else if (initialData.patientId && initialData.eye && initialData.date) {
+        } else if (initialData.patientId != null && initialData.eye != null && initialData.date != null) {
           // Se abbiamo tutti i dati per un appuntamento pianificato (da un trattamento), vai diretto al riepilogo
           setStep(3);
         } else {
@@ -160,7 +168,9 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
     setTimeSlot(TimeSlot.MORNING);
     setNotes('');
     setTreatmentTypeId(null);
+    setTreatmentTypeName(null);
     setDrugId(null);
+    setDrugName(null);
   };
 
   const handleClose = () => {
@@ -230,7 +240,13 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
               <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {t('calendar.patient', 'Paziente')} <span className="text-red-500">*</span>
               </label>
-              <PatientSelector value={patientId} onChange={setPatientId} disabled={!!initialData?.id} t={t} />
+              <PatientSelector 
+                value={patientId} 
+                initialName={patientName && patientSurname ? `${patientName} ${patientSurname}` : null} 
+                onChange={setPatientId} 
+                disabled={!!initialData?.id} 
+                t={t} 
+              />
             </div>
 
             <div>
@@ -374,7 +390,7 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="block text-gray-500">{t('calendar.patient', 'Paziente')}</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">ID: {patientId}</span>
+                  <span className="font-semibold text-gray-900 dark:text-white">{patientName} {patientSurname}</span>
                 </div>
                 <div>
                   <span className="block text-gray-500">{t('calendar.eye', 'Occhio')}</span>
@@ -390,7 +406,7 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
                   <div className="col-span-2">
                     <span className="block text-gray-500">{t('calendar.treatmentType', 'Tipo Trattamento')}</span>
                     <span className="font-semibold text-gray-900 dark:text-white">
-                      {treatmentTypes.find(tt => tt.id === treatmentTypeId)?.name || initialData?.treatmentTypeName}
+                      {treatmentTypes.find(tt => tt.id === treatmentTypeId)?.name || treatmentTypeName}
                     </span>
                   </div>
                 )}
@@ -398,7 +414,7 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
                   <div className="col-span-2">
                     <span className="block text-gray-500">{t('calendar.drug', 'Farmaco')}</span>
                     <span className="font-semibold text-gray-900 dark:text-white">
-                      {drugs.find(d => d.id === drugId)?.name || initialData?.drugName}
+                      {drugs.find(d => d.id === drugId)?.name || drugName}
                     </span>
                   </div>
                 )}

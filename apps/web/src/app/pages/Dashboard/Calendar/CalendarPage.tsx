@@ -88,6 +88,7 @@ export const CalendarPage: React.FC = () => {
   };
 
   const handleEventClick = (event: AppointmentResponseDto | CalendarTreatmentDto, type: 'appointment' | 'treatment') => {
+    console.log('cpppe', event);
     setSelectedEvent(event);
     setSelectedEventType(type);
     setIsDetailOpen(true);
@@ -180,7 +181,7 @@ export const CalendarPage: React.FC = () => {
           isOpen={isDetailOpen}
           onClose={() => setIsDetailOpen(false)}
           event={selectedEvent as AppointmentResponseDto}
-          onEdit={(app) => {
+          onEdit={(app: AppointmentResponseDto) => {
             setIsDetailOpen(false);
             setEditingAppointment(app);
             setWizardInitialData(null);
@@ -226,15 +227,20 @@ export const CalendarPage: React.FC = () => {
           isOpen={isDetailOpen}
           onClose={() => setIsDetailOpen(false)}
           event={selectedEvent as CalendarTreatmentDto}
-          onScheduleNext={(date, eye, typeId, drugId) => {
+          onScheduleNext={(date, eye, typeId, treatmentTypeName, drugId, drugName, timeSlot) => {
             // Apre il wizard con data e occhio preimpostati, se necessario
             setEditingAppointment(null);
             setWizardInitialData({
               date: date.toISOString(),
               eye,
               patientId: selectedEvent?.patientId,
+              patientName: selectedEvent?.patientName,
+              patientSurname: selectedEvent?.patientSurname,
               typeId,
-              drugId
+              treatmentTypeName,
+              drugId,
+              drugName,
+              timeSlot,
             });
             setIsWizardOpen(true);
           }}

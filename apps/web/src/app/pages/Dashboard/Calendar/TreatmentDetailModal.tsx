@@ -12,7 +12,15 @@ interface TreatmentDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   event: CalendarTreatmentDto | null;
-  onScheduleNext?: (date: Date, eye: EyeSide, typeId?: number, drugId?: number) => void;
+  onScheduleNext?: (
+    date: Date,
+    eye: EyeSide,
+    typeId?: number,
+    treatmentTypeName?: string | null,
+    drugId?: number,
+    drugName?: string | null,
+    timeSlot?: TimeSlot
+  ) => void;
 }
 
 export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
@@ -25,7 +33,9 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
 
   // Next appointment state
   const [nextDate, setNextDate] = useState<Date>(new Date());
-  
+
+  console.log('sono un event', event);
+
   // Fetch future appointments for warnings
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -56,7 +66,7 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
       } else {
         newDate.setDate(newDate.getDate() + amount);
       }
-      
+
       // Don't allow dates in the past
       if (isPast(newDate)) {
         return today;
@@ -69,23 +79,23 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
 
   const warning = useMemo(() => {
     if (!futureAppointments || !event) return null;
-    
+
     let warningMsg = null;
-    
+
     // Controlla la differenza di giorni con tutti gli appuntamenti futuri
     for (const app of futureAppointments) {
       const appDate = new Date(app.date);
       appDate.setHours(0, 0, 0, 0);
-      
+
       const nextDateZero = new Date(nextDate);
       nextDateZero.setHours(0, 0, 0, 0);
-      
+
       const diffTime = Math.abs(appDate.getTime() - nextDateZero.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
+
       if (app.eye === event.eye) {
         if (diffDays < 28) {
-          warningMsg = t('calendar.warningSameEye', 'Attenzione: un appuntamento per lo stesso occhio ({{eye}}) è previsto a meno di 28 giorni di distanza ({{days}} giorni).', { 
+          warningMsg = t('calendar.warningSameEye', 'Attenzione: un appuntamento per lo stesso occhio ({{eye}}) è previsto a meno di 28 giorni di distanza ({{days}} giorni).', {
             eye: event.eye === EyeSide.RIGHT ? 'OD' : 'OS',
             days: diffDays
           });
@@ -100,7 +110,7 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
         }
       }
     }
-    
+
     return warningMsg;
   }, [futureAppointments, nextDate, event, t]);
 
@@ -136,10 +146,12 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
         <div className="flex items-start space-x-3">
           <UserIcon className="mt-0.5 h-5 w-5 text-gray-400" />
           <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.patient', 'Paziente')}</p>
-            <Link 
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              {t('calendar.patient', 'Paziente')}
+            </p>
+            <Link
               to={`${ROUTES.PATIENTS}/${event.patientId}`}
-              className="font-semibold text-brand-600 transition-colors hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+              className="text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 font-semibold transition-colors"
               onClick={onClose}
             >
               {event.patientName} {event.patientSurname}
@@ -151,10 +163,10 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
         <div className="flex items-start space-x-3">
           <CalenderIcon className="mt-0.5 h-5 w-5 text-gray-400" />
           <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.date', 'Data')}</p>
-            <p className="font-medium capitalize text-gray-900 dark:text-white">
-              {dateStr}
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              {t('calendar.date', 'Data')}
             </p>
+            <p className="font-medium text-gray-900 capitalize dark:text-white">{dateStr}</p>
           </div>
         </div>
 
@@ -162,10 +174,12 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
         <div className="flex items-start space-x-3">
           <EyeIcon className="mt-0.5 h-5 w-5 text-gray-400" />
           <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.eye', 'Occhio')}</p>
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              {t('calendar.eye', 'Occhio')}
+            </p>
             <p className="font-medium text-gray-900 dark:text-white">
-              {event.eye === EyeSide.RIGHT 
-                ? t('calendar.wizard.rightEyeOD', 'Occhio Destro (OD)') 
+              {event.eye === EyeSide.RIGHT
+                ? t('calendar.wizard.rightEyeOD', 'Occhio Destro (OD)')
                 : t('calendar.wizard.leftEyeOS', 'Occhio Sinistro (OS)')}
             </p>
           </div>
@@ -175,10 +189,10 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
         <div className="flex items-start space-x-3">
           <InfoIcon className="mt-0.5 h-5 w-5 text-gray-400" />
           <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('calendar.treatmentType', 'Tipo Trattamento')}</p>
-            <p className="font-medium text-gray-900 dark:text-white">
-              {event.treatmentTypeName || '-'}
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              {t('calendar.treatmentType', 'Tipo Trattamento')}
             </p>
+            <p className="font-medium text-gray-900 dark:text-white">{event.treatmentTypeName || '-'}</p>
             {event.drugName && (
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 {t('calendar.drug', 'Farmaco')}: {event.drugName}
@@ -192,11 +206,13 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
         <h4 className="mb-4 text-sm font-bold text-gray-900 dark:text-white">
           {t('calendar.scheduleNext', 'Programma Prossimo Appuntamento')}
         </h4>
-        
+
         <div className="mb-4 space-y-3">
           <div className="flex flex-wrap gap-4">
             <div className="flex items-center space-x-2">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400 w-16">{t('calendar.weeks', 'Settimane')}:</span>
+              <span className="w-16 text-xs font-medium text-gray-500 dark:text-gray-400">
+                {t('calendar.weeks', 'Settimane')}:
+              </span>
               <button
                 onClick={() => handleAdjustDate(-1, 'weeks')}
                 disabled={isPast(new Date(nextDate.getTime() - 7 * 24 * 60 * 60 * 1000))}
@@ -211,9 +227,11 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
                 +1
               </button>
             </div>
-            
+
             <div className="flex items-center space-x-2">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400 w-16">{t('calendar.days', 'Giorni')}:</span>
+              <span className="w-16 text-xs font-medium text-gray-500 dark:text-gray-400">
+                {t('days', 'Giorni')}:
+              </span>
               <button
                 onClick={() => handleAdjustDate(-1, 'days')}
                 disabled={isPast(new Date(nextDate.getTime() - 24 * 60 * 60 * 1000))}
@@ -231,9 +249,11 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
           </div>
         </div>
 
-        <div className="mb-4 rounded-md bg-brand-50 p-3 dark:bg-brand-900/20">
-          <p className="text-xs text-brand-600 dark:text-brand-400">{t('calendar.selectedDate', 'Data selezionata')}</p>
-          <p className="font-medium capitalize text-brand-900 dark:text-brand-100">{nextDateStr}</p>
+        <div className="bg-brand-50 dark:bg-brand-900/20 mb-4 rounded-md p-3">
+          <p className="text-brand-600 dark:text-brand-400 text-xs">
+            {t('calendar.selectedDate', 'Data selezionata')}
+          </p>
+          <p className="text-brand-900 dark:text-brand-100 font-medium capitalize">{nextDateStr}</p>
         </div>
 
         {warning && (
@@ -245,10 +265,18 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
 
         <button
           onClick={() => {
-            onScheduleNext?.(nextDate, event.eye, event.typeId, event.drugId);
+            onScheduleNext?.(
+              nextDate,
+              event.eye,
+              event.typeId,
+              event.treatmentTypeName,
+              event.drugId,
+              event.drugName,
+              event.timeSlot
+            );
             onClose();
           }}
-          className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+          className="bg-brand-600 hover:bg-brand-700 focus:ring-brand-500 w-full rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-900"
         >
           {t('calendar.planAppointment', 'Pianifica Appuntamento')}
         </button>
