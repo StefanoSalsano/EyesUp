@@ -88,7 +88,6 @@ export const CalendarPage: React.FC = () => {
   };
 
   const handleEventClick = (event: AppointmentResponseDto | CalendarTreatmentDto, type: 'appointment' | 'treatment') => {
-    console.log('cpppe', event);
     setSelectedEvent(event);
     setSelectedEventType(type);
     setIsDetailOpen(true);
@@ -128,7 +127,7 @@ export const CalendarPage: React.FC = () => {
         title={`${t('calendar.title', 'Calendario')} | EyesUp`}
         description={t('calendar.description', 'Gestione appuntamenti')}
       />
-      <div className="mx-auto max-w-screen-2xl p-4 md:p-6 2xl:p-10">
+      <div className="mx-auto max-w-screen-2xl">
         <CalendarHeader
           currentDate={currentDate}
           viewType={viewType}

@@ -13,7 +13,6 @@ import {
   PencilIcon,
   TrashBinIcon,
   CheckCircleIcon,
-  CloseIcon,
   InfoIcon,
   PillIcon,
 } from '@fe/app/icons';
@@ -35,7 +34,6 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
   event,
   onEdit,
   onRegisterTreatment,
-  onCancel,
   onDelete,
 }) => {
   const { t } = useTranslation('common');
@@ -237,7 +235,7 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
                 <span>{t('calendar.registerTreatment', 'Registra Trattamento')}</span>
               </button>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => onEdit?.(app)}
                   className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white py-3 text-sm font-bold text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
@@ -247,14 +245,14 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
                   <span className="hidden sm:inline">{t('common.edit', 'Modifica')}</span>
                 </button>
 
-                <button
-                  onClick={() => onCancel?.(app)}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/50 py-3 text-sm font-bold text-amber-600 transition-all hover:bg-amber-100/50 dark:border-amber-900/30 dark:bg-amber-900/10 dark:text-amber-500"
-                  title={t('common.cancel', 'Annulla')}
-                >
-                  <CloseIcon className="h-4 w-4" />
-                  <span className="hidden sm:inline">{t('common.cancel', 'Annulla')}</span>
-                </button>
+                {/*<button*/}
+                {/*  onClick={() => onCancel?.(app)}*/}
+                {/*  className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/50 py-3 text-sm font-bold text-amber-600 transition-all hover:bg-amber-100/50 dark:border-amber-900/30 dark:bg-amber-900/10 dark:text-amber-500"*/}
+                {/*  title={t('common.cancel', 'Annulla')}*/}
+                {/*>*/}
+                {/*  <CloseIcon className="h-4 w-4" />*/}
+                {/*  <span className="hidden sm:inline">{t('common.cancel', 'Annulla')}</span>*/}
+                {/*</button>*/}
 
                 <button
                   onClick={() => onDelete?.(app)}

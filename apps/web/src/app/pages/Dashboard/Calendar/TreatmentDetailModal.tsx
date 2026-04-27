@@ -60,13 +60,17 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
     }
   }, [isOpen, event]);
 
-  const isPast = (date: Date) => {
+  const isBeforeTreatment = (date: Date) => {
+    if (!event) return false;
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
-    return d.getTime() < today.getTime();
+    const treatmentDate = new Date(event.date);
+    treatmentDate.setHours(0, 0, 0, 0);
+    return d.getTime() < treatmentDate.getTime();
   };
 
   const handleAdjustDate = (amount: number, unit: 'days' | 'weeks') => {
+    if (!event) return;
     setNextDate((prev) => {
       const newDate = new Date(prev);
       if (unit === 'weeks') {
@@ -75,9 +79,9 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
         newDate.setDate(newDate.getDate() + amount);
       }
 
-      // Don't allow dates in the past
-      if (isPast(newDate)) {
-        return today;
+      // Don't allow dates before the treatment date
+      if (isBeforeTreatment(newDate)) {
+        return new Date(event.date);
       }
       return newDate;
     });
@@ -272,7 +276,7 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleAdjustDate(-1, 'weeks')}
-                  disabled={isPast(new Date(nextDate.getTime() - 7 * 24 * 60 * 60 * 1000))}
+                  disabled={isBeforeTreatment(new Date(nextDate.getTime() - 7 * 24 * 60 * 60 * 1000))}
                   className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-gray-700 transition-all hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                 >
                   -1
@@ -293,7 +297,7 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleAdjustDate(-1, 'days')}
-                  disabled={isPast(new Date(nextDate.getTime() - 24 * 60 * 60 * 1000))}
+                  disabled={isBeforeTreatment(new Date(nextDate.getTime() - 24 * 60 * 60 * 1000))}
                   className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-gray-700 transition-all hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                 >
                   -1
