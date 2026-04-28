@@ -39,11 +39,22 @@ export const getTreatmentSchema = (t: TFunction) =>
     eye: z.nativeEnum(EyeSide, {
       message: t('validation:required', 'Campo obbligatorio'),
     }),
-    typeId: z.number({
-      message: t('validation:required', 'Campo obbligatorio'),
-    }).nullable(),
+    typeId: z
+      .number({
+        required_error: t('validation:required', 'Campo obbligatorio'),
+        invalid_type_error: t('validation:required', 'Campo obbligatorio'),
+      })
+      .nullable()
+      .refine((val) => val !== null && val !== undefined, {
+        message: t('validation:required', 'Campo obbligatorio'),
+      }),
     surgeon: z.string().min(1, { message: t('validation:required', 'Campo obbligatorio') }),
-    drugId: z.string().nullable().optional(),
+    drugId: z.string().nullable().optional().refine(() => {
+      // Potremmo aggiungere una validazione condizionale qui se volessimo
+      // che drugId sia obbligatorio quando isDrugRequired è true,
+      // ma il componente lo gestisce già a livello di UI e il backend lo valida.
+      return true;
+    }),
     untreated: z.boolean(),
     missing: z.boolean(),
     lot: z.string().optional().or(z.literal('')),
@@ -204,8 +215,23 @@ export function TreatmentEditor({
       setDeletingFileIds(new Set());
       setSelectedImageIndex(null);
       setSubmitError(null);
+
+      const dataToReset = initialData ? { ...initialData } : undefined;
+
+      // Se il tipo di trattamento è stato eliminato, forziamo il valore a null
+      // in modo che il campo risulti "vuoto" e la validazione Zod (che ora è .nullable() + .refine())
+      // blocchi il salvataggio finché non viene selezionato un nuovo tipo valido.
+      if (dataToReset && dataToReset.typeDeleted) {
+        dataToReset.typeId = null;
+      }
+
+      // Stessa logica per il farmaco
+      if (dataToReset && dataToReset.drugDeleted) {
+        dataToReset.drugId = 'deleted_drug';
+      }
+
       reset(
-        initialData || {
+        (dataToReset as unknown as TreatmentFormData) || {
           date: new Date(),
           eye: undefined,
           typeId: undefined,
@@ -247,12 +273,12 @@ export function TreatmentEditor({
     const isCurrentInOptions = options.some(o => o.value === mappedCurrentId);
 
     if (!isCurrentInOptions && initialData?.treatmentTypeName) {
-      if (initialData.typeDeleted && mappedCurrentId === 'deleted_type') {
+      if (initialData.typeDeleted) {
         options.push({
           label: `${initialData.treatmentTypeName} (${t('common:removed', 'Rimosso')})`,
           value: 'deleted_type',
         });
-      } else if (!initialData.typeDeleted && currentTypeId) {
+      } else if (currentTypeId) {
         options.push({
           label: initialData.treatmentTypeName,
           value: currentTypeId.toString(),
@@ -274,12 +300,12 @@ export function TreatmentEditor({
     const isCurrentInOptions = options.some(o => o.value === mappedCurrentId);
 
     if (!isCurrentInOptions && initialData?.drugName) {
-      if (initialData.drugDeleted && mappedCurrentId === 'deleted_drug') {
+      if (initialData.drugDeleted) {
         options.push({
           label: `${initialData.drugName} (${t('common:removed', 'Rimosso')})`,
           value: 'deleted_drug',
         });
-      } else if (!initialData.drugDeleted && currentDrugId) {
+      } else if (currentDrugId) {
         options.push({
           label: initialData.drugName,
           value: currentDrugId.toString(),
@@ -345,10 +371,7 @@ export function TreatmentEditor({
         }
 
         if (hasTreatmentConflict) {
-          setSubmitError(t(
-            'treatments:duplicateError',
-            `Ci dispiace, esiste già un trattamento per l'occhio selezionato in questa data per questo paziente.`
-          ));
+          setSubmitError(t('treatments:duplicateError'));
           return;
         }
       }
@@ -367,14 +390,14 @@ export function TreatmentEditor({
         await updateTreatment.mutateAsync({ id: treatmentId, data: payload });
         notifyHelper.success(
           t('common:success', 'Successo'),
-          t('treatments:edit.success', 'Trattamento aggiornato con successo'),
+          t('treatments:edit.success'),
         );
       } else {
         const result = await createTreatment.mutateAsync(payload);
         savedTreatmentId = result.id.toString();
         notifyHelper.success(
           t('common:success', 'Successo'),
-          t('treatments:add.success', 'Trattamento registrato con successo'),
+          t('treatments:add.success'),
         );
       }
 
@@ -455,7 +478,7 @@ export function TreatmentEditor({
               <Alert
                 variant="warning"
                 title={t('common:warning', 'Attenzione')}
-                message={t('treatments:deletedElementsWarning', 'Questo trattamento utilizza un tipo o un farmaco che è stato rimosso. Le informazioni sono conservate per scopi storici.')}
+                message={t('treatments:deletedElementsWarning')}
               />
             )}
             {/* Sezione 1: Informazioni Operative */}
