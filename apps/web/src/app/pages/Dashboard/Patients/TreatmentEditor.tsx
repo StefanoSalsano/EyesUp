@@ -41,8 +41,7 @@ export const getTreatmentSchema = (t: TFunction) =>
     }),
     typeId: z
       .number({
-        required_error: t('validation:required', 'Campo obbligatorio'),
-        invalid_type_error: t('validation:required', 'Campo obbligatorio'),
+        message: t('validation:required', 'Campo obbligatorio'),
       })
       .nullable()
       .refine((val) => val !== null && val !== undefined, {
