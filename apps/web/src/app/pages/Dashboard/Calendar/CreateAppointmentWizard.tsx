@@ -132,6 +132,15 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
   const { data: drugsData } = useDrugs();
   const drugs = drugsData?.pages.flatMap(p => p.data) || [];
 
+  const selectedTreatmentType = treatmentTypes.find((tt) => tt.id === treatmentTypeId);
+
+  useEffect(() => {
+    if (treatmentTypeId && selectedTreatmentType && !selectedTreatmentType.hasDrug) {
+      setDrugId(null);
+      setDrugName(null);
+    }
+  }, [treatmentTypeId, selectedTreatmentType]);
+
   useEffect(() => {
     if (isOpen) {
       if (initialData) {
@@ -327,15 +336,19 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
                 </select>
               </div>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <div className={`transition-all duration-300 ${!selectedTreatmentType?.hasDrug ? 'opacity-50' : ''}`}>
+                <label className={`mb-2 block text-sm font-medium transition-colors ${!selectedTreatmentType?.hasDrug ? 'text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
                   {t('calendar.wizard.drug', 'Farmaco (Opzionale)')}
                 </label>
                 <select
-                  className="focus:border-brand-500 focus:ring-brand-500 w-full rounded-lg border border-gray-300 p-3 outline-none focus:ring-1 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className={`focus:border-brand-500 focus:ring-brand-500 w-full rounded-lg border p-3 outline-none focus:ring-1 transition-all duration-200 ${
+                    !selectedTreatmentType?.hasDrug
+                      ? 'cursor-not-allowed border-gray-200 bg-gray-50/50 text-gray-400 dark:border-gray-800 dark:bg-gray-900/40'
+                      : 'border-gray-300 bg-white text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+                  }`}
                   value={drugId || ''}
                   onChange={(e) => setDrugId(Number(e.target.value) || null)}
-                  disabled={!treatmentTypeId}
+                  disabled={!selectedTreatmentType?.hasDrug}
                 >
                   <option value="">{t('calendar.wizard.noDrugSelected', '-- Nessun Farmaco --')}</option>
                   {drugs.map((d) => (
