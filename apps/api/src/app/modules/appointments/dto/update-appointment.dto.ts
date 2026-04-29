@@ -37,4 +37,9 @@ export class UpdateAppointmentDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @ApiProperty({ required: false, description: 'ID Trattamento collegato' })
+  @IsOptional()
+  @IsInt()
+  treatmentId?: number;
 }

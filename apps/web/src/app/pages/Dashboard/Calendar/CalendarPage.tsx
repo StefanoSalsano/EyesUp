@@ -275,9 +275,9 @@ export const CalendarPage: React.FC = () => {
               date: new Date(app.date),
               eye: app.eye,
               typeId: app.typeId,
-              treatmentTypeName: app.treatmentTypeName,
+              treatmentTypeName: app.treatmentTypeName || undefined,
               drugId: app.drugId?.toString() || null,
-              drugName: app.drugName,
+              drugName: app.drugName || undefined,
             });
             setIsTreatmentEditorOpen(true);
           }}

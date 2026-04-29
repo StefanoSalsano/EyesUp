@@ -59,4 +59,5 @@ export interface UpdateAppointmentDto {
   drugId?: number;
   notes?: string;
   status?: AppointmentStatus;
+  treatmentId?: number;
 }

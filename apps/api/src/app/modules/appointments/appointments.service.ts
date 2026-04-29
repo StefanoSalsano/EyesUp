@@ -133,6 +133,7 @@ export class AppointmentsService {
         ...(dto.typeId !== undefined && { typeId: dto.typeId }),
         ...(dto.drugId !== undefined && { drugId: dto.drugId }),
         ...(dto.notes !== undefined && { notes: dto.notes }),
+        ...(dto.treatmentId !== undefined && { treatmentId: dto.treatmentId }),
       },
       include: { patient: true, treatmentType: true, drug: true },
     });
