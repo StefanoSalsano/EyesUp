@@ -100,7 +100,6 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
                 <Link
                   to={`${ROUTES.PATIENTS}/${event.patientId}`}
                   className="group flex items-center gap-1.5"
-                  onClick={onClose}
                 >
                   <span className="text-lg font-bold text-gray-900 transition-colors group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
                     {event.patientName} {event.patientSurname}

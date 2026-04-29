@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarHeader } from './CalendarHeader';
 import { CalendarMonthView } from './CalendarMonthView';
@@ -8,6 +9,9 @@ import { TreatmentDetailModal } from './TreatmentDetailModal';
 import { CreateAppointmentWizard } from './CreateAppointmentWizard';
 import { TreatmentEditor, TreatmentEditorProps } from '../Patients/TreatmentEditor';
 import { useCalendarQuery } from '@fe/app/hooks/useCalendar';
+import { appointmentsApi } from '@fe/app/api/appointments.api';
+import { getTreatmentApi } from '@fe/app/api/treatments.api';
+import { getPatientByIdApi } from '@fe/app/api/patients.api';
 import { addMonths, addWeeks } from './calendar.utils';
 import { AppointmentStatus } from '@eyesup/contracts';
 import type { AppointmentResponseDto, CalendarTreatmentDto, CreateAppointmentDto } from '@eyesup/contracts';
@@ -30,6 +34,55 @@ export const CalendarPage: React.FC = () => {
   const [isTreatmentEditorOpen, setIsTreatmentEditorOpen] = useState(false);
   const [treatmentInitialData, setTreatmentInitialData] = useState<TreatmentEditorProps['initialData'] | null>(null);
   const [wizardInitialData, setWizardInitialData] = useState<Partial<AppointmentResponseDto> | null>(null);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Effect to load event from URL on mount
+  useEffect(() => {
+    const appointmentId = searchParams.get('appointmentId');
+    const treatmentId = searchParams.get('treatmentId');
+
+    if (appointmentId) {
+      appointmentsApi.getAppointment(Number(appointmentId)).then((app) => {
+        setCurrentDate(new Date(app.date));
+        setSelectedEvent(app);
+        setSelectedEventType('appointment');
+        setIsDetailOpen(true);
+      }).catch(err => console.error('Error loading appointment from URL:', err));
+    } else if (treatmentId) {
+      getTreatmentApi(Number(treatmentId)).then(async (tr) => {
+        if (tr.date) setCurrentDate(new Date(tr.date));
+        
+        // Fetch patient name/surname as it's missing in TreatmentResponseDto but needed for modal
+        try {
+          const patient = await getPatientByIdApi(tr.patientId.toString());
+          setSelectedEvent({
+            ...tr,
+            patientName: patient.name,
+            patientSurname: patient.surname,
+          } as unknown as CalendarTreatmentDto);
+        } catch (err) {
+          console.error('Error loading patient for treatment from URL:', err);
+          setSelectedEvent(tr as unknown as CalendarTreatmentDto);
+        }
+        
+        setSelectedEventType('treatment');
+        setIsDetailOpen(true);
+      }).catch(err => console.error('Error loading treatment from URL:', err));
+    }
+  }, []);
+
+  // Sync state with URL changes (e.g. browser back button)
+  useEffect(() => {
+    const appointmentId = searchParams.get('appointmentId');
+    const treatmentId = searchParams.get('treatmentId');
+
+    if (!appointmentId && !treatmentId && isDetailOpen) {
+      setIsDetailOpen(false);
+      setSelectedEvent(null);
+      setSelectedEventType(null);
+    }
+  }, [searchParams]);
 
   const createMutation = useCreateAppointmentMutation();
   const updateMutation = useUpdateAppointmentMutation();
@@ -91,6 +144,25 @@ export const CalendarPage: React.FC = () => {
     setSelectedEvent(event);
     setSelectedEventType(type);
     setIsDetailOpen(true);
+
+    // Update URL
+    const newParams = new URLSearchParams(searchParams);
+    if (type === 'appointment') {
+      newParams.set('appointmentId', event.id.toString());
+      newParams.delete('treatmentId');
+    } else {
+      newParams.set('treatmentId', event.id.toString());
+      newParams.delete('appointmentId');
+    }
+    setSearchParams(newParams);
+  };
+
+  const handleCloseDetail = () => {
+    setIsDetailOpen(false);
+    const newParams = new URLSearchParams(searchParams);
+    newParams.delete('appointmentId');
+    newParams.delete('treatmentId');
+    setSearchParams(newParams);
   };
 
   const handleSaveWizard = (data: CreateAppointmentDto) => {
@@ -172,13 +244,24 @@ export const CalendarPage: React.FC = () => {
           onClose={() => setIsTreatmentEditorOpen(false)}
           patientId={selectedEvent.patientId}
           initialData={treatmentInitialData || undefined}
+          onSuccess={(treatment) => {
+            if (selectedEventType === 'appointment' && selectedEvent) {
+              updateMutation.mutate({
+                id: (selectedEvent as AppointmentResponseDto).id,
+                data: {
+                  status: AppointmentStatus.COMPLETED,
+                  treatmentId: treatment.id,
+                },
+              });
+            }
+          }}
         />
       )}
 
       {selectedEventType === 'appointment' && (
         <AppointmentDetailModal
           isOpen={isDetailOpen}
-          onClose={() => setIsDetailOpen(false)}
+          onClose={handleCloseDetail}
           event={selectedEvent as AppointmentResponseDto}
           onEdit={(app: AppointmentResponseDto) => {
             setIsDetailOpen(false);
@@ -191,6 +274,10 @@ export const CalendarPage: React.FC = () => {
             setTreatmentInitialData({
               date: new Date(app.date),
               eye: app.eye,
+              typeId: app.typeId,
+              treatmentTypeName: app.treatmentTypeName,
+              drugId: app.drugId?.toString() || null,
+              drugName: app.drugName,
             });
             setIsTreatmentEditorOpen(true);
           }}
@@ -224,7 +311,7 @@ export const CalendarPage: React.FC = () => {
       {selectedEventType === 'treatment' && (
         <TreatmentDetailModal
           isOpen={isDetailOpen}
-          onClose={() => setIsDetailOpen(false)}
+          onClose={handleCloseDetail}
           event={selectedEvent as CalendarTreatmentDto}
           onScheduleNext={(date, eye, typeId, treatmentTypeName, drugId, drugName, timeSlot) => {
             // Apre il wizard con data e occhio preimpostati, se necessario

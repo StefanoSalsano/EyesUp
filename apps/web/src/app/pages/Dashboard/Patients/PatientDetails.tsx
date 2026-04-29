@@ -126,7 +126,7 @@ export function PatientDetails() {
           >
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
-          {t('patients:page.backToList')}
+          {t('patients:page.backTo')}
         </button>
 
         <div className="flex flex-col justify-between gap-6 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm md:flex-row md:items-center dark:border-gray-800 dark:bg-white/5">
@@ -333,7 +333,7 @@ export function PatientDetails() {
         {activeTab === 'treatments' && (
           <PatientTreatmentsTab patientId={patient.id} onEdit={handleEditTreatment} />
         )}
-        
+
         {activeTab === 'consents' && (
           <PatientConsentsTab patientId={Number(patient.id)} />
         )}

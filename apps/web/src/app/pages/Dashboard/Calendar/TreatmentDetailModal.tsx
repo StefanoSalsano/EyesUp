@@ -185,7 +185,6 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
                 <Link
                   to={`${ROUTES.PATIENTS}/${event.patientId}`}
                   className="group flex items-center gap-1.5"
-                  onClick={onClose}
                 >
                   <span className="group-hover:text-brand-600 dark:group-hover:text-brand-400 text-lg font-bold text-gray-900 transition-colors dark:text-white">
                     {event.patientName} {event.patientSurname}
@@ -349,7 +348,6 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <Link
               to={`${ROUTES.PATIENTS}/${event.patientId}?tab=treatments`}
-              onClick={onClose}
               className="flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white py-3 text-sm font-bold text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               <InfoIcon className="h-4 w-4" />

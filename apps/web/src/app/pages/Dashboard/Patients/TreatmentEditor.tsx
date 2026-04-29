@@ -75,6 +75,7 @@ export interface TreatmentEditorProps {
     drugName?: string;
     drugDeleted?: boolean;
   };
+  onSuccess?: (treatment: TreatmentResponseDto) => void;
 }
 
 export function TreatmentEditor({
@@ -83,6 +84,7 @@ export function TreatmentEditor({
   patientId,
   treatmentId,
   initialData,
+  onSuccess,
 }: TreatmentEditorProps) {
   const { t } = useTranslation();
   const createTreatment = useCreateTreatment();
@@ -215,35 +217,35 @@ export function TreatmentEditor({
       setSelectedImageIndex(null);
       setSubmitError(null);
 
-      const dataToReset = initialData ? { ...initialData } : undefined;
+      const defaultValues: TreatmentFormData = {
+        date: new Date(),
+        eye: undefined as unknown as EyeSide,
+        typeId: undefined as unknown as number,
+        drugId: '',
+        surgeon: '',
+        untreated: false,
+        missing: false,
+        lot: '',
+        expirationDate: null,
+        complications: '',
+        notes: '',
+      };
+
+      const dataToReset = initialData ? { ...defaultValues, ...initialData } : defaultValues;
 
       // Se il tipo di trattamento è stato eliminato, forziamo il valore a null
       // in modo che il campo risulti "vuoto" e la validazione Zod (che ora è .nullable() + .refine())
       // blocchi il salvataggio finché non viene selezionato un nuovo tipo valido.
-      if (dataToReset && dataToReset.typeDeleted) {
+      if (initialData?.typeDeleted) {
         dataToReset.typeId = null;
       }
 
       // Stessa logica per il farmaco
-      if (dataToReset && dataToReset.drugDeleted) {
+      if (initialData?.drugDeleted) {
         dataToReset.drugId = 'deleted_drug';
       }
 
-      reset(
-        (dataToReset as unknown as TreatmentFormData) || {
-          date: new Date(),
-          eye: undefined,
-          typeId: undefined,
-          drugId: '',
-          surgeon: '',
-          untreated: false,
-          missing: false,
-          lot: '',
-          expirationDate: null,
-          complications: '',
-          notes: '',
-        },
-      );
+      reset(dataToReset as TreatmentFormData);
     }
   }, [isOpen, initialData, reset]);
 
@@ -384,15 +386,16 @@ export function TreatmentEditor({
         expirationDate: data.expirationDate ? data.expirationDate.toISOString() : null,
       };
 
+      let result;
       let savedTreatmentId = treatmentId;
       if (treatmentId) {
-        await updateTreatment.mutateAsync({ id: treatmentId, data: payload });
+        result = await updateTreatment.mutateAsync({ id: treatmentId, data: payload });
         notifyHelper.success(
           t('common:success', 'Successo'),
           t('treatments:edit.success'),
         );
       } else {
-        const result = await createTreatment.mutateAsync(payload);
+        result = await createTreatment.mutateAsync(payload);
         savedTreatmentId = result.id.toString();
         notifyHelper.success(
           t('common:success', 'Successo'),
@@ -404,6 +407,7 @@ export function TreatmentEditor({
         startUpload(savedTreatmentId, pendingFiles, 'treatment');
       }
 
+      onSuccess?.(result as TreatmentResponseDto);
       onClose();
     } catch (error: unknown) {
       console.error('Failed to save treatment', error);
