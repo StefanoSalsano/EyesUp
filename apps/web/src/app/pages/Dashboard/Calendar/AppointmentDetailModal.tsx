@@ -34,6 +34,7 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
   event,
   onEdit,
   onRegisterTreatment,
+  onCancel,
   onDelete,
 }) => {
   const { t } = useTranslation('common');
@@ -244,14 +245,16 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
                   <span className="hidden sm:inline">{t('common.edit', 'Modifica')}</span>
                 </button>
 
-                {/*<button*/}
-                {/*  onClick={() => onCancel?.(app)}*/}
-                {/*  className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/50 py-3 text-sm font-bold text-amber-600 transition-all hover:bg-amber-100/50 dark:border-amber-900/30 dark:bg-amber-900/10 dark:text-amber-500"*/}
-                {/*  title={t('common.cancel', 'Annulla')}*/}
-                {/*>*/}
-                {/*  <CloseIcon className="h-4 w-4" />*/}
-                {/*  <span className="hidden sm:inline">{t('common.cancel', 'Annulla')}</span>*/}
-                {/*</button>*/}
+                <button
+                  onClick={() => onCancel?.(app)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/50 py-3 text-sm font-bold text-amber-600 transition-all hover:bg-amber-100/50 dark:border-amber-900/30 dark:bg-amber-900/10 dark:text-amber-500"
+                  title={t('common.cancel', 'Annulla')}
+                >
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  <span className="hidden sm:inline">{t('common.cancel', 'Annulla')}</span>
+                </button>
 
                 <button
                   onClick={() => onDelete?.(app)}
