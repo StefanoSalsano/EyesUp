@@ -8,15 +8,14 @@ import { ROUTES } from '@fe/app/router/routes';
 import {
   UserIcon,
   EyeIcon,
-  CalenderIcon,
   InfoIcon,
   WarningIcon,
   PillIcon,
   CheckCircleIcon,
   CloseIcon,
 } from '@fe/app/icons';
-import { formatTimeSlot } from './calendar.utils';
 import { usePatientAppointments } from '@fe/app/hooks/useAppointments';
+import { clsx } from 'clsx';
 
 interface TreatmentDetailModalProps {
   isOpen: boolean;
@@ -152,7 +151,7 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-xl overflow-hidden rounded-4xl p-0">
       {/* Header with Background Accent */}
-      <div className="relative bg-green-50/50 p-8 pb-6 dark:bg-green-500/5">
+      <div className="relative bg-white p-8 pb-6 dark:bg-green-500/5">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-5">
             {/* Date Badge */}
@@ -205,9 +204,25 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
           </div>
 
           {/* Eye & Info */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-100/50 bg-indigo-50/50 text-indigo-500 dark:border-indigo-500/20 dark:bg-indigo-500/10">
+          <div
+            className={clsx('col-span-full rounded-3xl border p-5 shadow-sm', {
+              'border-green-200/60 bg-green-50/30 dark:border-green-900/40 dark:bg-green-500/5':
+                event.eye === EyeSide.LEFT,
+              'border-blue-200 bg-blue-50/30 dark:border-blue-800 dark:bg-blue-900/10':
+                event.eye === EyeSide.RIGHT,
+            })}
+          >
+            <div className="flex items-center gap-4">
+              <div
+                className={clsx(
+                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-50 bg-indigo-50/50 dark:border-indigo-500/20 dark:bg-indigo-500/10',
+                  {
+                    'text-green-500':
+                      event.eye === EyeSide.LEFT,
+                    'text-indigo-500': event.eye === EyeSide.RIGHT,
+                  },
+                )}
+              >
                 <EyeIcon className="h-5 w-5" />
               </div>
               <div>
@@ -222,31 +237,15 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
               </div>
             </div>
           </div>
-
-          <div className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-100/50 bg-teal-50/50 text-teal-600 dark:border-teal-500/20 dark:bg-teal-500/10">
-                <CalenderIcon className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
-                  {t('calendar.wizard.timeSlot', 'Fascia Oraria')}
-                </p>
-                <p className="font-bold text-gray-900 dark:text-white">
-                  {event.timeSlot ? formatTimeSlot(event.timeSlot, t) : '-'}
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Treatment Info Section */}
-        <div className="rounded-3xl border border-green-200/60 bg-green-50/30 p-5 shadow-sm dark:border-green-900/40 dark:bg-green-500/5">
-          <p className="mb-3 text-[10px] font-bold tracking-widest text-green-600 uppercase dark:text-green-400">
+        <div className="rounded-3xl border border-gray-200 bg-gray-50 p-5 shadow-sm dark:border-gray-800 dark:bg-white/5">
+          <p className="mb-3 text-[10px] font-bold tracking-widest text-gray-600 uppercase dark:text-green-400">
             {t('calendar.treatmentType', 'Tipo Trattamento')}
           </p>
           <div className="flex items-start gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-600 text-white shadow-md shadow-green-600/20">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-400 text-white shadow-md shadow-green-600/20">
               <PillIcon className="h-5 w-5" />
             </div>
             <div>
@@ -335,7 +334,6 @@ export const TreatmentDetailModal: React.FC<TreatmentDetailModalProps> = ({
                 event.treatmentTypeName,
                 event.drugId,
                 event.drugName,
-                event.timeSlot,
               );
               onClose();
             }}

@@ -31,8 +31,6 @@ export interface CalendarTreatmentDto {
   eye: EyeSide;
   /** ISO date string */
   date: string;
-  /** Calcolato dal server: date.hour < 13 → MORNING, else AFTERNOON */
-  timeSlot: TimeSlot;
   typeId?: number;
   treatmentTypeName: string | null;
   drugId?: number;

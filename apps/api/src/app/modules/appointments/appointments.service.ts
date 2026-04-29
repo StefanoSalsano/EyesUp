@@ -220,10 +220,6 @@ export class AppointmentsService {
   private mapTreatmentToCalendarDto(
     t: Treatment & { patient: Patient; treatmentType: TreatmentType | null; drug: Drug | null },
   ): CalendarTreatmentDto {
-    // Calcola lo slot in base all'ora del trattamento
-    const hour = t.date ? t.date.getHours() : 0;
-    const timeSlot: TimeSlot = hour < 13 ? TimeSlot.MORNING : TimeSlot.AFTERNOON;
-
     return {
       id: t.id,
       patientId: t.patientId,
@@ -231,7 +227,6 @@ export class AppointmentsService {
       patientSurname: t.patient.surname,
       eye: t.eye as unknown as EyeSide,
       date: t.date ? t.date.toISOString() : new Date().toISOString(),
-      timeSlot,
       typeId: t.typeId,
       treatmentTypeName: t.treatmentType?.name ?? t.treatmentTypeName ?? null,
       drugId: t.drugId,
