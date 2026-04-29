@@ -19,7 +19,7 @@ import { usePatients } from '@fe/app/hooks/usePatients';
 import { useTreatmentTypes } from '@fe/app/hooks/useTreatmentTypes';
 import { useDrugs } from '@fe/app/hooks/useDrugs';
 
-const PatientSelector = ({ value, initialName, onChange, disabled, t }: { value: number | null, initialName?: string | null, onChange: (id: number) => void, disabled?: boolean, t: TFunction }) => {
+const PatientSelector = ({ value, initialName, onChange, disabled, t }: { value: number | null, initialName?: string | null, onChange: (id: number, name?: string, surname?: string) => void, disabled?: boolean, t: TFunction }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -76,7 +76,7 @@ const PatientSelector = ({ value, initialName, onChange, disabled, t }: { value:
               key={p.id}
               className="cursor-pointer p-3 text-sm hover:bg-brand-50 dark:hover:bg-brand-900/20 dark:text-white"
               onClick={() => {
-                onChange(p.id);
+                onChange(p.id, p.name, p.surname);
                 setSearchTerm('');
                 setIsOpen(false);
               }}
@@ -178,6 +178,8 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
   const resetForm = () => {
     setStep(1);
     setPatientId(null);
+    setPatientName(null);
+    setPatientSurname(null);
     setEye(null);
     setBaseDate(new Date().toISOString().split('T')[0]);
     setSkipAmount(0);
@@ -270,7 +272,11 @@ export const CreateAppointmentWizard: React.FC<CreateAppointmentWizardProps> = (
               <PatientSelector
                 value={patientId}
                 initialName={patientName && patientSurname ? `${patientName} ${patientSurname}` : null}
-                onChange={setPatientId}
+                onChange={(id, name, surname) => {
+                  setPatientId(id);
+                  if (name) setPatientName(name);
+                  if (surname) setPatientSurname(surname);
+                }}
                 disabled={!!initialData?.id}
                 t={t}
               />
