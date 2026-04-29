@@ -5,8 +5,10 @@ import {
   updateTreatmentApi,
   getTreatmentFilesApi,
   deleteTreatmentFileApi,
+  deleteTreatmentApi,
 } from '../api/treatments.api';
 import { Pagination, TreatmentResponseDto, TreatmentFileResponseDto } from '@eyesup/contracts';
+import { APPOINTMENTS_CALENDAR_QUERY_KEY } from './useCalendar';
 
 interface UseTreatmentsProps {
   patientId: number;
@@ -41,6 +43,7 @@ export function useCreateTreatment() {
     mutationFn: createTreatmentApi,
     onSuccess: async (_, variables) => {
       await queryClient.invalidateQueries({ queryKey: ['treatments', variables.patientId] });
+      await queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_CALENDAR_QUERY_KEY] });
     },
   });
 }
@@ -51,8 +54,19 @@ export function useUpdateTreatment() {
     mutationFn: ({ id, data }: { id: string; data: Partial<TreatmentResponseDto> }) =>
       updateTreatmentApi(id, data),
     onSuccess: async () => {
-      // We don't have the patientId directly from variables here unless it's in data
       await queryClient.invalidateQueries({ queryKey: ['treatments'] });
+      await queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_CALENDAR_QUERY_KEY] });
+    },
+  });
+}
+
+export function useDeleteTreatment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => deleteTreatmentApi(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['treatments'] });
+      await queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_CALENDAR_QUERY_KEY] });
     },
   });
 }

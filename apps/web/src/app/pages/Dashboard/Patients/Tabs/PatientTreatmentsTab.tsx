@@ -1,13 +1,12 @@
 import { useRef, useEffect, useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTreatments } from '@fe/app/hooks/useTreatments';
+import { useTreatments, useDeleteTreatment } from '@fe/app/hooks/useTreatments';
 import { InfiniteData } from '@tanstack/react-query';
 import { Pagination, TreatmentResponseDto, TreatmentFileResponseDto } from '@eyesup/contracts';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
 import { RowSkeleton } from '@fe/app/helpers/ui/RowSkeleton';
 import Badge from '@fe/app/components/ui/badge/Badge';
 import { Modal } from '@fe/app/components/ui/modal';
-import { deleteTreatmentApi } from '@fe/app/api/treatments.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { useQueryClient } from '@tanstack/react-query';
 import { PillIcon, CalenderIcon, EyeIcon, FileIcon, TrashBinIcon, PencilIcon, CloseIcon, InfoIcon } from '@fe/app/icons';
@@ -28,7 +27,6 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
   const queryClient = useQueryClient();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [treatmentToDelete, setTreatmentToDelete] = useState<TreatmentResponseDto | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const jobsMap = useUploadStore((state) => state.jobs);
   const uploadJobs = useMemo(
@@ -88,17 +86,17 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
     touchStartX.current = null;
   };
 
+  const deleteTreatment = useDeleteTreatment();
+
   const handleDeleteTreatment = async () => {
     if (!treatmentToDelete) return;
 
-    setIsDeleting(true);
     try {
-      await deleteTreatmentApi(treatmentToDelete.id);
+      await deleteTreatment.mutateAsync(treatmentToDelete.id);
       notifyHelper.success(
         t('common:success', 'Successo'),
         t('patients:treatments.deleteSuccess'),
       );
-      queryClient.invalidateQueries({ queryKey: ['treatments', patientId] });
       setIsDeleteModalOpen(false);
       setTreatmentToDelete(null);
     } catch (e) {
@@ -107,8 +105,6 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
         t('common:error', 'Errore'),
         t('patients:treatments.deleteError'),
       );
-    } finally {
-      setIsDeleting(false);
     }
   };
 
@@ -657,7 +653,7 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
       ))}
 
       {/* Confirmation Modal */}
-      <Modal showCloseButton={false} isOpen={isDeleteModalOpen} onClose={() => !isDeleting && setIsDeleteModalOpen(false)} className="m-4 max-w-[500px]">
+      <Modal showCloseButton={false} isOpen={isDeleteModalOpen} onClose={() => !deleteTreatment.isPending && setIsDeleteModalOpen(false)} className="m-4 max-w-[500px]">
         <div className="p-10">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10">
             <TrashBinIcon className="h-8 w-8 text-red-500" />
@@ -672,16 +668,16 @@ export function PatientTreatmentsTab({ patientId, onEdit }: Props) {
             <button
               className="w-full rounded-2xl border border-gray-200 py-4 text-sm font-bold text-gray-500 transition-all hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
               onClick={() => setIsDeleteModalOpen(false)}
-              disabled={isDeleting}
+              disabled={deleteTreatment.isPending}
             >
               {t('common:no')}
             </button>
             <button
               className="w-full rounded-2xl bg-red-600 py-4 text-sm font-bold text-white shadow-lg shadow-red-500/20 transition-all hover:bg-red-700 disabled:opacity-50"
               onClick={handleDeleteTreatment}
-              disabled={isDeleting}
+              disabled={deleteTreatment.isPending}
             >
-              {isDeleting ? t('common:deleting', 'Eliminazione...') : t('common:yes')}
+              {deleteTreatment.isPending ? t('common:deleting', 'Eliminazione...') : t('common:yes')}
             </button>
           </div>
         </div>
