@@ -1,7 +1,7 @@
 export enum EyeSide {
-  none = 'none',
-  left = 'left',
-  right = 'right',
+  NONE = 'none',
+  LEFT = 'left',
+  RIGHT = 'right',
 }
 
 export enum ItemStatus {

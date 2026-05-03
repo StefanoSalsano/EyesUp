@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 // Assume these icons are imported from an icon library
 import {
-  // CalenderIcon,
+  CalenderIcon,
   ChevronDownIcon,
   ItemsIcon,
   PillIcon,
@@ -45,6 +45,11 @@ const AppSidebar: React.FC = () => {
         icon: <UserIcon />,
         name: t('sideBar:patients'),
         path: ROUTES.PATIENTS,
+      },
+      {
+        icon: <CalenderIcon />,
+        name: t('sideBar:calendar', 'Calendar'),
+        path: ROUTES.CALENDAR,
       },
       {
         icon: <PillIcon />,

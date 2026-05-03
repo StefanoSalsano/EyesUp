@@ -18,6 +18,7 @@
     "patientData": "Dati Paziente",
     "errorLoading": "Errore nel caricamento paziente",
     "total_count": "pazienti in totale",
+    "backTo": "Torna indietro",
     "backToList": "Torna alla lista",
     "visitHistory": "Storico visite",
     "noVisits": "Non ci sono visite registrate per questo paziente.",

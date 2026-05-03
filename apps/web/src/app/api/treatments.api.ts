@@ -17,6 +17,11 @@ export async function fetchTreatmentsApi(query: { patientId: number; page?: numb
   return res.data;
 }
 
+export async function getTreatmentApi(id: string | number): Promise<TreatmentResponseDto> {
+  const res = await http.get<TreatmentResponseDto>(`/treatments/${id}`);
+  return res.data;
+}
+
 export async function deleteTreatmentApi(id: string | number): Promise<TreatmentResponseDto> {
   const res = await http.delete<TreatmentResponseDto>(`/treatments/${id}`);
   return res.data;

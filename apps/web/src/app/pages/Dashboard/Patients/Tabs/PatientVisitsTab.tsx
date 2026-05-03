@@ -13,7 +13,7 @@ import Button from '@fe/app/components/ui/button/Button';
 import { deleteVisitApi, updateVisitApi } from '@fe/app/api/visits.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { useQueryClient } from '@tanstack/react-query';
-import { TrashBinIcon, LockIcon, FileIcon, GridIcon } from '@fe/app/icons';
+import { TrashBinIcon, LockIcon, FileIcon, ImageIcon } from '@fe/app/icons';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
 
 interface Props {
@@ -334,38 +334,33 @@ export function PatientVisitsTab({ patientId }: Props) {
                             </div>
                           )}
                         </div>
-
-                        {/* Attachment Indicators */}
-                        {(visit.hasImages || visit.hasDocuments) && (
-                          <div className="mt-1 flex items-center gap-2">
-                            {visit.hasImages && (
-                              <div
-                                className="flex items-center gap-1.5 rounded-full bg-brand-50 px-2 py-0.5 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
-                                title={t('patients:visit.hasImages', 'Contiene immagini')}
-                              >
-                                <GridIcon className="h-3 w-3" />
-                                <span className="text-[9px] font-bold tracking-wider uppercase">
-                                  {t('common:images', 'Immagini')}
-                                </span>
-                              </div>
-                            )}
-                            {visit.hasDocuments && (
-                              <div
-                                className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
-                                title={t('patients:visit.hasDocuments', 'Contiene documenti')}
-                              >
-                                <FileIcon className="h-3 w-3" />
-                                <span className="text-[9px] font-bold tracking-wider uppercase">
-                                  {t('common:documents', 'Documenti')}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        )}
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2 self-center">
+                    <div className="flex shrink-0 items-center gap-3 self-center">
+                      {/* Attachment Indicators */}
+                      {(visit.hasImages || visit.hasDocuments) && (
+                        <div className="flex items-center gap-1.5 mr-1">
+                          {visit.hasImages && (
+                            <div
+                              className="bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 flex h-8 w-8 items-center justify-center rounded-lg"
+                              title={t('patients:visit.hasImages', 'Contiene immagini')}
+                            >
+                              <ImageIcon className="h-4 w-4" />
+                            </div>
+                          )}
+                          {visit.hasDocuments && (
+                            <div
+                              className="bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 flex h-8 w-8 items-center justify-center rounded-lg"
+                              title={t('patients:visit.hasDocuments', 'Contiene documenti')}
+                            >
+                              <FileIcon className="h-4 w-4" />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="bg-gray-100 dark:bg-gray-800 h-8 w-[1px] mx-1"></div>
                       {visit.status === 'draft' && (
                         <button
                           onClick={(e) => {

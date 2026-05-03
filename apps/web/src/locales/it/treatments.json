@@ -5,5 +5,13 @@
     "notes": "Note e Complicanze"
   },
   "trackingDisabledHint": "Tracciabilità disabilitata per eccezione clinica",
-  "noDrugPlaceholder": "Nessun farmaco previsto per questo tipo di trattamento"
+  "noDrugPlaceholder": "Nessun farmaco previsto per questo tipo di trattamento",
+  "duplicateError": "Ci dispiace, esiste già un trattamento per l'occhio selezionato in questa data per questo paziente.",
+  "deletedElementsWarning": "Questo trattamento utilizza un tipo o un farmaco che è stato rimosso. Le informazioni sono conservate per scopi storici.",
+  "add": {
+    "success": "Trattamento registrato con successo"
+  },
+  "edit": {
+    "success": "Trattamento aggiornato con successo"
+  }
 }
