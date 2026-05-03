@@ -11,6 +11,7 @@ import { ItemsVersioningService } from '../items/items-versioning.service';
 import { NotFoundException } from '@nestjs/common';
 import { CreateVisitDto } from './dto/create-visit.dto';
 import * as fs from 'fs/promises';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
 
 jest.mock('fs/promises', () => ({
   unlink: jest.fn(),
@@ -37,6 +38,12 @@ describe('VisitsService', () => {
         ItemsPersistenceService,
         ItemsReorderService,
         ItemsVersioningService,
+        {
+          provide: AuditLogsService,
+          useValue: {
+            createLog: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 

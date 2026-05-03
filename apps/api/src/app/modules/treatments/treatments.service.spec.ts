@@ -4,17 +4,28 @@ import { PrismaService } from '@eyesup/db';
 import { ConfigModule } from '@nestjs/config';
 import { EyeSide } from '@eyesup/contracts';
 import { NotFoundException } from '@nestjs/common';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
 
 describe('TreatmentsService', () => {
   let service: TreatmentsService;
   let db: PrismaService;
   let patientId: number;
   let typeId: number;
+  const userId = 1;
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true })],
-      providers: [TreatmentsService, PrismaService],
+      providers: [
+        TreatmentsService,
+        PrismaService,
+        {
+          provide: AuditLogsService,
+          useValue: {
+            createLog: jest.fn().mockResolvedValue(undefined),
+          },
+        },
+      ],
     }).compile();
 
     service = module.get<TreatmentsService>(TreatmentsService);
@@ -56,10 +67,10 @@ describe('TreatmentsService', () => {
       patientId,
       typeId,
       date: new Date().toISOString(),
-      eye: EyeSide.left,
+      eye: EyeSide.LEFT,
       surgeon: 'Dr. House',
       notes: 'Initial notes',
-    });
+    }, userId);
 
     expect(created.id).toBeDefined();
     expect(created.typeId).toBe(typeId);
@@ -73,7 +84,7 @@ describe('TreatmentsService', () => {
     const updated = await service.update(treatmentId, {
       surgeon: 'Dr. Strange',
       notes: 'Updated notes',
-    });
+    }, userId);
     expect(updated.surgeon).toBe('Dr. Strange');
     expect(updated.notes).toBe('Updated notes');
 
@@ -83,7 +94,7 @@ describe('TreatmentsService', () => {
     expect(list.data.some((t) => t.id === treatmentId)).toBeTruthy();
 
     // DELETE
-    const deleted = await service.remove(treatmentId);
+    const deleted = await service.remove(treatmentId, userId);
     expect(deleted.id).toBe(treatmentId);
 
     // Verify it is deleted
@@ -95,16 +106,16 @@ describe('TreatmentsService', () => {
       const invalidDto = {
         patientId: 999999,
         typeId,
-        eye: EyeSide.right,
+        eye: EyeSide.RIGHT,
       };
-      await expect(service.create(invalidDto)).rejects.toThrow(NotFoundException);
+      await expect(service.create(invalidDto, userId)).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException on updating non-existent treatment', async () => {
       const invalidUpdate = {
         surgeon: 'Nobody',
       };
-      await expect(service.update(999999, invalidUpdate)).rejects.toThrow(NotFoundException);
+      await expect(service.update(999999, invalidUpdate, userId)).rejects.toThrow(NotFoundException);
     });
   });
 });
