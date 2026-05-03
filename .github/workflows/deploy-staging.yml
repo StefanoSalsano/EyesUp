@@ -100,7 +100,7 @@ jobs:
   deploy:
     name: 🚀 Deploy to Staging
     needs: test
-    runs-on: [self-hosted, server-eyesup-staging]
+    runs-on: [self-hosted, eyesup, staging]
 
     # bash -l carica il profilo utente (.profile / .bash_profile)
     # necessario per avere nvm disponibile negli step
