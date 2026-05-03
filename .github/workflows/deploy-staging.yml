@@ -103,7 +103,7 @@ jobs:
     runs-on: [self-hosted, eyesup, staging]
 
     # bash -l carica il profilo utente (.profile / .bash_profile)
-    # necessario per avere nvm disponibile negli step
+    # utile per caricare i path di strumenti come pm2 o caddy
     defaults:
       run:
         shell: bash -l {0}
@@ -120,15 +120,22 @@ jobs:
           chmod 600 .env.staging
           echo "✅ .env.staging creato da secret GitHub"
 
-      # Usa la versione Node specificata in .nvmrc (24.15.0) tramite nvm
-      - name: Use correct Node.js version via nvm
+      - name: Install/Use correct Node.js version via system NVM
         run: |
+          export NVM_DIR="$HOME/.nvm"
+          [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+          
           NODE_VERSION=$(cat .nvmrc)
-          echo "📦 Installing/using Node.js $NODE_VERSION via nvm…"
+          echo "📦 Richiesta versione Node.js: $NODE_VERSION"
+          
           nvm install "$NODE_VERSION"
           nvm use "$NODE_VERSION"
-          node --version
-          npm --version
+          
+          # Rende questa versione disponibile per tutti gli step successivi
+          NODE_PATH=$(dirname $(which node))
+          echo "$NODE_PATH" >> $GITHUB_PATH
+          
+          echo "✅ Node $(node -v) e NPM $(npm -v) pronti."
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
