@@ -1,0 +1,231 @@
+# =============================================================
+# STAGING DEPLOY — PM2 + Caddy (no Docker)
+#
+# Trigger: ogni push sul branch `staging`
+#
+# Pipeline:
+#   1. [test]   → GitHub-hosted runner
+#                 Postgres effimero via `services:`
+#                 pnpm run be:test — se fallisce, blocca il deploy
+#
+#   2. [deploy] → Self-hosted runner (server-eyesup-staging)
+#                 Solo se i test sono verdi
+#                 Build API + Web → prisma migrate → pm2 reload
+#
+# Secret GitHub richiesti:
+#   ENV_STAGING  — contenuto completo del file .env.staging
+#                  (Settings → Secrets → Actions → New repository secret)
+# =============================================================
+
+name: Deploy → Staging
+
+on:
+  push:
+    branches:
+      - staging
+
+permissions:
+  contents: read
+
+# Evita deploy concorrenti sullo stesso ambiente
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+# ==============================================================
+# JOB 1 — BACKEND TESTS (GitHub-hosted, DB effimero)
+# ==============================================================
+jobs:
+  test:
+    name: 🧪 Backend Tests
+    runs-on: ubuntu-24.04
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: eyesup_test
+          POSTGRES_USER: eyesup
+          POSTGRES_PASSWORD: eyesup
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eyesup -d eyesup_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: pnpm prisma generate
+
+      - name: Run Prisma migrations (test DB)
+        env:
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: pnpm prisma migrate deploy
+
+      - name: Run Backend Tests
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: pnpm run be:test
+
+  # ==============================================================
+  # JOB 2 — DEPLOY (Self-hosted runner sul server staging)
+  # ==============================================================
+  deploy:
+    name: 🚀 Deploy to Staging
+    needs: test
+    runs-on: [self-hosted, server-eyesup-staging]
+
+    # bash -l carica il profilo utente (.profile / .bash_profile)
+    # necessario per avere nvm disponibile negli step
+    defaults:
+      run:
+        shell: bash -l {0}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Crea il file .env.staging dal secret GitHub ENV_STAGING.
+      # Il secret deve contenere il testo completo del file .env.staging.
+      - name: Create .env.staging from secret
+        run: |
+          echo "${{ secrets.ENV_STAGING }}" > .env.staging
+          chmod 600 .env.staging
+          echo "✅ .env.staging creato da secret GitHub"
+
+      # Usa la versione Node specificata in .nvmrc (24.15.0) tramite nvm
+      - name: Use correct Node.js version via nvm
+        run: |
+          NODE_VERSION=$(cat .nvmrc)
+          echo "📦 Installing/using Node.js $NODE_VERSION via nvm…"
+          nvm install "$NODE_VERSION"
+          nvm use "$NODE_VERSION"
+          node --version
+          npm --version
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Build API + Web
+      # Le variabili VITE_* vengono lette dall'env file creato sopra
+      # e sono baked nel bundle JS del frontend al momento del build
+      - name: Build application
+        run: |
+          set -a
+          source .env.staging
+          set +a
+
+          echo "🔧 Generating Prisma client…"
+          NX_DAEMON=false pnpm prisma generate
+
+          echo "🏗️  Building API…"
+          NX_DAEMON=false pnpm nx build api
+
+          echo "🌐 Building Web (VITE_API_URL=$VITE_API_URL)…"
+          NX_DAEMON=false pnpm nx build web
+
+      - name: Apply DB migrations
+        run: |
+          set -a
+          source .env.staging
+          set +a
+
+          echo "🗄️  Applying pending migrations…"
+          pnpm prisma migrate deploy
+
+      - name: Restore DB from latest dump
+        run: |
+          set -a
+          source .env.staging
+          set +a
+
+          DUMP_FILE="resources/db-dump/dump.backup"
+          if [ -f "$DUMP_FILE" ]; then
+            echo "📦 Restoring DB from $DUMP_FILE…"
+            PGPASSWORD=$PGPASSWORD pg_restore \
+              -c -v \
+              -h localhost \
+              -U $PGUSER \
+              -d $PGDATABASE \
+              --no-owner --no-privileges \
+              < "$DUMP_FILE"
+            echo "✅ DB restore completed."
+          else
+            echo "::warning title=No Dump Found::$DUMP_FILE non trovato — restore saltato."
+          fi
+
+      # Ricarica PM2 (zero-downtime) o lo avvia se è il primo deploy
+      - name: Reload PM2
+        run: |
+          set -a
+          source .env.staging
+          set +a
+
+          if pm2 describe eyesup-staging > /dev/null 2>&1; then
+            echo "🔄 Reloading existing PM2 process…"
+            pm2 reload ecosystem.config.cjs
+          else
+            echo "🚀 Starting PM2 process for the first time…"
+            pm2 start ecosystem.config.cjs
+          fi
+
+          pm2 save
+
+      - name: Verify API is healthy
+        run: |
+          set -a
+          source .env.staging
+          set +a
+
+          echo "⏳ Waiting for API to be ready…"
+          sleep 8
+
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "http://localhost:${PORT:-3000}/api/health" || echo "000")
+
+          if [ "$STATUS" = "200" ]; then
+            echo "✅ API health check passed (HTTP $STATUS)"
+          else
+            echo "::warning title=Health Check::API ha risposto HTTP $STATUS — verifica con: pm2 logs eyesup-staging"
+          fi
+
+      - name: Write deploy summary
+        run: |
+          echo "## 🚀 Staging Deploy Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Campo | Valore |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Branch** | \`${{ github.ref_name }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Commit** | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Autore** | @${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Stato** | ✅ Completato |" >> $GITHUB_STEP_SUMMARY

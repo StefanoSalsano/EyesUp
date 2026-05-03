@@ -48,6 +48,8 @@ vitest.config.*.timestamp*
 
 # Env
 #.env*
+.env.staging
+.env.production
 
 /generated/prisma
 
