@@ -25,62 +25,84 @@ export const CalendarPage: React.FC = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewType, setViewType] = useState<'month' | 'week'>('month');
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
   // Modals state
   const [isWizardOpen, setIsWizardOpen] = useState(false);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<AppointmentResponseDto | CalendarTreatmentDto | null>(null);
-  const [selectedEventType, setSelectedEventType] = useState<'appointment' | 'treatment' | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<AppointmentResponseDto | null>(null);
   const [isTreatmentEditorOpen, setIsTreatmentEditorOpen] = useState(false);
   const [treatmentInitialData, setTreatmentInitialData] = useState<TreatmentEditorProps['initialData'] | null>(null);
   const [wizardInitialData, setWizardInitialData] = useState<Partial<AppointmentResponseDto> | null>(null);
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  // Synchronously initialize modal state from window.location.search to prevent flicker
+  // This guarantees we read the URL even before React Router is fully ready
+  const [isDetailOpen, setIsDetailOpen] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return !!(params.get('appointmentId') || params.get('treatmentId'));
+  });
 
-  // Effect to load event from URL on mount
+  const [selectedEventType, setSelectedEventType] = useState<'appointment' | 'treatment' | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('appointmentId')) return 'appointment';
+    if (params.get('treatmentId')) return 'treatment';
+    return null;
+  });
+
+  // Unified effect to sync state and fetch event data when URL changes
   useEffect(() => {
     const appointmentId = searchParams.get('appointmentId');
     const treatmentId = searchParams.get('treatmentId');
 
-    if (appointmentId) {
-      appointmentsApi.getAppointment(Number(appointmentId)).then((app) => {
-        setCurrentDate(new Date(app.date));
-        setSelectedEvent(app);
-        setSelectedEventType('appointment');
-        setIsDetailOpen(true);
-      }).catch(err => console.error('Error loading appointment from URL:', err));
-    } else if (treatmentId) {
-      getTreatmentApi(Number(treatmentId)).then(async (tr) => {
-        if (tr.date) setCurrentDate(new Date(tr.date));
-        
-        // Fetch patient name/surname as it's missing in TreatmentResponseDto but needed for modal
-        try {
-          const patient = await getPatientByIdApi(tr.patientId.toString());
-          setSelectedEvent({
-            ...tr,
-            patientName: patient.name,
-            patientSurname: patient.surname,
-          } as unknown as CalendarTreatmentDto);
-        } catch (err) {
-          console.error('Error loading patient for treatment from URL:', err);
-          setSelectedEvent(tr as unknown as CalendarTreatmentDto);
-        }
-        
-        setSelectedEventType('treatment');
-        setIsDetailOpen(true);
-      }).catch(err => console.error('Error loading treatment from URL:', err));
+    // Case 1: No IDs in URL -> close modal
+    if (!appointmentId && !treatmentId) {
+      if (isDetailOpen) {
+        setIsDetailOpen(false);
+        setSelectedEvent(null);
+        setSelectedEventType(null);
+      }
+      return;
     }
-  }, []);
 
-  // Sync state with URL changes (e.g. browser back button)
-  useEffect(() => {
-    const appointmentId = searchParams.get('appointmentId');
-    const treatmentId = searchParams.get('treatmentId');
-
-    if (!appointmentId && !treatmentId && isDetailOpen) {
-      setIsDetailOpen(false);
-      setSelectedEvent(null);
-      setSelectedEventType(null);
+    // Case 2: IDs present -> ensure modal is open IMMEDIATELY, then fetch data
+    if (appointmentId) {
+      setIsDetailOpen(true);
+      setSelectedEventType('appointment');
+      
+      // Only fetch if we don't already have the right event
+      if (selectedEvent?.id !== Number(appointmentId) || selectedEventType !== 'appointment') {
+        appointmentsApi.getAppointment(Number(appointmentId)).then((app) => {
+          setCurrentDate(new Date(app.date));
+          setSelectedEvent(app);
+        }).catch(err => {
+          console.error('Error loading appointment from URL:', err);
+          setIsDetailOpen(false);
+        });
+      }
+    } else if (treatmentId) {
+      setIsDetailOpen(true);
+      setSelectedEventType('treatment');
+      
+      if (selectedEvent?.id !== Number(treatmentId) || selectedEventType !== 'treatment') {
+        getTreatmentApi(Number(treatmentId)).then(async (tr) => {
+          if (tr.date) setCurrentDate(new Date(tr.date));
+          
+          try {
+            const patient = await getPatientByIdApi(tr.patientId.toString());
+            setSelectedEvent({
+              ...tr,
+              patientName: patient.name,
+              patientSurname: patient.surname,
+            } as unknown as CalendarTreatmentDto);
+          } catch (err) {
+            console.error('Error loading patient for treatment from URL:', err);
+            setSelectedEvent(tr as unknown as CalendarTreatmentDto);
+          }
+        }).catch(err => {
+          console.error('Error loading treatment from URL:', err);
+          setIsDetailOpen(false);
+        });
+      }
     }
   }, [searchParams]);
 
