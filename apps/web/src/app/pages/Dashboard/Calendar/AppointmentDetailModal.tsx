@@ -26,13 +26,21 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
   event,
   onEdit,
   onRegisterTreatment,
-  onCancel,
   onDelete,
 }) => {
   const { t } = useTranslation('common');
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+
+  const handleDeleteConfirm = () => {
+    if (event) {
+      onDelete?.(event);
+      setIsDeleteModalOpen(false);
+    }
+  };
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={isOpen}
       onClose={onClose}
       className="w-full max-w-xl overflow-hidden rounded-4xl p-0"
@@ -234,18 +242,7 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
                     </button>
 
                     <button
-                      onClick={() => onCancel?.(event)}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/50 py-3 text-sm font-bold text-amber-600 transition-all hover:bg-amber-100/50 dark:border-amber-900/30 dark:bg-amber-900/10 dark:text-amber-500"
-                      title={t('common.cancel', 'Annulla')}
-                    >
-                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                      <span className="hidden sm:inline">{t('common.cancel', 'Annulla')}</span>
-                    </button>
-
-                    <button
-                      onClick={() => onDelete?.(event)}
+                      onClick={() => setIsDeleteModalOpen(true)}
                       className="flex items-center justify-center rounded-2xl border border-red-100 bg-red-50/50 py-3 text-red-500 transition-all hover:bg-red-100/50 dark:border-red-900/30 dark:bg-red-900/10 dark:text-red-400"
                       title={t('common.delete', 'Elimina')}
                     >
@@ -266,5 +263,35 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
         </>
       )}
     </Modal>
+
+      {/* Confirmation Modal */}
+      <Modal showCloseButton={false} isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} className="m-4 max-w-[500px]">
+        <div className="p-10">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10">
+            <TrashBinIcon className="h-8 w-8 text-red-500" />
+          </div>
+          <h3 className="mb-2 text-center text-2xl font-black text-gray-900 dark:text-white">
+            {t('calendar.deleteConfirmTitle', 'Elimina Appuntamento')}
+          </h3>
+          <p className="mb-8 text-center text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+            {t('calendar.deleteConfirmText', 'Sei sicuro di voler eliminare questo appuntamento? Questa azione non può essere annullata.')}
+          </p>
+          <div className="flex gap-4">
+            <button
+              className="w-full rounded-2xl border border-gray-200 py-4 text-sm font-bold text-gray-500 transition-all hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+              onClick={() => setIsDeleteModalOpen(false)}
+            >
+              {t('common.no', 'No')}
+            </button>
+            <button
+              className="w-full rounded-2xl bg-red-600 py-4 text-sm font-bold text-white shadow-lg shadow-red-500/20 transition-all hover:bg-red-700"
+              onClick={handleDeleteConfirm}
+            >
+              {t('common.yes', 'Sì, elimina')}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </>
   );
 };

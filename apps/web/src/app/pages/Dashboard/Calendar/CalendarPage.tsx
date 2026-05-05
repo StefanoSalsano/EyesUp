@@ -315,17 +315,15 @@ export const CalendarPage: React.FC = () => {
             });
           }}
           onDelete={(app) => {
-            if (window.confirm(t('calendar.deleteConfirm', 'Sei sicuro di voler eliminare questo appuntamento?'))) {
-              deleteMutation.mutate(app.id, {
-                onSuccess: () => {
-                   notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentDeleted', 'Appuntamento eliminato'));
-                   setIsDetailOpen(false);
-                },
-                onError: () => {
-                   notifyHelper.error(t('common:error', 'Errore'), t('calendar.deleteError', 'Errore durante l\'eliminazione'));
-                }
-              });
-            }
+            deleteMutation.mutate(app.id, {
+              onSuccess: () => {
+                 notifyHelper.success(t('common:success', 'Successo'), t('calendar.appointmentDeleted', 'Appuntamento eliminato'));
+                 setIsDetailOpen(false);
+              },
+              onError: () => {
+                 notifyHelper.error(t('common:error', 'Errore'), t('calendar.deleteError', 'Errore durante l\'eliminazione'));
+              }
+            });
           }}
         />
       )}

@@ -31,7 +31,7 @@ import { Pagination, TreatmentResponseDto } from '@eyesup/contracts';
 
 const ALLOW_MULTIPLE_TREATMENTS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_TREATMENTS === 'true';
 
-export const getTreatmentSchema = (t: TFunction) =>
+export const getTreatmentSchema = (t: TFunction, treatmentTypes: { id: number; hasDrug: boolean }[]) =>
   z.object({
     date: z.date({
       message: t('validation:required', 'Campo obbligatorio'),
@@ -48,18 +48,40 @@ export const getTreatmentSchema = (t: TFunction) =>
         message: t('validation:required', 'Campo obbligatorio'),
       }),
     surgeon: z.string().min(1, { message: t('validation:required', 'Campo obbligatorio') }),
-    drugId: z.string().nullable().optional().refine(() => {
-      // Potremmo aggiungere una validazione condizionale qui se volessimo
-      // che drugId sia obbligatorio quando isDrugRequired è true,
-      // ma il componente lo gestisce già a livello di UI e il backend lo valida.
-      return true;
-    }),
+    drugId: z.string().nullable().optional(),
     untreated: z.boolean(),
     missing: z.boolean(),
     lot: z.string().optional().or(z.literal('')),
     expirationDate: z.date().optional().nullable(),
     complications: z.string().optional().or(z.literal('')),
     notes: z.string().optional().or(z.literal('')),
+  }).superRefine((data, ctx) => {
+    if (data.typeId !== null && data.typeId !== undefined) {
+      const selectedType = treatmentTypes.find((type) => type.id === data.typeId);
+      if (selectedType?.hasDrug && !data.untreated && !data.missing) {
+        if (!data.drugId || data.drugId === 'deleted_drug') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation:required', 'Campo obbligatorio'),
+            path: ['drugId'],
+          });
+        }
+        if (!data.lot) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation:required', 'Campo obbligatorio'),
+            path: ['lot'],
+          });
+        }
+        if (!data.expirationDate) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation:required', 'Campo obbligatorio'),
+            path: ['expirationDate'],
+          });
+        }
+      }
+    }
   });
 
 export type TreatmentFormData = z.infer<ReturnType<typeof getTreatmentSchema>>;
@@ -96,7 +118,7 @@ export function TreatmentEditor({
   const { data: treatmentTypesData, isLoading: isLoadingTypes } = useTreatmentTypes();
   const allTreatmentTypes = useMemo(() => treatmentTypesData?.pages.flatMap((p) => p.data) || [], [treatmentTypesData]);
 
-  const treatmentSchema = useMemo(() => getTreatmentSchema(t), [t]);
+  const treatmentSchema = useMemo(() => getTreatmentSchema(t, allTreatmentTypes), [t, allTreatmentTypes]);
   const queryClient = useQueryClient();
 
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
@@ -636,6 +658,8 @@ export function TreatmentEditor({
                             defaultDate={field.value || undefined}
                             onChange={(dates) => field.onChange(dates[0] || null)}
                             placeholder="dd/mm/yyyy"
+                            error={!!errors.expirationDate}
+                            hint={errors.expirationDate?.message}
                           />
                         )}
                       />

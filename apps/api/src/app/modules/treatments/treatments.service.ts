@@ -116,6 +116,11 @@ export class TreatmentsService {
       const treatmentType = await this.db.prisma.treatmentType.findUnique({ where: { id: dto.typeId } });
       if (treatmentType) {
         treatmentTypeName = treatmentType.name;
+        if (treatmentType.hasDrug && !dto.untreated && !dto.missing) {
+          if (!dto.drugId || !dto.lot || !dto.expirationDate) {
+            throw new BadRequestException('Il farmaco, il lotto e la data di scadenza sono obbligatori per questo tipo di trattamento.');
+          }
+        }
       }
     }
 
@@ -178,6 +183,22 @@ export class TreatmentsService {
           throw new BadRequestException(
             `Ci dispiace, esiste già un trattamento per l'occhio ${targetEye} in questa data per questo paziente.`,
           );
+        }
+      }
+    }
+
+    const targetTypeId = dto.typeId !== undefined ? dto.typeId : treatment.typeId;
+    const targetUntreated = dto.untreated !== undefined ? dto.untreated : treatment.untreated;
+    const targetMissing = dto.missing !== undefined ? dto.missing : treatment.missing;
+    const targetDrugId = dto.drugId !== undefined ? dto.drugId : treatment.drugId;
+    const targetLot = dto.lot !== undefined ? dto.lot : treatment.lot;
+    const targetExpirationDate = dto.expirationDate !== undefined ? dto.expirationDate : treatment.expirationDate;
+
+    if (targetTypeId) {
+      const targetTreatmentType = await this.db.prisma.treatmentType.findUnique({ where: { id: targetTypeId } });
+      if (targetTreatmentType?.hasDrug && !targetUntreated && !targetMissing) {
+        if (!targetDrugId || !targetLot || !targetExpirationDate) {
+          throw new BadRequestException('Il farmaco, il lotto e la data di scadenza sono obbligatori per questo tipo di trattamento.');
         }
       }
     }
