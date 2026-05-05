@@ -84,7 +84,7 @@ export function ItemsList() {
     if (!isReorderMode && data?.items) {
       setLocalItems(data.items);
     }
-  }, [data]);
+  }, [data, isReorderMode]);
   const { t } = useTranslation();
 
   function toggleDropdown() {
@@ -121,6 +121,19 @@ export function ItemsList() {
   const handleSaveOrder = async () => {
     try {
       const ids = localItems.map((i) => i.id);
+      
+      // Ottimistico: aggiorniamo la cache localmente in modo da non dover aspettare il refetch
+      queryClient.setQueryData(
+        ['itemDefsTree', templateVersionId, 'ACTIVE', debouncedItem, debouncedValue],
+        (oldData: any) => {
+          if (!oldData) return oldData;
+          return {
+            ...oldData,
+            items: localItems,
+          };
+        }
+      );
+
       await reorderItemsApi(ids);
       notifyHelper.success(t('items:reorder.title'), t('items:reorder.success'));
       setIsReorderMode(false);

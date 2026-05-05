@@ -58,6 +58,9 @@ describe('DrugsService', () => {
           useValue: {
             prisma: {
               drug: mockDrugModel,
+              treatment: {
+                updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+              },
             },
           },
         },
