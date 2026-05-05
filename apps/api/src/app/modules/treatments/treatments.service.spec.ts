@@ -11,6 +11,7 @@ describe('TreatmentsService', () => {
   let db: PrismaService;
   let patientId: number;
   let typeId: number;
+  let drugId: number;
   const userId = 1;
 
   beforeAll(async () => {
@@ -48,13 +49,28 @@ describe('TreatmentsService', () => {
     });
     patientId = patient.id;
 
-    const treatmentType = await db.prisma.treatmentType.findFirst();
-    typeId = treatmentType ? treatmentType.id : 1;
+    let treatmentType = await db.prisma.treatmentType.findFirst({
+      where: { hasDrug: true },
+    });
+    if (!treatmentType) {
+      treatmentType = await db.prisma.treatmentType.create({
+        data: { name: 'Test Type', hasDrug: true },
+      });
+    }
+    typeId = treatmentType.id;
+
+    let drug = await db.prisma.drug.findFirst();
+    if (!drug) {
+      drug = await db.prisma.drug.create({
+        data: { name: 'Test Drug', brand: 'Test Brand' },
+      });
+    }
+    drugId = drug.id;
   });
 
   afterAll(async () => {
     // Delete the dummy patient
-    await db.prisma.patient.delete({ where: { id: patientId } });
+    await db.prisma.patient.delete({ where: { id: patientId } }).catch(() => { /* empty */ });
   });
 
   it('should be defined', () => {
@@ -66,6 +82,9 @@ describe('TreatmentsService', () => {
     const created = await service.create({
       patientId,
       typeId,
+      drugId,
+      lot: 'LOT123',
+      expirationDate: new Date(Date.now() + 100000000).toISOString(),
       date: new Date().toISOString(),
       eye: EyeSide.LEFT,
       surgeon: 'Dr. House',
@@ -87,6 +106,7 @@ describe('TreatmentsService', () => {
     }, userId);
     expect(updated.surgeon).toBe('Dr. Strange');
     expect(updated.notes).toBe('Updated notes');
+
 
     // LIST
     const list = await service.findAll({ patientId });
