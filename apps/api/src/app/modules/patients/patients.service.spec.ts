@@ -10,7 +10,7 @@ describe('PatientsService', () => {
   let service: PatientsService;
   let patientId: number;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true })],
       providers: [

@@ -108,5 +108,53 @@ export async function seedUsers(prisma: PrismaClient) {
     },
   });
 
-  console.log('✅ 3 utenti creati con le loro build (USR-001/002). Totale build: 50 BLD + 3 USR = 53');
+  await prisma.user.upsert({
+    where: { email: 'rccfrc00@gmail.com' },
+    update: {
+      passwordHash,
+      role: 'admin',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+    },
+    create: {
+      email: 'rccfrc00@gmail.com',
+      passwordHash,
+      role: 'admin',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+      build: { connect: { id: userBuild2.id } },
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'lcerri84@gmail.com' },
+    update: {
+      passwordHash,
+      role: 'admin',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+    },
+    create: {
+      email: 'lcerri84@gmail.com',
+      passwordHash,
+      role: 'admin',
+      name: faker.person.firstName(),
+      surname: faker.person.lastName(),
+      title: 'dott',
+      info: faker.lorem.sentence(),
+      avatar: faker.image.avatar(),
+      build: { connect: { id: userBuild2.id } },
+    },
+  });
+
+  console.log('✅ 5 utenti creati con le loro build (USR-001/002). Totale build: 50 BLD + 3 USR = 53');
 }
