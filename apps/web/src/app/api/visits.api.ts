@@ -20,8 +20,8 @@ export async function fetchVisitsApi(query: VisitListQueryDto): Promise<Paginati
   return res.data;
 }
 
-export async function getVisitByIdApi(id: string): Promise<VisitResponseDto> {
-  const res = await http.get<VisitResponseDto>(`/visits/${id}`);
+export async function getVisitByIdApi(id: string): Promise<VisitDetailsResponseDto> {
+  const res = await http.get<VisitDetailsResponseDto>(`/visits/${id}`);
   return res.data;
 }
 

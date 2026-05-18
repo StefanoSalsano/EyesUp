@@ -38,8 +38,12 @@ import { AiAssistant } from '@fe/app/pages/Dashboard/AiAssistant/AiAssistant';
 import { TreatmentTypesList } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypesList';
 import { TreatmentTypeCreate } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypeCreate';
 import { TreatmentTypeEdit } from '@fe/app/pages/Dashboard/TreatmentTypes/TreatmentTypeEdit';
+import { DiagnosticTypesList } from '@fe/app/pages/Dashboard/DiagnosticTypes/DiagnosticTypesList';
+import { DiagnosticTypeCreate } from '@fe/app/pages/Dashboard/DiagnosticTypes/DiagnosticTypeCreate';
+import { DiagnosticTypeEdit } from '@fe/app/pages/Dashboard/DiagnosticTypes/DiagnosticTypeEdit';
 import { AiAssistantTwo } from '@fe/app/pages/Dashboard/AiAssistantTwo/AiAssistantTwo';
 import { CalendarPage } from '@fe/app/pages/Dashboard/Calendar/CalendarPage';
+import { AuditPage } from '@fe/app/pages/Dashboard/Audit/AuditPage';
 
 export const router = createBrowserRouter(
   [
@@ -125,7 +129,12 @@ export const router = createBrowserRouter(
         { path: `${ROUTES.TREATMENT_TYPES}/create`, element: <TreatmentTypeCreate /> },
         { path: `${ROUTES.TREATMENT_TYPES}/edit/:id`, element: <TreatmentTypeEdit /> },
 
+        { path: ROUTES.DIAGNOSTIC_TYPES, element: <DiagnosticTypesList /> },
+        { path: `${ROUTES.DIAGNOSTIC_TYPES}/create`, element: <DiagnosticTypeCreate /> },
+        { path: `${ROUTES.DIAGNOSTIC_TYPES}/edit/:id`, element: <DiagnosticTypeEdit /> },
+
         { path: ROUTES.CALENDAR, element: <CalendarPage /> },
+        { path: ROUTES.AUDIT, element: <AuditPage /> },
       ],
     },
 

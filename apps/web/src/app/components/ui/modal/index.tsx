@@ -58,7 +58,6 @@ export const Modal: React.FC<ModalProps> = ({
       {!isFullscreen && (
         <div
           className="fixed inset-0 h-full w-full bg-gray-400/50 backdrop-blur-[32px]"
-          onClick={onClose}
         ></div>
       )}
       <div ref={modalRef} className={`${contentClasses} ${className}`} onClick={(e) => e.stopPropagation()}>

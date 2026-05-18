@@ -174,6 +174,14 @@ export async function importValues(prisma: PrismaClient, legacyItemIdToItemDefId
     // default: come prima
     let dataJson: any = rawDataJson;
     let metaJson: any = null;
+    let isPersistent = false;
+
+    const itemLabel = await getItemLabel(itemDefId);
+
+    // Imposta persistenza per DIABETE TIPO I e II sotto FAMILIARE
+    if (itemLabel === 'FAMILIARE' && (label === 'DIABETE TIPO I' || label === 'DIABETE TIPO II')) {
+      isPersistent = true;
+    }
 
     // picker: crea metaJson SOLO se dataJson ha valori
     if (type === 'picker' && hasDataJson(rawDataJson)) {
@@ -191,7 +199,6 @@ export async function importValues(prisma: PrismaClient, legacyItemIdToItemDefId
       if (normalized) dataJson = normalized;
 
       // BCVA PER LONTANO: aggiungi extras + rows
-      const itemLabel = await getItemLabel(itemDefId);
       if (itemLabel === BCVA_ITEM_LABEL) {
         metaJson.extras = [
           { key: 'extra1', label: 'Grado di disabilità visiva', type: 'string' },
@@ -223,6 +230,7 @@ export async function importValues(prisma: PrismaClient, legacyItemIdToItemDefId
         interval,
         dataJson,
         metaJson,
+        isPersistent,
       },
       update: {
         legacyId,
@@ -234,6 +242,7 @@ export async function importValues(prisma: PrismaClient, legacyItemIdToItemDefId
         interval,
         dataJson,
         metaJson,
+        isPersistent,
       },
     });
 

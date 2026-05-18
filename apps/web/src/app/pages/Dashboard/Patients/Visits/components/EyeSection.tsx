@@ -90,7 +90,31 @@ export const EyeSection = ({ title, values, definitions, side, renderValue }: Ey
                 </div>
               )}
 
-              <div className="flex-1 text-sm leading-6">{renderValue(def, val)}</div>
+              <div className="flex-1 text-sm leading-6">
+                {renderValue(def, val)}
+                {def.isPersistent && val.updatedAt && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-sky-50 text-sky-500 ring-1 ring-sky-500/10 ring-inset dark:bg-sky-900/20">
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M12 2a10 10 0 0 1 10 10M12 2a10 10 0 0 0-10 10M12 22a10 10 0 0 0 10-10M12 22a10 10 0 0 1-10-10" />
+                        <circle cx="12" cy="12" r="3" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <span className="text-[11px] font-medium text-sky-600 opacity-80 dark:text-sky-400">
+                      {t('patients:visit.isPersistentBadge')} • {t('lastUpdate')}: {new Date(val.updatedAt).toLocaleDateString()} {new Date(val.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           );
         })}

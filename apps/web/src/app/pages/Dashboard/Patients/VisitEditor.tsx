@@ -43,7 +43,7 @@ interface VisitEditorProps {
  *   - checkbutton_year/text: `${id}_${eye}_bool` + `${id}_${eye}_text`
  *   - note:               `${id}_${eye}_text`
  */
-function getValidationErrors(
+export function getValidationErrors(
   nodes: ItemTreeNodeDto[],
   values: Record<string, string | number | boolean>,
 ): ValidationErrors {
@@ -339,13 +339,15 @@ export function VisitEditor({
       setLoading(true);
 
       // ── Validazione campi obbligatori ────────────────────────────────────────
-      const errors = getValidationErrors(tree, values);
-      if (errors.missingValues.length > 0) {
-        setValidationErrors(errors);
-        setLoading(false);
-        return;
+      if (status === 'closed') {
+        const errors = getValidationErrors(tree, values);
+        if (errors.missingValues.length > 0) {
+          setValidationErrors(errors);
+          setLoading(false);
+          return;
+        }
+        setValidationErrors({ missingValues: [], missingNodes: [] });
       }
-      setValidationErrors({ missingValues: [], missingNodes: [] });
       // ────────────────────────────────────────────────────────────────────────
 
       const aggregatedValues: Record<

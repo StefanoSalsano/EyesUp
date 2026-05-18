@@ -11,6 +11,7 @@ enum EyeSide {
   none
   left
   right
+  both
 }
 
 enum ItemStatus {
@@ -168,11 +169,12 @@ model Patient {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  visits         Visit[]
-  clinicalValues ClinicalValue[]
-  treatments     Treatment[]
-  consents       PatientConsent[]
-  appointments   Appointment[]
+  visits               Visit[]
+  clinicalValues       ClinicalValue[]
+  treatments           Treatment[]
+  consents             PatientConsent[]
+  appointments         Appointment[]
+  diagnosticActivities DiagnosticActivity[]
 
   @@index([buildId])
   @@map("patients")
@@ -368,7 +370,7 @@ model Drug {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  treatments  Treatment[]
+  treatments   Treatment[]
   appointments Appointment[]
 
   @@index([name])
@@ -383,7 +385,7 @@ model TreatmentType {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  treatments  Treatment[]
+  treatments   Treatment[]
   appointments Appointment[]
 
   @@index([name])
@@ -447,15 +449,14 @@ model TreatmentFile {
   @@map("treatment_files")
 }
 
-
 model Appointment {
   id        Int     @id @default(autoincrement())
   patientId Int     @map("patient_id")
   patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
-  eye      EyeSide           // left | right
+  eye      EyeSide // left | right
   date     DateTime          @db.Date
-  timeSlot TimeSlot          // MORNING | AFTERNOON
+  timeSlot TimeSlot // MORNING | AFTERNOON
   status   AppointmentStatus @default(SCHEDULED)
 
   // Collegamento opzionale al Treatment generato
@@ -465,8 +466,8 @@ model Appointment {
   typeId        Int?           @map("type_id")
   treatmentType TreatmentType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
 
-  drugId    Int?    @map("drug_id")
-  drug      Drug?   @relation(fields: [drugId], references: [id], onDelete: SetNull)
+  drugId Int?  @map("drug_id")
+  drug   Drug? @relation(fields: [drugId], references: [id], onDelete: SetNull)
 
   notes String? @db.Text
 
@@ -517,4 +518,61 @@ model PatientConsent {
   @@unique([patientId, type])
   @@index([patientId])
   @@map("patient_consents")
+}
+
+model DiagnosticType {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  diagnosticActivities DiagnosticActivity[]
+
+  @@index([name])
+  @@map("diagnostic_types")
+}
+
+model DiagnosticActivity {
+  id        Int     @id @default(autoincrement())
+  patientId Int     @map("patient_id")
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  typeId         Int?            @map("type_id")
+  diagnosticType DiagnosticType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+
+  // Snapshot
+  diagnosticTypeName String? @map("diagnostic_types_name") @db.VarChar(255)
+
+  date     DateTime? @db.Timestamptz(6)
+  eye      EyeSide   @default(none)
+  operator String?   @db.VarChar(255)
+  report   String?   @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  files DiagnosticActivityFile[]
+
+  @@index([patientId])
+  @@index([typeId])
+  @@map("diagnostic_activities")
+}
+
+model DiagnosticActivityFile {
+  id                   Int                @id @default(autoincrement())
+  diagnosticActivityId Int                @map("diagnostic_activity_id")
+  diagnosticActivity   DiagnosticActivity @relation(fields: [diagnosticActivityId], references: [id], onDelete: Cascade)
+
+  filename String  @db.VarChar(255)
+  type     String  @db.VarChar(50)
+  mimetype String? @db.VarChar(50)
+  path     String  @db.VarChar(500)
+  size     Int?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([diagnosticActivityId])
+  @@map("diagnostic_activity_files")
 }

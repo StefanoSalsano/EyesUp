@@ -6,7 +6,7 @@ import { VisitDetailsResponseDto, PatientResponseDto, ItemTreeNodeDto } from '@e
 import Badge from '@fe/app/components/ui/badge/Badge';
 import classNames from 'classnames';
 import { VisitItemRenderer } from './components';
-import { VisitEditor } from '../VisitEditor';
+import { VisitEditor, getValidationErrors } from '../VisitEditor';
 import { useVisitFiles } from '@fe/app/hooks/useVisitFiles';
 import { getStorageUrl } from '@fe/app/api/http/axios';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
@@ -216,6 +216,19 @@ export function PatientVisitDetails() {
 
   const handleCloseVisit = async () => {
     setIsClosing(true);
+    
+    // Validate mandatory fields
+    const errors = getValidationErrors(template.items, editorInitialValues);
+    if (errors.missingValues.length > 0) {
+      notifyHelper.error(
+        t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti'),
+        t('patients:visit.missingRequiredText', 'Compila tutti i campi obbligatori prima di chiudere la visita.')
+      );
+      setIsClosing(false);
+      setIsCloseModalOpen(false);
+      return;
+    }
+
     try {
       await updateVisitApi(String(visitInfo.id), { status: 'closed' });
       notifyHelper.success(
@@ -610,7 +623,6 @@ export function PatientVisitDetails() {
       {selectedImageIndex !== null && images[selectedImageIndex] && (
         <div
           className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-gray-900/95 p-4 backdrop-blur-md transition-all duration-300"
-          onClick={() => setSelectedImageIndex(null)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
