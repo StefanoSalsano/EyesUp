@@ -1,0 +1,149 @@
+# =============================================================
+# CI — Development Branch
+#
+# Trigger: ogni push e pull request sul branch `development`
+#
+# Pipeline:
+#   1. [build]  → Genera il Prisma client e compila l'API
+#   2. [test]   → Postgres effimero via `services:`
+#                 pnpm run be:test:ci — fallisce in caso di errore
+#
+# Nessun deploy. Questo workflow serve esclusivamente come
+# gate di qualità per il branch di sviluppo attivo.
+#
+# Secret GitHub richiesti: nessuno
+# (la DATABASE_URL è hard-coded verso il container effimero)
+# =============================================================
+
+name: CI — Development
+
+on:
+  push:
+    branches:
+      - development
+  pull_request:
+    branches:
+      - development
+
+permissions:
+  contents: read
+
+# Cancella run precedenti per la stessa branch/PR (risparmia minuti)
+concurrency:
+  group: ci-development-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ==============================================================
+  # JOB 1 — BUILD
+  # ==============================================================
+  build:
+    name: 🏗️ Build API
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: pnpm prisma generate
+
+      - name: Build API
+        env:
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: NX_DAEMON=false pnpm nx build api
+
+  # ==============================================================
+  # JOB 2 — BACKEND TESTS (Postgres effimero)
+  # ==============================================================
+  test:
+    name: 🧪 Backend Tests
+    runs-on: ubuntu-24.04
+    needs: build
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: eyesup_test
+          POSTGRES_USER: eyesup
+          POSTGRES_PASSWORD: eyesup
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eyesup -d eyesup_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Restore pnpm store cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: pnpm prisma generate
+
+      - name: Run Prisma migrations (test DB)
+        env:
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: pnpm prisma migrate deploy
+
+      - name: Run Backend Tests
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://eyesup:eyesup@localhost:5432/eyesup_test?schema=public
+        run: pnpm run be:test:ci
+
+      - name: Write CI summary
+        if: always()
+        run: |
+          echo "## 🧪 CI — Development Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Campo | Valore |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Branch** | \`${{ github.ref_name }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Commit** | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Autore** | @${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Evento** | \`${{ github.event_name }}\` |" >> $GITHUB_STEP_SUMMARY
