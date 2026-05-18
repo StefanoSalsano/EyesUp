@@ -20,19 +20,6 @@ EyesUp è una piattaforma clinica ad alte prestazioni per la gestione ambulatori
 
 ---
 
-## 📚 Documentazione
-
-| Documento | Descrizione |
-|-----------|-------------|
-| [CONTEXT.md](docs/CONTEXT.md) | Dominio clinico e obiettivi del prodotto |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architettura tecnica e scelte progettuali |
-| [DATA_MODEL.md](docs/DATA_MODEL.md) | Schema dati e modello Prisma |
-| [DEVELOPMENT_GUIDELINES.md](docs/DEVELOPMENT_GUIDELINES.md) | Convenzioni e linee guida per lo sviluppo |
-| [DECISIONS.md](docs/DECISIONS.md) | Log delle decisioni architetturali (ADR) |
-| [FLOWS.md](docs/FLOWS.md) | Flussi applicativi chiave |
-
----
-
 ## 🛠 Tech Stack
 
 ### Backend
