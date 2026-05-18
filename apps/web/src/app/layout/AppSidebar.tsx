@@ -11,6 +11,8 @@ import {
   ListIcon,
   ChatIcon,
   TaskIcon,
+  TableIcon,
+  EyeIcon,
 } from '../icons';
 import { useSidebar } from '../context/SidebarContext';
 import { useTranslation } from 'react-i18next';
@@ -62,9 +64,19 @@ const AppSidebar: React.FC = () => {
         path: ROUTES.ITEMS,
       },
       {
+        icon: <TableIcon />,
+        name: t('sideBar:audit', 'Audit'),
+        path: ROUTES.AUDIT,
+      },
+      {
         icon: <TaskIcon />,
         name: t('sideBar:treatmentTypes'),
         path: ROUTES.TREATMENT_TYPES,
+      },
+      {
+        icon: <EyeIcon />,
+        name: t('sideBar:diagnosticTypes', 'Tipo di diagnosi'),
+        path: ROUTES.DIAGNOSTIC_TYPES,
       },
       {
         icon: <ListIcon />,

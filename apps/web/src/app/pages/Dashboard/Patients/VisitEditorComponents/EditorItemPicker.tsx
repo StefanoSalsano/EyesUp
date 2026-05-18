@@ -6,6 +6,30 @@ import Input from '@fe/app/components/form/input/InputField';
 import classNames from 'classnames';
 import { EditorProps } from './types';
 
+const formatNumericSign = (valStr: string | number): string => {
+  if (valStr === undefined || valStr === null) return '';
+  const str = String(valStr).trim();
+  if (str === '') return str;
+  if (str.startsWith('+')) return str;
+  const num = Number(str.replace(',', '.'));
+  if (!isNaN(num) && num > 0) {
+    return `+${str}`;
+  }
+  return str;
+};
+
+const sortKeysNumerically = (keys: string[]): string[] => {
+  return [...keys].sort((a, b) => {
+    const numA = Number(a.replace(',', '.'));
+    const numB = Number(b.replace(',', '.'));
+    
+    if (!isNaN(numA) && !isNaN(numB)) {
+      return numA - numB;
+    }
+    return a.localeCompare(b);
+  });
+};
+
 interface PickerExtra {
   key: string;
   label: string;
@@ -56,7 +80,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
         console.error('Error parsing dataJson', e);
       }
 
-      const keys = Object.keys(mapping);
+      const keys = sortKeysNumerically(Object.keys(mapping));
       const metaJson = def.metaJson as PickerMeta; // Cast for easier access
 
       // Helper to update value
@@ -94,7 +118,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
                   const valStr = mapping[k];
                   const parts = valStr ? valStr.split('|') : [];
                   const displayVal = parts[index] || valStr || k;
-                  return { value: k, label: displayVal };
+                  return { value: k, label: formatNumericSign(displayVal) };
                 }),
               ];
 
@@ -153,9 +177,9 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
 
         options = [
           { value: '', label: `— ${t('common:none')} —` },
-          ...Object.keys(mapping).map((k) => ({
+          ...sortKeysNumerically(Object.keys(mapping)).map((k) => ({
             value: k,
-            label: mapping[k] || k,
+            label: formatNumericSign(mapping[k] || k),
           })),
         ];
       } catch (e) {
@@ -208,7 +232,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
 
       for (let i = def.min * factor; i <= def.max * factor; i += def.interval * factor) {
         const val = (i / factor).toFixed(precision); // Keep precision
-        options.push({ value: val, label: val });
+        options.push({ value: val, label: formatNumericSign(val) });
       }
 
       return (

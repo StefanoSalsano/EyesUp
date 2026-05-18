@@ -897,7 +897,6 @@ export function TreatmentEditor({
     {selectedImageIndex !== null && images[selectedImageIndex] && (
       <div
         className="animate-in fade-in fixed inset-0 z-99999 flex items-center justify-center bg-gray-900/95 p-4 backdrop-blur-md transition-all duration-300"
-        onClick={() => setSelectedImageIndex(null)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >

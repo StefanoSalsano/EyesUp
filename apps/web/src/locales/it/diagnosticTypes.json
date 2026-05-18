@@ -1,0 +1,9 @@
+{
+  "total": "Totale",
+  "notFound": "Nessun tipo di diagnosi trovata.",
+  "deleteTitle": "Elimina Tipo di Diagnosi",
+  "deleteConfirm": "Sei sicuro di voler eliminare il tipo di diagnosi <b>{{name}}</b>?",
+  "createTitle": "Nuovo Tipo Diagnosi",
+  "addLabel": "Aggiungi Tipo Diagnosi",
+  "editTitle": "Modifica Tipo Diagnosi"
+}

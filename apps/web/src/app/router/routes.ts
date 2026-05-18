@@ -10,8 +10,10 @@ export const ROUTES = {
   ITEMS: '/items',
   DRUGS: '/drugs',
   TREATMENT_TYPES: '/treatment-types',
+  DIAGNOSTIC_TYPES: '/diagnostic-types',
   LOGS: '/logs',
   CONFIRM_EMAIL: '/confirm-email',
   AI_ASSISTANT: '/ai-assistant',
   AI_ASSISTANT_TWO: '/ai-assistant-two',
+  AUDIT: '/audit',
 };

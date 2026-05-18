@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import { uploadVisitFilesApi } from '../api/visits.api';
 import { uploadTreatmentFilesApi } from '../api/treatments.api';
+import { uploadDiagnosticActivityFilesApi } from '../api/diagnostic-activities.api';
 
 export type UploadStatus = 'idle' | 'uploading' | 'success' | 'error';
-export type UploadMode = 'visit' | 'treatment';
+export type UploadMode = 'visit' | 'treatment' | 'diagnostic_activity';
 
 export interface UploadJob {
   id: string; // unique ID for the set of files
@@ -68,8 +69,10 @@ export const useUploadStore = create<UploadStore>((set) => ({
 
       if (mode === 'visit') {
         await uploadVisitFilesApi(targetId, files);
-      } else {
+      } else if (mode === 'treatment') {
         await uploadTreatmentFilesApi(targetId, files);
+      } else {
+        await uploadDiagnosticActivityFilesApi(targetId, files);
       }
       
       clearInterval(progressInterval);

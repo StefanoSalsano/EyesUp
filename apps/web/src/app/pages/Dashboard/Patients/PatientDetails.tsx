@@ -2,23 +2,23 @@ import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom';
 import { PatientResponseDto } from '@eyesup/contracts';
 import Button from '../../../components/ui/button/Button';
 import PageMeta from '../../../components/common/PageMeta';
-import { PatientVisitsTab } from './Tabs/PatientVisitsTab';
-import { PatientTreatmentsTab } from './Tabs/PatientTreatmentsTab';
+import { PatientTimelineTab } from './Tabs/PatientTimelineTab';
 import { PatientConsentsTab } from './Tabs/PatientConsentsTab';
 import { useState } from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { ListIcon, PageIcon, DocsIcon } from '../../../icons';
+import { ListIcon, DocsIcon } from '../../../icons';
 import { ROUTES } from '@fe/app/router/routes';
 import Badge from '../../../components/ui/badge/Badge';
 import { VisitEditor } from './VisitEditor';
 import { useQueryClient, InfiniteData } from '@tanstack/react-query';
-import { Pagination, VisitResponseDto, TreatmentResponseDto } from '@eyesup/contracts';
+import { Pagination, VisitResponseDto, TreatmentResponseDto, DiagnosticActivityResponseDto } from '@eyesup/contracts';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { getLastVisitPersistentValuesApi, getLatestTemplateApi } from '@fe/app/api/visits.api';
 import { Dropdown } from '@fe/app/components/ui/dropdown/Dropdown';
 import { DropdownItem } from '@fe/app/components/ui/dropdown/DropdownItem';
 import { TreatmentEditor } from './TreatmentEditor';
+import { DiagnosticActivityEditor } from './DiagnosticActivityEditor';
 
 // Flag per disabilitare il limite di una visita al giorno (utile per i test, da configurare nell'env)
 const ALLOW_MULTIPLE_VISITS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_VISITS === 'true';
@@ -26,8 +26,10 @@ const ALLOW_MULTIPLE_VISITS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_VISITS
 export function PatientDetails() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const tabParam = searchParams.get('tab') as 'visits' | 'treatments' | 'consents';
-  const [activeTab, setActiveTab] = useState<'visits' | 'treatments' | 'consents'>(tabParam || 'visits');
+  const tabParam = searchParams.get('tab') as 'timeline' | 'consents';
+  const [activeTab, setActiveTab] = useState<'timeline' | 'consents'>(
+    (tabParam === 'timeline' || tabParam === 'consents') ? tabParam : 'timeline'
+  );
   const [isVisitEditorOpen, setIsVisitEditorOpen] = useState(false);
   const [persistentInitialValues, setPersistentInitialValues] = useState<
     Record<string, string | number | boolean>
@@ -35,6 +37,8 @@ export function PatientDetails() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isTreatmentModalOpen, setIsTreatmentModalOpen] = useState(false);
   const [editingTreatment, setEditingTreatment] = useState<TreatmentResponseDto | null>(null);
+  const [isDiagnosticActivityModalOpen, setIsDiagnosticActivityModalOpen] = useState(false);
+  const [editingDiagnosticActivity, setEditingDiagnosticActivity] = useState<DiagnosticActivityResponseDto | null>(null);
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -99,6 +103,16 @@ export function PatientDetails() {
   const handleCloseTreatmentModal = () => {
     setIsTreatmentModalOpen(false);
     setEditingTreatment(null);
+  };
+
+  const handleEditDiagnosticActivity = (activity: DiagnosticActivityResponseDto) => {
+    setEditingDiagnosticActivity(activity);
+    setIsDiagnosticActivityModalOpen(true);
+  };
+
+  const handleCloseDiagnosticActivityModal = () => {
+    setIsDiagnosticActivityModalOpen(false);
+    setEditingDiagnosticActivity(null);
   };
 
   // No loading/error handling needed inside component with loaders (usually)
@@ -278,6 +292,14 @@ export function PatientDetails() {
                 >
                   {t('patients:page.recordTreatment')}
                 </DropdownItem>
+                <DropdownItem
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    setIsDiagnosticActivityModalOpen(true);
+                  }}
+                >
+                  {t('patients:page.newDiagnosticActivity', 'Crea attività diagnostica')}
+                </DropdownItem>
               </Dropdown>
             </div>
           </div>
@@ -288,28 +310,16 @@ export function PatientDetails() {
       <div className="mb-6 border-b border-gray-200 dark:border-gray-800">
         <div className="flex gap-6">
           <button
-            onClick={() => setActiveTab('visits')}
+            onClick={() => setActiveTab('timeline')}
             className={classNames(
               'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold capitalize transition-all',
-              activeTab === 'visits'
+              activeTab === 'timeline'
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
             )}
           >
             <ListIcon className={'text-[20px]'} />
-            {t('visits', 'Visite')}
-          </button>
-          <button
-            onClick={() => setActiveTab('treatments')}
-            className={classNames(
-              'items-center gap-2 flex border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
-              activeTab === 'treatments'
-                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
-            )}
-          >
-            <PageIcon className={'text-[20px]'} />
-            {t('treatments', 'Trattamenti')}
+            {t('timeline', 'Timeline')}
           </button>
           <button
             onClick={() => setActiveTab('consents')}
@@ -328,11 +338,7 @@ export function PatientDetails() {
 
       {/* Tab Content */}
       <div className="min-h-[400px]">
-        {activeTab === 'visits' && <PatientVisitsTab patientId={patient.id} />}
-
-        {activeTab === 'treatments' && (
-          <PatientTreatmentsTab patientId={patient.id} onEdit={handleEditTreatment} />
-        )}
+        {activeTab === 'timeline' && <PatientTimelineTab patientId={patient.id} onEditTreatment={handleEditTreatment} onEditDiagnosis={handleEditDiagnosticActivity} />}
 
         {activeTab === 'consents' && (
           <PatientConsentsTab patientId={Number(patient.id)} />
@@ -379,6 +385,28 @@ export function PatientDetails() {
               }
             : undefined
         }
+      />
+      <DiagnosticActivityEditor
+        isOpen={isDiagnosticActivityModalOpen}
+        onClose={handleCloseDiagnosticActivityModal}
+        patientId={Number(patient.id)}
+        activityId={editingDiagnosticActivity?.id?.toString()}
+        initialData={
+          editingDiagnosticActivity
+            ? {
+                date: new Date(editingDiagnosticActivity.date || editingDiagnosticActivity.createdAt),
+                eye: editingDiagnosticActivity.eye,
+                typeId: editingDiagnosticActivity.typeId,
+                operator: editingDiagnosticActivity.operator || '',
+                report: editingDiagnosticActivity.report || '',
+                typeDeleted: editingDiagnosticActivity.typeDeleted ?? undefined,
+                diagnosticTypeName: editingDiagnosticActivity.diagnosticTypeName ?? undefined,
+              }
+            : undefined
+        }
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['diagnostic-activities', Number(patient.id)] });
+        }}
       />
     </>
   );

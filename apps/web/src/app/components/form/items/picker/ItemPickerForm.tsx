@@ -100,46 +100,7 @@ function createPickerLabel(s: string[]): string {
   return label;
 }
 
-/** BCVA PER LONTANO extras mapping */
-const BCVA_ITEM_LABEL = 'BCVA PER LONTANO';
-function isBcvaItemLabel(itemLabel: string) {
-  return (itemLabel ?? '').trim().toUpperCase().includes(BCVA_ITEM_LABEL);
-}
 
-function bcvaExtras(): PickerExtra[] {
-  return [
-    { key: 'extra1', label: 'Grado di disabilità visiva', type: 'string' },
-    { key: 'extra2', label: 'Score', type: 'number' },
-  ];
-}
-
-function bcvaGradeAndScore(key: string): { grade: string; score: number } {
-  const v = normalizeNumber(key);
-
-  if (v >= 1.3 && v <= 1.5) return { grade: "CECITA'", score: 4 };
-  if (v >= 1.1 && v <= 1.2) return { grade: 'SEVERA', score: 3 };
-  if (v >= 0.6 && v <= 1.0) return { grade: 'MODERATA', score: 2 };
-  if (v >= 0.4 && v <= 0.5) return { grade: 'LIEVE', score: 1 };
-  if (v <= 0.3) return { grade: 'ASSENTE', score: 0 };
-
-  return { grade: '', score: 0 };
-}
-
-function applyBcvaToConfig(cfg: PickerConfig): PickerConfig {
-  const ex = bcvaExtras();
-  const rows = cfg.rows.map((r) => {
-    const { grade, score } = bcvaGradeAndScore(r.key);
-    return {
-      ...r,
-      extras: {
-        ...(r.extras ?? {}),
-        extra1: grade,
-        extra2: score,
-      },
-    };
-  });
-  return { ...cfg, extras: ex, rows };
-}
 
 /** draft per input numerici (per modificare liberamente) */
 function getDraft(
@@ -177,7 +138,6 @@ const EMPTY_STATE: ItemPickerFormState = {
 
 function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
   const itemLabel = item?.label ?? '';
-  const bcva = isBcvaItemLabel(itemLabel);
 
   return {
     itemLabel,
@@ -258,7 +218,7 @@ function mapItemToState(item: ItemTreeNodeDto): ItemPickerFormState {
                 id: generateId(),
                 label: v.label ?? '',
                 type: 'picker_advanced' as const,
-                config: bcva ? applyBcvaToConfig(cfg) : cfg,
+                config: cfg,
                 isPersistent: v.isPersistent ?? false,
                 isRequired: v.isRequired ?? false,
               };
@@ -427,17 +387,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
     }
   }, [mode, initialData]);
 
-  /** se cambia itemLabel e diventa BCVA, forza extras+valori SOLO sugli advanced */
-  useEffect(() => {
-    if (!isBcvaItemLabel(form.itemLabel)) return;
-    setForm((p) => ({
-      ...p,
-      values: p.values.map((v) => {
-        if (v.type !== 'picker_advanced') return v;
-        return { ...v, config: applyBcvaToConfig(v.config) };
-      }),
-    }));
-  }, [form.itemLabel]);
+
 
   /** ---- setters ---- */
   function setItemLabel(v: string) {
@@ -461,9 +411,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                 id: generateId(),
                 label: '',
                 type: 'picker_advanced',
-                config: isBcvaItemLabel(p.itemLabel)
-                  ? applyBcvaToConfig(emptyPickerConfig())
-                  : emptyPickerConfig(),
+                config: emptyPickerConfig(),
               },
       ],
     }));
@@ -517,13 +465,12 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       values: p.values.map((v, i) => {
         if (i !== index || v.type !== 'picker_advanced') return v;
         const nextCfg = { ...v.config, ...patch };
-        return { ...v, config: isBcvaItemLabel(p.itemLabel) ? applyBcvaToConfig(nextCfg) : nextCfg };
+        return { ...v, config: nextCfg };
       }),
     }));
   }
 
   function regenPickerRows(index: number) {
-    const bcva = isBcvaItemLabel(form.itemLabel);
 
     setForm((p) => ({
       ...p,
@@ -554,7 +501,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
         });
 
         const nextCfg = { ...v.config, rows: nextRows };
-        return { ...v, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
+        return { ...v, config: nextCfg };
       }),
     }));
   }
@@ -740,20 +687,21 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
       } else {
         navigate('/items');
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
       let message = e instanceof Error ? e.message : 'Errore inatteso';
 
-      const backendMessage = e?.response?.data?.message;
-      if (backendMessage) {
-        message = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+      // Gestione sicura dell'errore Axios/Backend
+      const errorData = (e as { response?: { data?: { message?: string | string[] } } })?.response?.data;
+      if (errorData?.message) {
+        message = Array.isArray(errorData.message) ? errorData.message[0] : errorData.message;
       }
 
       notifyHelper.error(mode === 'edit' ? t('items:edit.title') : t('items:add.title'), message);
     }
   }
 
-  const bcva = isBcvaItemLabel(form.itemLabel);
+
 
   return (
     <Form onSubmit={onSubmit} className="space-y-8 bg-white dark:bg-transparent">
@@ -835,7 +783,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         updateValue(index, {
                           type: 'picker_advanced',
                           label: currentLabel,
-                          config: bcva ? applyBcvaToConfig(cfg) : cfg,
+                          config: cfg,
                         });
                       }
 
@@ -863,7 +811,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                         <ValueAdvancedConfig
                           index={index}
                           config={v.config}
-                          bcva={bcva}
+                          bcva={false}
                           draft={getDraft(index, v.config, drafts)}
                           errors={ve}
                           setDrafts={setDrafts}
@@ -885,7 +833,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                   cols: [...(r.cols ?? []), ''].slice(0, 4),
                                 }));
                                 const nextCfg = { ...vva.config, rows: nextRows };
-                                return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
+                                return { ...vva, config: nextCfg };
                               }),
                             }));
                           }}
@@ -902,7 +850,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                   cols: (r.cols ?? []).slice(0, Math.max(1, vva.config.columns.length - 1)),
                                 }));
                                 const nextCfg = { ...vva.config, rows: nextRows };
-                                return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
+                                return { ...vva, config: nextCfg };
                               }),
                             }));
                           }}
@@ -922,7 +870,7 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                                   return { ...r, cols: cols.slice(0, 4) };
                                 });
                                 const nextCfg = { ...vva.config, rows: nextRows };
-                                return { ...vva, config: bcva ? applyBcvaToConfig(nextCfg) : nextCfg };
+                                return { ...vva, config: nextCfg };
                               }),
                             }));
                           }}
@@ -975,13 +923,11 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                             }));
                           }}
                           onChangeExtraLabel={(ei, value) => {
-                            if (bcva) return;
                             const next = v.config.extras.slice();
                             next[ei] = { ...next[ei], label: value };
                             updatePickerConfig(index, { extras: next });
                           }}
                           onChangeExtraType={(ei, nextType) => {
-                            if (bcva) return;
 
                             const next = v.config.extras.slice();
                             const ex = next[ei];
@@ -1025,7 +971,6 @@ export function ItemPickerForm({ mode, itemId, initialData }: ItemPickerFormProp
                             }));
                           }}
                           onChangeExtra={(ri, extraKey, rawValue) => {
-                            if (bcva) return;
 
                             const ex = v.config.extras.find((x) => x.key === extraKey);
                             const val = ex?.type === 'number' ? normalizeNumber(rawValue) : rawValue;

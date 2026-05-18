@@ -15,5 +15,8 @@ export * from './drug/drug.types';
 export * from './treatment/treatment.dto';
 export * from './treatment/treatment-file.dto';
 export * from './treatment-type/treatment-type.dto';
+export * from './diagnostic-type/diagnostic-type.dto';
+export * from './diagnostic-activity/diagnostic-activity.dto';
+export * from './diagnostic-activity/diagnostic-activity-file.dto';
 export * from './audit-log';
 export * from './appointment/appointment.dto';

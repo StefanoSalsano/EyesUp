@@ -2,6 +2,18 @@ import { ItemTreeNodeDto, ClinicalValueResponseDto, ValueDefDto } from '@eyesup/
 import { useTranslation } from 'react-i18next';
 import { EyeSection } from './EyeSection';
 
+const formatNumericSign = (valStr: string | number): string => {
+  if (valStr === undefined || valStr === null) return '';
+  const str = String(valStr).trim();
+  if (str === '') return str;
+  if (str.startsWith('+')) return str;
+  const num = Number(str.replace(',', '.'));
+  if (!isNaN(num) && num > 0) {
+    return `+${str}`;
+  }
+  return str;
+};
+
 interface VisitItemPickerProps {
   node: ItemTreeNodeDto;
   values: ClinicalValueResponseDto[];
@@ -94,7 +106,7 @@ export const VisitItemPicker = ({ node, values, onEdit }: VisitItemPickerProps) 
                   {label}
                 </span>
                 <span className="font-normal text-gray-700 dark:text-gray-300">
-                  {displayValues[index] || '-'}
+                  {displayValues[index] ? formatNumericSign(displayValues[index]) : '-'}
                 </span>
               </div>
             ))}
@@ -130,7 +142,7 @@ export const VisitItemPicker = ({ node, values, onEdit }: VisitItemPickerProps) 
 
     return (
       <span className="font-medium text-gray-900 dark:text-white">
-        {def.label}:{key && <span className="ml-1 font-normal text-gray-700 dark:text-gray-300">{key}</span>}
+        {def.label}:{key && <span className="ml-1 font-normal text-gray-700 dark:text-gray-300">{formatNumericSign(key)}</span>}
       </span>
     );
   };

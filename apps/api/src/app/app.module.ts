@@ -18,6 +18,9 @@ import { TreatmentsModule } from './modules/treatments/treatments.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { TreatmentTypesModule } from './modules/treatment-types/treatment-types.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { DiagnosticTypesModule } from './modules/diagnostic-types/diagnostic-types.module';
+import { DiagnosticActivitiesModule } from './modules/diagnostic-activities/diagnostic-activities.module';
 
 registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates'));
 
@@ -36,6 +39,9 @@ registerHbsPartials(join(process.cwd(), 'apps/api/src/app/modules/mail/templates
     TreatmentTypesModule,
     AuditLogsModule,
     AppointmentsModule,
+    AuditModule,
+    DiagnosticTypesModule,
+    DiagnosticActivitiesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

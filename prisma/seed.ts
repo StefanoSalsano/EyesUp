@@ -5,6 +5,7 @@ import { importUsers } from './importers/users.import';
 import { seedUsers } from './seeds/users.seed';
 import { seedDrugs } from './seeds/drugs.seed';
 import { seedTreatmentTypes } from './seeds/treatment-types.seed';
+import { seedDiagnosticTypes } from './seeds/diagnostic-types.seed';
 
 import { importPatients } from './importers/patients.import';
 import { importVisits } from './importers/visits.import';
@@ -47,6 +48,9 @@ async function main() {
 
   // 4.6) treatment types
   await seedTreatmentTypes(prisma);
+
+  // 4.7) diagnostic types
+  await seedDiagnosticTypes(prisma);
 
   // 5) items (creates TemplateVersion)
   const { legacyIdToItemDefId, templateVersionId } = await importItems(prisma);

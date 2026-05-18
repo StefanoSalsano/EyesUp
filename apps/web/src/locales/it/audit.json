@@ -1,0 +1,25 @@
+{
+  "title": "Audit",
+  "searchPlaceholder": "Cerca un valore clinico (es. Miopia, Diabete...)",
+  "noResults": "Nessun risultato trovato per i filtri selezionati.",
+  "exportCsv": "Esporta CSV",
+  "loading": "Caricamento in corso...",
+  "selectedFilters": "Filtri selezionati:",
+  "columns": {
+    "patient": "Paziente",
+    "name": "Nome",
+    "surname": "Cognome",
+    "gender": "Genere",
+    "fiscalCode": "Codice Fiscale",
+    "birthDate": "Data di nascita",
+    "email": "Email",
+    "phone": "Telefono",
+    "results": "Risultati"
+  },
+  "patients": "pazienti",
+  "genders": {
+    "male": "Maschio",
+    "female": "Femmina",
+    "other": "Altro"
+  }
+}

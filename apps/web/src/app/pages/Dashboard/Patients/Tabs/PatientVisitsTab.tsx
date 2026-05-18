@@ -10,8 +10,9 @@ import Badge from '@fe/app/components/ui/badge/Badge';
 import { useState } from 'react';
 import { Modal } from '@fe/app/components/ui/modal';
 import Button from '@fe/app/components/ui/button/Button';
-import { deleteVisitApi, updateVisitApi } from '@fe/app/api/visits.api';
+import { deleteVisitApi, updateVisitApi, getVisitByIdApi } from '@fe/app/api/visits.api';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { getValidationErrors } from '../VisitEditor';
 import { useQueryClient } from '@tanstack/react-query';
 import { TrashBinIcon, LockIcon, FileIcon, ImageIcon } from '@fe/app/icons';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
@@ -79,6 +80,36 @@ export function PatientVisitsTab({ patientId }: Props) {
 
     setIsClosing(true);
     try {
+      // Validate mandatory fields before closing
+      const detail = await getVisitByIdApi(String(visitToClose.id));
+      const initVals: Record<string, string | number | boolean> = {};
+      
+      detail.values.forEach((v) => {
+        const key = `${v.valueDefId}_${v.eye || 'none'}`;
+        const hasMultiple = v.valBool != null && (v.valText != null || v.valNum != null);
+        if (hasMultiple) {
+          if (v.valBool != null) initVals[`${key}_bool`] = v.valBool;
+          if (v.valText != null) initVals[`${key}_text`] = v.valText;
+          if (v.valNum != null) initVals[`${key}_num`] = v.valNum;
+          initVals[key] = v.valText ?? v.valNum ?? (v.valBool as boolean);
+        } else {
+          if (v.valBool != null) initVals[key] = v.valBool;
+          if (v.valText != null) initVals[key] = v.valText;
+          if (v.valNum != null) initVals[key] = v.valNum;
+        }
+      });
+      
+      const errors = getValidationErrors(detail.template.items, initVals);
+      if (errors.missingValues.length > 0) {
+        notifyHelper.error(
+          t('patients:visit.missingRequiredTitle', 'Campi obbligatori mancanti'),
+          t('patients:visit.missingRequiredText', 'Compila tutti i campi obbligatori prima di chiudere la visita.')
+        );
+        setIsClosing(false);
+        setIsCloseModalOpen(false);
+        return;
+      }
+
       await updateVisitApi(String(visitToClose.id), { status: 'closed' });
       notifyHelper.success(
         t('success', 'Successo'),
