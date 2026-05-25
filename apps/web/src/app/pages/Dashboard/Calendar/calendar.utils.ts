@@ -29,6 +29,14 @@ export const isSameDay = (d1: Date, d2: Date) => {
   );
 };
 
+// Helper to get local date as YYYY-MM-DD string without timezone shifts
+export const formatDateStr = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 // Get the first day of the week (Monday)
 export const getStartOfWeek = (date: Date): Date => {
   const d = new Date(date);
@@ -122,6 +130,13 @@ export const groupEventsForDay = (
       treatments: [],
     },
     [EyeSide.NONE]: {
+      slots: {
+        [TimeSlot.MORNING]: { appointments: [] },
+        [TimeSlot.AFTERNOON]: { appointments: [] },
+      },
+      treatments: [],
+    },
+    [EyeSide.BOTH]: {
       slots: {
         [TimeSlot.MORNING]: { appointments: [] },
         [TimeSlot.AFTERNOON]: { appointments: [] },

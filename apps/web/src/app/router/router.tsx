@@ -43,6 +43,7 @@ import { DiagnosticTypeCreate } from '@fe/app/pages/Dashboard/DiagnosticTypes/Di
 import { DiagnosticTypeEdit } from '@fe/app/pages/Dashboard/DiagnosticTypes/DiagnosticTypeEdit';
 import { AiAssistantTwo } from '@fe/app/pages/Dashboard/AiAssistantTwo/AiAssistantTwo';
 import { CalendarPage } from '@fe/app/pages/Dashboard/Calendar/CalendarPage';
+import { TherapeuticPlanPage } from '@fe/app/pages/Dashboard/Calendar/TherapeuticPlanPage';
 import { AuditPage } from '@fe/app/pages/Dashboard/Audit/AuditPage';
 
 export const router = createBrowserRouter(
@@ -134,6 +135,7 @@ export const router = createBrowserRouter(
         { path: `${ROUTES.DIAGNOSTIC_TYPES}/edit/:id`, element: <DiagnosticTypeEdit /> },
 
         { path: ROUTES.CALENDAR, element: <CalendarPage /> },
+        { path: ROUTES.CALENDAR_NEW_PLAN, element: <TherapeuticPlanPage /> },
         { path: ROUTES.AUDIT, element: <AuditPage /> },
       ],
     },

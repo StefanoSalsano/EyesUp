@@ -14,6 +14,7 @@ import { notifyHelper } from '@fe/app/helpers/notify.helper';
 import { TFunction } from 'i18next';
 import { EyeSide } from '@eyesup/contracts';
 import { useTreatmentTypes } from '@fe/app/hooks/useTreatmentTypes';
+import { formatDateStr } from '../Calendar/calendar.utils';
 import Select from '@fe/app/components/form/Select';
 import Input from '@fe/app/components/form/input/InputField';
 import Checkbox from '@fe/app/components/form/input/Checkbox';
@@ -375,7 +376,7 @@ export function TreatmentEditor({
         });
 
         let hasTreatmentConflict = false;
-        const targetDateStr = data.date.toISOString().split('T')[0];
+        const targetDateStr = formatDateStr(data.date);
 
         for (const [, treatmentsData] of queries) {
           if (treatmentsData && treatmentsData.pages) {

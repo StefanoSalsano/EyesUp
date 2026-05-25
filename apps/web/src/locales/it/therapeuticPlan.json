@@ -1,0 +1,78 @@
+{
+  "dayAppointmentForm": {
+    "alreadyPlanned": "Già in piano per questo giorno",
+    "addAnother": "+ Aggiungi un altro per questo giorno",
+    "timeSlot": "Fascia Oraria",
+    "plannedTreatment": "Trattamento Pianificato",
+    "drug": "Farmaco",
+    "noTreatment": "— Nessun trattamento —",
+    "noDrug": "— Nessun farmaco —",
+    "notes": "Note",
+    "notesPlaceholder": "Note per questo appuntamento...",
+    "remove": "Rimuovi",
+    "cancel": "Annulla",
+    "updateAppointment": "Aggiorna Appuntamento",
+    "addToPlan": "Aggiungi al Piano"
+  },
+  "eyeCalendar": {
+    "appointments": "appunt.",
+    "selectPatientFirst": "Seleziona prima un paziente"
+  },
+  "patientTherapeuticPlanTab": {
+    "futurePlan": "Piano Terapeutico Futuro",
+    "plannedFrom": "Appuntamenti pianificati dal {{date}}",
+    "newPlan": "Nuovo Piano",
+    "printPlan": "Stampa Piano",
+    "noAppointments": "Nessun appuntamento pianificato",
+    "createPlanHint": "Crea un nuovo piano terapeutico per questo paziente",
+    "appointmentsCount": "appuntamenti",
+    "appointmentsCountSingle": "appuntamento",
+    "noAppointmentsOd": "Nessun appuntamento OD pianificato",
+    "noAppointmentsOs": "Nessun appuntamento OS pianificato"
+  },
+  "therapeuticPlanList": {
+    "emptyPlan": "Piano vuoto",
+    "emptyPlanHint": "Clicca su un giorno nei calendari per aggiungere un appuntamento",
+    "totalPlan": "Piano totale:",
+    "total": "totali",
+    "totals": "totali"
+  },
+  "therapeuticPlanPage": {
+    "title": "Nuovo Piano Terapeutico",
+    "description": "Pianifica appuntamenti terapeutici per entrambi gli occhi",
+    "headerTitle": "Piano Terapeutico",
+    "headerDescription": "Pianifica più appuntamenti per entrambi gli occhi di un paziente",
+    "savePlan": "Salva Piano",
+    "saveAndPrint": "Salva e Stampa",
+    "patient": "Paziente",
+    "cfNotAvailable": "CF non disponibile",
+    "legend": {
+      "grayBadge": "Badge grigio = appuntamenti esistenti (tutti i pazienti)",
+      "blueDots": "Puntini blu = appuntamenti OD nel piano",
+      "greenDots": "Puntini verdi = appuntamenti OS nel piano"
+    },
+    "notifications": {
+      "saveWithWarnings": "Piano salvato con avvisi",
+      "createdAndFailed": "{{createdCount}} appuntamenti creati, {{failedCount}} falliti.",
+      "planSaved": "Piano terapeutico salvato",
+      "createdSuccess": "{{count}} appuntamenti creati con successo.",
+      "error": "Errore",
+      "saveError": "Errore durante il salvataggio del piano terapeutico."
+    }
+  },
+  "therapeuticPlanPdf": {
+    "title": "PIANO TERAPEUTICO",
+    "subtitle": "Programmazione appuntamenti oftalmologici",
+    "generatedAt": "Generato il",
+    "patient": "PAZIENTE",
+    "odLabel": "OD — Occhio Destro",
+    "osLabel": "OS — Occhio Sinistro",
+    "totalAppointments": "Totale appuntamenti",
+    "date": "Data",
+    "eye": "Occhio",
+    "timeSlot": "Fascia Oraria",
+    "footerTitle": "EyesUp — Piano Terapeutico Oftalmologico",
+    "pageCount": "Pagina {{p}} di {{totalPages}}",
+    "filenamePrefix": "piano-terapeutico"
+  }
+}

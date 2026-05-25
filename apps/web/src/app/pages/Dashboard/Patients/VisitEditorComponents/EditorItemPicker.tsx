@@ -1,7 +1,7 @@
 import { ValueDefDto } from '@eyesup/contracts';
 import { useTranslation } from 'react-i18next';
 import { EditorEyeSection } from './EditorEyeSection';
-import Select from '@fe/app/components/form/Select';
+import LiveSearchSelect from '../../../../components/form/LiveSearchSelect';
 import Input from '@fe/app/components/form/input/InputField';
 import classNames from 'classnames';
 import { EditorProps } from './types';
@@ -127,7 +127,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
                   <label className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
                     {label}
                   </label>
-                  <Select
+                  <LiveSearchSelect
                     options={options}
                     onChange={handleComplexChange}
                     defaultValue={validKey}
@@ -207,7 +207,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
               </span>
             )}
           </div>
-          <Select
+          <LiveSearchSelect
             options={options}
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}
@@ -257,7 +257,7 @@ export const EditorItemPicker = ({ node, values, onChange, validationErrors }: E
               </span>
             )}
           </div>
-          <Select
+          <LiveSearchSelect
             options={options}
             onChange={(value) => onChange(def.id, eye, value)}
             defaultValue={validKey}

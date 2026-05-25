@@ -59,7 +59,6 @@ import { ReactComponent as MenuIcon } from './menu.svg';
 import { ReactComponent as PillIcon } from './pill.svg';
 import { ReactComponent as ItemsIcon } from './items.svg';
 import { ReactComponent as WarningIcon } from './warning.svg';
-
 import { ReactComponent as ImageIcon } from './image.svg';
 import { ReactComponent as SunIcon } from './sun.svg';
 import { ReactComponent as MoonIcon } from './moon.svg';

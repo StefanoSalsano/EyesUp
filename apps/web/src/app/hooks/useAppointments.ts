@@ -57,3 +57,15 @@ export const useConvertAppointmentMutation = () => {
     },
   });
 };
+
+export const useCreateBulkAppointmentsMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (appointments: CreateAppointmentDto[]) =>
+      appointmentsApi.createBulkAppointments(appointments),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_CALENDAR_QUERY_KEY] });
+    },
+  });
+};

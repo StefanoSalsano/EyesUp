@@ -12,10 +12,11 @@ import {
   Request,
 } from '@nestjs/common';
 import { AppointmentsService } from './appointments.service';
-import { AppointmentResponseDto, CalendarDataResponseDto } from '@eyesup/contracts';
+import { AppointmentResponseDto, BulkCreateAppointmentsResponseDto, CalendarDataResponseDto } from '@eyesup/contracts';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
+import { CreateBulkAppointmentsDto } from './dto/create-bulk-appointments.dto';
 
 @Controller('appointments')
 @UseGuards(JwtAuthGuard)
@@ -53,6 +54,19 @@ export class AppointmentsController {
     @Body() createAppointmentDto: CreateAppointmentDto,
   ): Promise<AppointmentResponseDto> {
     return this.appointmentsService.create(createAppointmentDto);
+  }
+
+  /**
+   * POST /appointments/bulk
+   * Crea più appuntamenti contemporaneamente.
+   * Ritorna gli appuntamenti creati e gli eventuali fallimenti con indice e motivo.
+   */
+  @Post('bulk')
+  createBulk(
+    @Request() req: { user: { userId: number } },
+    @Body() body: CreateBulkAppointmentsDto,
+  ): Promise<BulkCreateAppointmentsResponseDto> {
+    return this.appointmentsService.createBulk(body.appointments);
   }
 
   @Patch(':id')

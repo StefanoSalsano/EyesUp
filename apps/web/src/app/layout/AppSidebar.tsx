@@ -70,12 +70,12 @@ const AppSidebar: React.FC = () => {
       },
       {
         icon: <TaskIcon />,
-        name: t('sideBar:treatmentTypes'),
+        name: t('sideBar:treatmentsManagement'),
         path: ROUTES.TREATMENT_TYPES,
       },
       {
         icon: <EyeIcon />,
-        name: t('sideBar:diagnosticTypes', 'Tipo di diagnosi'),
+        name: t('sideBar:diagnosticsManagement'),
         path: ROUTES.DIAGNOSTIC_TYPES,
       },
       {

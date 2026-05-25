@@ -3,6 +3,7 @@ export const ROUTES = {
   PATIENTS: '/patients',
   PROFILE: '/profile',
   CALENDAR: '/calendar',
+  CALENDAR_NEW_PLAN: '/calendar/new-plan',
   SIGNIN: '/signin',
   SIGNUP: '/signup',
   RESET_PASSWORD: '/reset-password',
