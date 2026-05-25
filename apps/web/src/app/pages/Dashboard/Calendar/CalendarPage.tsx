@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarHeader } from './CalendarHeader';
 import { CalendarMonthView } from './CalendarMonthView';
@@ -12,15 +12,17 @@ import { useCalendarQuery } from '@fe/app/hooks/useCalendar';
 import { appointmentsApi } from '@fe/app/api/appointments.api';
 import { getTreatmentApi } from '@fe/app/api/treatments.api';
 import { getPatientByIdApi } from '@fe/app/api/patients.api';
-import { addMonths, addWeeks } from './calendar.utils';
+import { addMonths, addWeeks, formatDateStr } from './calendar.utils';
 import { AppointmentStatus } from '@eyesup/contracts';
 import type { AppointmentResponseDto, CalendarTreatmentDto, CreateAppointmentDto } from '@eyesup/contracts';
 import PageMeta from '@fe/app/components/common/PageMeta';
 import { useCreateAppointmentMutation, useUpdateAppointmentMutation, useDeleteAppointmentMutation } from '@fe/app/hooks/useAppointments';
 import { notifyHelper } from '@fe/app/helpers/notify.helper';
+import { ROUTES } from '@fe/app/router/routes';
 
 export const CalendarPage: React.FC = () => {
   const { t } = useTranslation('common');
+  const navigate = useNavigate();
 
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewType, setViewType] = useState<'month' | 'week'>('month');
@@ -119,9 +121,9 @@ export const CalendarPage: React.FC = () => {
     const start = new Date(year, month, 1);
     const end = new Date(year, month + 1, 0);
 
-    // Convert to ISO strings for API (YYYY-MM-DD)
-    const from = start.toISOString().split('T')[0];
-    const to = end.toISOString().split('T')[0];
+    // Convert to YYYY-MM-DD strings for API
+    const from = formatDateStr(start);
+    const to = formatDateStr(end);
     return { from, to };
   }, [currentDate]);
 
@@ -157,9 +159,7 @@ export const CalendarPage: React.FC = () => {
   };
 
   const handleNewAppointment = () => {
-    setEditingAppointment(null);
-    setWizardInitialData(null);
-    setIsWizardOpen(true);
+    navigate(ROUTES.CALENDAR_NEW_PLAN);
   };
 
   const handleEventClick = (event: AppointmentResponseDto | CalendarTreatmentDto, type: 'appointment' | 'treatment') => {
@@ -337,7 +337,7 @@ export const CalendarPage: React.FC = () => {
             // Apre il wizard con data e occhio preimpostati, se necessario
             setEditingAppointment(null);
             setWizardInitialData({
-              date: date.toISOString(),
+              date: formatDateStr(date),
               eye,
               patientId: selectedEvent?.patientId,
               patientName: selectedEvent?.patientName,

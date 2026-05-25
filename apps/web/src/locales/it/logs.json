@@ -23,7 +23,8 @@
   "entities": {
     "patient": "Paziente",
     "visit": "Visita",
-    "treatment": "Trattamento"
+    "treatment": "Trattamento",
+    "diagnostic_activity": "Diagnostiche"
   },
   "state": {
     "error": "Errore nel caricamento dei log.",

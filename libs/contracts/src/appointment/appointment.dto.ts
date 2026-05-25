@@ -61,3 +61,17 @@ export interface UpdateAppointmentDto {
   status?: AppointmentStatus;
   treatmentId?: number;
 }
+
+export interface BulkAppointmentFailureDto {
+  /** Indice (0-based) dell'elemento nella lista originale */
+  index: number;
+  /** Motivo del fallimento */
+  reason: string;
+}
+
+export interface BulkCreateAppointmentsResponseDto {
+  /** Appuntamenti creati con successo */
+  created: AppointmentResponseDto[];
+  /** Eventuali fallimenti con indice e motivo */
+  failures: BulkAppointmentFailureDto[];
+}

@@ -12,6 +12,7 @@ import {
   CalendarTreatmentDto,
   AppointmentStatus,
   TimeSlot,
+  BulkCreateAppointmentsResponseDto,
 } from '@eyesup/contracts';
 import { Appointment, Patient, Treatment, TreatmentType, Drug } from '@prisma/client';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
@@ -113,6 +114,37 @@ export class AppointmentsService {
     });
 
     return this.mapToDto(appointment as AppointmentWithRelations);
+  }
+
+  /**
+   * Crea più appuntamenti in un unico batch.
+   * Ogni appuntamento viene processato indipendentemente:
+   * i fallimenti non bloccano il resto.
+   */
+  async createBulk(dtos: CreateAppointmentDto[]): Promise<BulkCreateAppointmentsResponseDto> {
+    const created: AppointmentResponseDto[] = [];
+    const failures: { index: number; reason: string }[] = [];
+
+    await Promise.all(
+      dtos.map(async (dto, index) => {
+        try {
+          const appointment = await this.create(dto);
+          created.push(appointment);
+        } catch (err: unknown) {
+          const message = err instanceof Error ? err.message : 'Errore sconosciuto';
+          failures.push({ index, reason: message });
+        }
+      }),
+    );
+
+    // Ordina per data / timeSlot per coerenza con findAll
+    created.sort((a, b) => {
+      const dateCmp = a.date.localeCompare(b.date);
+      if (dateCmp !== 0) return dateCmp;
+      return a.timeSlot.localeCompare(b.timeSlot);
+    });
+
+    return { created, failures };
   }
 
   async update(id: number, dto: UpdateAppointmentDto): Promise<AppointmentResponseDto> {

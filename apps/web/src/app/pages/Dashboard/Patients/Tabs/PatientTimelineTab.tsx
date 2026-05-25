@@ -9,7 +9,6 @@ import {
   Pagination,
   VisitResponseDto,
   TreatmentResponseDto,
-  TreatmentFileResponseDto,
   DiagnosticActivityResponseDto,
 } from '@eyesup/contracts';
 import { SpinnerOne } from '@fe/app/components/ui/spinner/SpinnerOne';
@@ -28,9 +27,7 @@ import {
   PillIcon,
   EyeIcon,
   PencilIcon,
-  CloseIcon,
 } from '../../../../icons/index';
-import { getStorageUrl } from '@fe/app/api/http/axios';
 import { useUploadStore } from '@fe/app/store/useUploadStore';
 import classNames from 'classnames';
 
@@ -119,49 +116,6 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [selectedTreatmentForDetails, setSelectedTreatmentForDetails] = useState<TreatmentResponseDto | null>(null);
   const [selectedDiagnosisForDetails, setSelectedDiagnosisForDetails] = useState<DiagnosisResponseDto | null>(null);
-
-  // Lightbox state
-  const [selectedImages, setSelectedImages] = useState<TreatmentFileResponseDto[]>([]);
-  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
-  const touchStartX = useRef<number | null>(null);
-
-  // Helper for Lightbox
-  const handleNextImage = useCallback(() => {
-    if (selectedImageIndex === null || selectedImages.length <= 1) return;
-    setSelectedImageIndex((prev) => (prev !== null && prev < selectedImages.length - 1 ? prev + 1 : 0));
-  }, [selectedImageIndex, selectedImages.length]);
-
-  const handlePrevImage = useCallback(() => {
-    if (selectedImageIndex === null || selectedImages.length <= 1) return;
-    setSelectedImageIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : selectedImages.length - 1));
-  }, [selectedImageIndex, selectedImages.length]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedImageIndex === null) return;
-      if (e.key === 'ArrowRight') handleNextImage();
-      if (e.key === 'ArrowLeft') handlePrevImage();
-      if (e.key === 'Escape') setSelectedImageIndex(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedImageIndex, handleNextImage, handlePrevImage]);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) {
-        handleNextImage();
-      } else {
-        handlePrevImage();
-      }
-    }
-    touchStartX.current = null;
-  };
 
   // Actions
   const handleDeleteVisit = async () => {
@@ -369,157 +323,88 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
         </button>
       </div>
     );
-  }
-
-  // Render Item Helpers
+  }  // Render Item Helpers
   const renderVisit = (visit: VisitResponseDto) => {
     const visitDate = new Date(visit.date);
-    const day = visitDate.getDate();
-    const month = visitDate.toLocaleString('default', { month: 'short' });
-    const weekday = visitDate.toLocaleString('default', { weekday: 'long' });
+    const day = String(visitDate.getDate()).padStart(2, '0');
+    const month = String(visitDate.getMonth() + 1).padStart(2, '0');
 
     return (
       <div
         key={`visit-${visit.id}`}
-        className="group relative w-full cursor-pointer rounded-4xl border border-blue-500/25 bg-white p-6 transition-all duration-300 hover:border-blue-500 hover:shadow-2xl hover:shadow-blue-500/5 dark:border-blue-500/30 dark:bg-gray-800/40 dark:hover:border-blue-400"
-        onClick={() => navigate(`/patients/${patientId}/visits/${visit.id}`)}
+        className="group relative w-full rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-all duration-200 hover:border-blue-500/30 hover:bg-blue-50/2 hover:shadow-md dark:border-gray-800/80 dark:bg-gray-900/60 dark:hover:border-blue-500/20 dark:hover:bg-blue-500/1"
       >
-        {/* Timeline Dot & Label */}
-        <div className="absolute top-1/2 -translate-y-1/2 -left-[57px] md:-left-[73px] flex flex-col items-center gap-1.5 w-12 justify-center">
-          <div className="h-4 w-4 rounded-full border-4 border-white bg-blue-500 shadow-sm dark:border-gray-900"></div>
-          <span className="text-[7.5px] font-black tracking-widest text-blue-500 uppercase leading-none whitespace-nowrap bg-blue-50/50 px-1 py-0.5 rounded border border-blue-100/30 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900/20">
-            {t('common:visitShort', 'Visita')}
-          </span>
+        {/* Absolute Date & Activity Label */}
+        <div className="pointer-events-none absolute top-1/2 -left-8 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center md:-left-12">
+          <div className="flex min-w-16 flex-col items-center gap-0.5 px-2 py-1">
+            <span className="text-[12px] leading-none font-black text-gray-900 dark:text-white">
+              {day}/{month}
+            </span>
+            <span className="text-[9px] font-bold tracking-wider text-blue-600 uppercase dark:text-blue-400">
+              {t('common:visit', 'Visita')}
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 shadow-sm transition-all duration-300 group-hover:border-blue-500 group-hover:bg-blue-500 dark:border-blue-500/20 dark:bg-blue-500/10">
-              <span className="text-[11px] leading-none font-black tracking-widest text-blue-600 uppercase transition-colors duration-300 group-hover:text-white dark:text-blue-400">
-                {month}
-              </span>
-              <span className="mt-1 text-2xl leading-none font-black text-gray-900 transition-colors duration-300 group-hover:text-white dark:text-white">
-                {day}
-              </span>
-            </div>
-
-            <div className="flex flex-col justify-center gap-1.5">
-              <div className="flex items-center gap-2">
-                <h4 className="font-bold text-gray-900 capitalize transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
-                  {weekday}
-                </h4>
-                {visit.status && (
-                  <Badge
-                    size="sm"
-                    variant="light"
-                    color="info"
-                    className={`text-[10px] font-bold tracking-wide uppercase ${visit.status === 'closed' ? 'text-red-500' : ''}`}
+        <div className="flex w-full items-center justify-between">
+          {/* Main Title, Badge & Indicators */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {visit.status && (
+              <Badge
+                size="sm"
+                variant="light"
+                color={visit.status === 'closed' ? 'error' : 'info'}
+                className="px-3 py-1 text-sm! font-bold tracking-wide uppercase"
+              >
+                {t(visit.status)}
+              </Badge>
+            )}
+            {/* Inline Indicators for Images/Documents */}
+            {(visit.hasImages || visit.hasDocuments) && (
+              <div className="ml-1 flex items-center gap-1.5">
+                {visit.hasImages && (
+                  <span
+                    className="bg-brand-50/70 text-brand-600 border-brand-100/30 dark:bg-brand-950/30 dark:text-brand-400 dark:border-brand-900/20 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                    title={t('common:images', 'Immagini')}
                   >
-                    {t(visit.status)}
-                  </Badge>
-                )}
-              </div>
-
-              <div className="space-y-1.5 mt-1">
-                {visit.createdBy && (
-                  <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                    <svg
-                      className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-gray-500"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                      />
-                    </svg>
-                    <span>
-                      {`${t('createdBy')}: `}
-                      <span className="font-semibold text-gray-700 capitalize dark:text-gray-300">
-                        {visit.createdBy}
-                      </span>
-                      {` · ${new Date(visit.createdAt).toLocaleDateString()} ${t('at')} ${new Date(visit.createdAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
-                    </span>
-                  </div>
-                )}
-                <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                  <svg
-                    className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-gray-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  <span>
-                    {`${t('lastUpdate')}: `}
-                    {visit.updatedBy && (
-                      <span className="font-semibold text-gray-700 capitalize dark:text-gray-300">
-                        {visit.updatedBy} ·{' '}
-                      </span>
-                    )}
-                    {`${new Date(visit.updatedAt).toLocaleDateString()} ${t('at')} ${new Date(visit.updatedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
+                    <ImageIcon className="h-5 w-5 shrink-0" />
+                    {/*{t('common:images', 'Immagini')}*/}
                   </span>
-                </div>
-                {visit.status === 'closed' && visit.closedBy && (
-                  <div className="flex items-center gap-2 text-xs text-red-500 dark:text-red-400 font-medium">
-                    <svg
-                      className="h-3.5 w-3.5 shrink-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                      />
-                    </svg>
-                    <span>
-                      {`${t('closedBy')}: `}
-                      <span className="font-semibold capitalize">{visit.closedBy}</span>
-                      {visit.closedAt &&
-                        ` · ${new Date(visit.closedAt).toLocaleDateString()} ${t('at')} ${new Date(visit.closedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
-                    </span>
-                  </div>
+                )}
+                {visit.hasDocuments && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border border-blue-100/30 bg-blue-50/70 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:border-blue-900/20 dark:bg-blue-950/30 dark:text-blue-400"
+                    title={t('common:documents', 'Documenti')}
+                  >
+                    <FileIcon className="h-5 w-5 shrink-0" />
+                    {/*{t('common:documents', 'Documenti')}*/}
+                  </span>
                 )}
               </div>
-            </div>
+            )}
+            {/* Subheader: Closed by (if closed) */}
+            {visit.status === 'closed' && visit.closedBy && (
+              <div className="mt-1 flex items-center gap-2 text-xs font-medium text-red-500 dark:text-red-400">
+                <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  />
+                </svg>
+                <span>
+                  {`${t('closedBy')}: `}
+                  <span className="font-semibold capitalize">{visit.closedBy}</span>
+                  {visit.closedAt &&
+                    ` · ${new Date(visit.closedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
+                </span>
+              </div>
+            )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 self-center">
-            {(visit.hasImages || visit.hasDocuments) && (
-              <>
-                <div className="flex items-center gap-2">
-                  {visit.hasImages && (
-                    <div
-                      className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-brand-500 border border-brand-100/40 dark:bg-gray-900/50 dark:text-brand-400 dark:border-brand-900/20"
-                      title={t('common:images', 'Immagini')}
-                    >
-                      <ImageIcon className="h-5 w-5" />
-                    </div>
-                  )}
-                  {visit.hasDocuments && (
-                    <div
-                      className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-blue-500 border border-blue-100/40 dark:bg-gray-900/50 dark:text-blue-400 dark:border-blue-900/20"
-                      title={t('common:documents', 'Documenti')}
-                    >
-                      <FileIcon className="h-5 w-5" />
-                    </div>
-                  )}
-                </div>
-                <div className="mx-1 h-8 w-px bg-gray-100 dark:bg-gray-800"></div>
-              </>
-            )}
+          {/* Action buttons (always visible, placed close) */}
+          <div className="flex items-center gap-3">
             {visit.status === 'draft' && (
               <button
                 onClick={(e) => {
@@ -527,22 +412,35 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
                   setVisitToClose(visit);
                   setIsCloseVisitModalOpen(true);
                 }}
-                className="hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-900/20 dark:hover:text-brand-400 flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all dark:bg-gray-900/50"
+                className="hover:text-brand-600 flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors"
                 title={t('patients:visit.close', 'Chiudi Visita')}
               >
                 <LockIcon className="h-5 w-5" />
+                {/*<span>{t('patients:visit.close', 'Chiudi')}</span>*/}
               </button>
             )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/patients/${patientId}/visits/${visit.id}`);
+              }}
+              className="hover:text-brand-600 flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors"
+              title={t('common:edit', 'Modifica')}
+            >
+              <PencilIcon className="h-5 w-5" />
+              {/*<span>{t('common:edit', 'Modifica')}</span>*/}
+            </button>
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 setVisitToDelete(visit);
                 setIsDeleteVisitModalOpen(true);
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all hover:bg-red-50 hover:text-red-500 dark:bg-gray-900/50 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+              className="flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors hover:text-red-500"
               title={t('common:delete', 'Elimina')}
             >
               <TrashBinIcon className="h-5 w-5" />
+              {/*<span>{t('common:delete', 'Elimina')}</span>*/}
             </button>
           </div>
         </div>
@@ -552,8 +450,8 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
 
   const renderTreatment = (treatment: TreatmentResponseDto) => {
     const dateObj = new Date(treatment.date || treatment.createdAt);
-    const day = dateObj.getDate();
-    const month = dateObj.toLocaleString('default', { month: 'short' });
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
 
     const sortedFiles = [...(treatment.files || [])].sort(
       (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
@@ -566,174 +464,115 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
     return (
       <div
         key={`treatment-${treatment.id}`}
-        className="group relative w-full rounded-4xl border border-teal-500/25 bg-white p-6 transition-all duration-300 hover:border-teal-500 hover:shadow-2xl hover:shadow-teal-500/5 dark:border-teal-500/30 dark:bg-gray-800/40 dark:hover:border-teal-400"
+        className="group relative w-full rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-all duration-200 hover:border-teal-500/30 hover:bg-teal-50/2 hover:shadow-md dark:border-gray-800/80 dark:bg-gray-900/60 dark:hover:border-teal-500/20 dark:hover:bg-teal-500/1"
       >
-        {/* Timeline Dot & Label */}
-        <div className="absolute top-1/2 -translate-y-1/2 -left-[57px] md:-left-[73px] flex flex-col items-center gap-1.5 w-12 justify-center">
-          <div className="h-4 w-4 rounded-full border-4 border-white bg-teal-500 shadow-sm dark:border-gray-900"></div>
-          <span className="text-[7.5px] font-black tracking-widest text-teal-500 uppercase leading-none whitespace-nowrap bg-teal-50/50 px-1 py-0.5 rounded border border-teal-100/30 dark:bg-teal-950/40 dark:text-teal-400 dark:border-teal-900/20">
-            {t('common:treatmentShort', 'TRATT.')}
-          </span>
+        {/* Absolute Date & Activity Label */}
+        <div className="pointer-events-none absolute top-1/2 -left-8 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center md:-left-12">
+          <div className="flex min-w-16 flex-col items-center gap-0.5">
+            <span className="text-[12px] leading-none font-black text-gray-900 dark:text-white">
+              {day}/{month}
+            </span>
+            <span className="text-[9px] font-bold tracking-wider text-teal-600 uppercase dark:text-teal-400">
+              {t('common:treatment', 'Trattamento')}
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4">
-          {/* Main Content Area */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-1 items-start gap-4 sm:items-center">
-              {/* Date Badge */}
-              <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-teal-100 bg-teal-50 shadow-sm transition-all duration-300 group-hover:border-teal-500 group-hover:bg-teal-500 dark:border-teal-500/20 dark:bg-teal-500/10">
-                <span className="text-[11px] leading-none font-black tracking-widest text-teal-600 uppercase transition-colors duration-300 group-hover:text-white dark:text-teal-400">
-                  {month}
-                </span>
-                <span className="mt-1 text-2xl leading-none font-black text-gray-900 transition-colors duration-300 group-hover:text-white dark:text-white">
-                  {day}
-                </span>
-              </div>
+        <div className="flex w-full items-center justify-between">
+          {/* Main Title, Badge & Indicators */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {treatment.treatmentType?.name && (
+              <h4 className="font-bold text-gray-900 capitalize transition-colors group-hover:text-teal-600 dark:text-white dark:group-hover:text-teal-400">
+                {treatment.treatmentType.name}
+              </h4>
+            )}
 
-              {/* Title & Metadata Group */}
-              <div className="flex flex-1 flex-col gap-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-bold text-gray-900 capitalize transition-colors group-hover:text-teal-600 dark:text-white dark:group-hover:text-teal-400">
-                    {treatment.treatmentType?.name || t('common:treatment', 'Trattamento')}
-                  </h4>
+            {/* Eye Badge */}
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-100/50 bg-indigo-50/80 px-2 py-0.5 text-sm! text-[10px] font-bold text-indigo-600 uppercase dark:border-indigo-900/30 dark:bg-indigo-950/40 dark:text-indigo-400">
+              <EyeIcon className="h-4 w-4 shrink-0" />
+              {t(`common:${treatment.eye}EyeShort`, treatment.eye)}
+            </span>
 
-                  {/* Eye Badge */}
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50/80 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 border border-indigo-100/50 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-900/30">
-                    <EyeIcon className="h-3.5 w-3.5 shrink-0" />
-                    {t(`common:${treatment.eye}EyeShort`, treatment.eye)}
-                  </span>
+            {/* Drug Badge */}
+            {treatment.drug && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-teal-100/50 bg-teal-50/80 px-2 py-0.5 text-sm! text-[10px] font-bold text-teal-600 uppercase dark:border-teal-900/30 dark:bg-teal-950/40 dark:text-teal-400">
+                <PillIcon className="h-4 w-4 shrink-0" />
+                {treatment.drug.name}
+              </span>
+            )}
 
-                  {/* Drug Cluster (if present) */}
-                  {treatment.drug && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-50/80 px-2.5 py-0.5 text-xs font-semibold text-teal-600 border border-teal-100/50 dark:bg-teal-950/40 dark:text-teal-400 dark:border-teal-900/30">
-                        <PillIcon className="h-3.5 w-3.5 shrink-0" />
-                        {treatment.drug.name}
-                      </span>
-                      {treatment.lot && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 bg-gray-50 dark:bg-gray-900/40 dark:text-gray-400 px-2 py-0.5 rounded-lg border border-gray-200/40 dark:border-gray-800/40">
-                          <span className="font-semibold text-gray-400 text-[10px] uppercase tracking-wider">{t('common:lot', 'Lotto')}:</span>
-                          <span className="font-medium text-gray-700 dark:text-gray-300">{treatment.lot}</span>
-                        </span>
-                      )}
-                      {treatment.expirationDate && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 bg-gray-50 dark:bg-gray-900/40 dark:text-gray-400 px-2 py-0.5 rounded-lg border border-gray-200/40 dark:border-gray-800/40">
-                          <span className="font-semibold text-gray-400 text-[10px] uppercase tracking-wider">{t('common:expirationShort', 'Scad.')}:</span>
-                          <span className="font-medium text-gray-700 dark:text-gray-300">
-                            {isNaN(Date.parse(treatment.expirationDate)) ? treatment.expirationDate : new Date(treatment.expirationDate).toLocaleDateString()}
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-1.5 mt-1">
-                  {treatment.surgeon && (
-                    <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                      <svg className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                      <span>
-                        {t('common:surgeon')}: <strong className="font-semibold text-gray-700 capitalize dark:text-gray-300">{treatment.surgeon}</strong>
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                    <svg className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>
-                      {`${t('common:lastUpdate')}: ${new Date(treatment.updatedAt).toLocaleDateString()} ${t('at')} ${new Date(treatment.updatedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex shrink-0 items-center gap-3 self-center">
-              {(treatment.complications || treatment.notes) && (
-                <>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedTreatmentForDetails(treatment);
-                      setIsDetailsModalOpen(true);
-                    }}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all hover:bg-teal-50 hover:text-teal-600 dark:bg-gray-900/50 dark:hover:bg-teal-900/20 dark:hover:text-teal-400"
-                    title={t('common:details', 'Visualizza Dettagli')}
+            {/* Inline Indicators for Images/Documents */}
+            {(images.length > 0 || documents.length > 0) && (
+              <div className="ml-1 flex items-center gap-1.5">
+                {images.length > 0 && (
+                  <span
+                    className="bg-brand-50/70 text-brand-600 border-brand-100/30 dark:bg-brand-950/30 dark:text-brand-400 dark:border-brand-900/20 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                    title={t('common:images', 'Immagini')}
                   >
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </button>
-                  <div className="mx-1 h-8 w-px bg-gray-100 dark:bg-gray-800"></div>
-                </>
-              )}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onEditTreatment) onEditTreatment(treatment);
-                }}
-                className="hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-900/20 dark:hover:text-brand-400 flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all dark:bg-gray-900/50"
-                title={t('common:edit', 'Modifica')}
-              >
-                <PencilIcon className="h-5 w-5" />
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setTreatmentToDelete(treatment);
-                  setIsDeleteTreatmentModalOpen(true);
-                }}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all hover:bg-red-50 hover:text-red-500 dark:bg-gray-900/50 dark:hover:bg-red-900/20 dark:hover:text-red-400"
-                title={t('common:delete', 'Elimina')}
-              >
-                <TrashBinIcon className="h-5 w-5" />
-              </button>
-            </div>
+                    <ImageIcon className="h-5 w-5 shrink-0" />
+                    {/*{t('common:images', 'Immagini')}*/}
+                  </span>
+                )}
+                {documents.length > 0 && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border border-blue-100/30 bg-blue-50/70 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:border-blue-900/20 dark:bg-blue-950/30 dark:text-blue-400"
+                    title={t('common:documents', 'Documenti')}
+                  >
+                    <FileIcon className="h-5 w-5 shrink-0" />
+                    {/*{t('common:documents', 'Documenti')}*/}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Attachments Section */}
-          {(images.length > 0 || documents.length > 0) && (
-            <div className="flex flex-wrap gap-2.5 border-t border-gray-100/60 pt-4 dark:border-gray-800/60">
-              {images.map((img, idx) => (
-                <div
-                  key={img.id}
-                  className="group/img hover:ring-brand-500/10 relative aspect-square h-12 w-12 cursor-pointer overflow-hidden rounded-xl border border-gray-200/80 bg-gray-50 shadow-sm transition-all hover:ring-4 dark:border-gray-800 dark:bg-gray-900"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedImages(images);
-                    setSelectedImageIndex(idx);
-                  }}
-                >
-                  <img
-                    src={getStorageUrl(img.path)}
-                    alt={img.filename}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-110"
-                    loading="lazy"
+          {/* Action buttons (always visible, placed close) */}
+          <div className="flex items-center gap-3">
+            {(treatment.complications || treatment.notes) && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedTreatmentForDetails(treatment);
+                  setIsDetailsModalOpen(true);
+                }}
+                className="flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors hover:text-teal-600"
+                title={t('common:details', 'Visualizza Dettagli')}
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
-                </div>
-              ))}
-              {documents.map((doc) => (
-                <a
-                  key={doc.id}
-                  href={getStorageUrl(doc.path)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="group/doc hover:border-brand-300 hover:bg-brand-50 dark:hover:border-brand-400 dark:hover:bg-brand-500/10 flex h-12 items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3 shadow-sm transition-all dark:border-gray-800 dark:bg-gray-900"
-                >
-                  <FileIcon className="h-4 w-4 text-gray-400" />
-                  <p className="max-w-[120px] truncate text-xs font-bold text-gray-700 dark:text-gray-300">
-                    {doc.filename}
-                  </p>
-                </a>
-              ))}
-            </div>
-          )}
+                </svg>
+                {/*<span>{t('common:details', 'Dettagli')}</span>*/}
+              </button>
+            )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onEditTreatment) onEditTreatment(treatment);
+              }}
+              className="hover:text-brand-600 flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors"
+              title={t('common:edit', 'Modifica')}
+            >
+              <PencilIcon className="h-5 w-5" />
+              {/*<span>{t('common:edit', 'Modifica')}</span>*/}
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setTreatmentToDelete(treatment);
+                setIsDeleteTreatmentModalOpen(true);
+              }}
+              className="flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors hover:text-red-500"
+              title={t('common:delete', 'Elimina')}
+            >
+              <TrashBinIcon className="h-5 w-5" />
+              {/*<span>{t('common:delete', 'Elimina')}</span>*/}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -741,8 +580,8 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
 
   const renderDiagnosis = (diagnosis: DiagnosisResponseDto) => {
     const dateObj = new Date(diagnosis.date || diagnosis.createdAt);
-    const day = dateObj.getDate();
-    const month = dateObj.toLocaleString('default', { month: 'short' });
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
 
     const sortedFiles = [...(diagnosis.files || [])].sort(
       (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
@@ -755,162 +594,113 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
     return (
       <div
         key={`diagnosis-${diagnosis.id}`}
-        className="group relative w-full rounded-4xl border border-purple-500/25 bg-white p-6 transition-all duration-300 hover:border-purple-500 hover:shadow-2xl hover:shadow-purple-500/5 dark:border-purple-500/30 dark:bg-gray-800/40 dark:hover:border-purple-400"
+        className="group relative w-full rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-all duration-200 hover:border-purple-500/30 hover:bg-purple-50/2 hover:shadow-md dark:border-gray-800/80 dark:bg-gray-900/60 dark:hover:border-purple-500/20 dark:hover:bg-purple-500/1"
       >
-        {/* Timeline Dot & Label */}
-        <div className="absolute top-1/2 -translate-y-1/2 -left-[57px] md:-left-[73px] flex flex-col items-center gap-1.5 w-12 justify-center">
-          <div className="h-4 w-4 rounded-full border-4 border-white bg-purple-500 shadow-sm dark:border-gray-900"></div>
-          <span className="text-[7.5px] font-black tracking-widest text-purple-500 uppercase leading-none whitespace-nowrap bg-purple-50/50 px-1 py-0.5 rounded border border-purple-100/30 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/20">
-            {t('common:diagnosisShort', 'DIAG.')}
-          </span>
+        {/* Absolute Date & Activity Label */}
+        <div className="pointer-events-none absolute top-1/2 -left-8 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center md:-left-12">
+          <div className="flex min-w-16 flex-col items-center">
+            <span className="text-[12px] leading-none font-black text-gray-900 dark:text-white">
+              {day}/{month}
+            </span>
+            <span className="text-[9px] font-bold tracking-wider text-purple-600 uppercase dark:text-purple-400">
+              {t('common:diagnostic', 'Diagnosi')}
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4">
-          {/* Main Content Area */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-1 items-start gap-4 sm:items-center">
-              {/* Date Badge */}
-              <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-purple-100 bg-purple-50 shadow-sm transition-all duration-300 group-hover:border-purple-500 group-hover:bg-purple-500 dark:border-purple-500/20 dark:bg-purple-500/10">
-                <span className="text-[11px] leading-none font-black tracking-widest text-purple-600 uppercase transition-colors duration-300 group-hover:text-white dark:text-purple-400">
-                  {month}
-                </span>
-                <span className="mt-1 text-2xl leading-none font-black text-gray-900 transition-colors duration-300 group-hover:text-white dark:text-white">
-                  {day}
-                </span>
-              </div>
+        <div className="flex w-full items-center justify-between">
+          {/* Main Title & Eye Badge */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {(diagnosis.diagnosticType?.name || diagnosis.diagnosticTypeName) && (
+              <h4 className="text-sm font-bold text-gray-900 uppercase transition-colors group-hover:text-purple-600 dark:text-white dark:group-hover:text-purple-400">
+                {diagnosis.diagnosticType?.name || diagnosis.diagnosticTypeName}
+              </h4>
+            )}
 
-              {/* Title & Metadata Group */}
-              <div className="flex flex-1 flex-col gap-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-bold text-gray-900 capitalize transition-colors group-hover:text-purple-600 dark:text-white dark:group-hover:text-purple-400">
-                    {diagnosis.diagnosticType?.name || diagnosis.diagnosticTypeName || t('common:diagnosis', 'Diagnosi')}
-                  </h4>
+            {/* Eye Badge */}
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-100/50 bg-indigo-50/80 px-2 py-0.5 text-sm! text-[10px] font-bold text-indigo-600 uppercase dark:border-indigo-900/30 dark:bg-indigo-950/40 dark:text-indigo-400">
+              <EyeIcon className="h-4 w-4 shrink-0" />
+              {t(`common:${diagnosis.eye}EyeShort`, diagnosis.eye)}
+            </span>
 
-                  {/* Eye Badge */}
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50/80 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 border border-indigo-100/50 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-900/30">
-                    <EyeIcon className="h-3.5 w-3.5 shrink-0" />
-                    {t(`common:${diagnosis.eye}EyeShort`, diagnosis.eye)}
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 mt-1">
-                  {diagnosis.operator && (
-                    <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                      <svg className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                      <span>
-                        {t('common:operator', 'Operatore')}: <strong className="font-semibold text-gray-700 capitalize dark:text-gray-300">{diagnosis.operator}</strong>
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                    <svg className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>
-                      {`${t('common:lastUpdate')}: ${new Date(diagnosis.updatedAt).toLocaleDateString()} ${t('at')} ${new Date(diagnosis.updatedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex shrink-0 items-center gap-3 self-center">
-              {diagnosis.report && (
-                <>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedDiagnosisForDetails(diagnosis);
-                      setIsDetailsModalOpen(true);
-                    }}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all hover:bg-purple-50 hover:text-purple-600 dark:bg-gray-900/50 dark:hover:bg-purple-900/20 dark:hover:text-purple-400"
-                    title={t('common:details', 'Visualizza Dettagli')}
+            {/* Inline Indicators for Images/Documents */}
+            {(images.length > 0 || documents.length > 0) && (
+              <div className="ml-1 flex items-center gap-1.5">
+                {images.length > 0 && (
+                  <span
+                    className="bg-brand-50/70 text-brand-600 border-brand-100/30 dark:bg-brand-950/30 dark:text-brand-400 dark:border-brand-900/20 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                    title={t('common:images', 'Immagini')}
                   >
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </button>
-
-                  {/* Conditional separator line */}
-                  {(onEditDiagnosis || onDeleteDiagnosis) && (
-                    <div className="mx-1 h-8 w-px bg-gray-100 dark:bg-gray-800" />
-                  )}
-                </>
-              )}
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onEditDiagnosis) {
-                    onEditDiagnosis(diagnosis);
-                  }
-                }}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all hover:bg-purple-50 hover:text-purple-600 dark:bg-gray-900/50 dark:hover:bg-purple-900/20 dark:hover:text-purple-400"
-                title={t('common:edit', 'Modifica')}
-              >
-                <PencilIcon className="h-5 w-5" />
-              </button>
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onDeleteDiagnosis) {
-                    onDeleteDiagnosis(diagnosis);
-                  } else {
-                    setDiagnosisToDelete(diagnosis);
-                    setIsDeleteDiagnosisModalOpen(true);
-                  }
-                }}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-50 text-gray-400 transition-all hover:bg-red-50 hover:text-red-500 dark:bg-gray-900/50 dark:hover:bg-red-900/20 dark:hover:text-red-400"
-                title={t('common:delete', 'Elimina')}
-              >
-                <TrashBinIcon className="h-5 w-5" />
-              </button>
-            </div>
+                    <ImageIcon className="h-5 w-5 shrink-0" />
+                    {/*{t('common:images', 'Immagini')}*/}
+                  </span>
+                )}
+                {documents.length > 0 && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border border-blue-100/30 bg-blue-50/70 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:border-blue-900/20 dark:bg-blue-950/30 dark:text-blue-400"
+                    title={t('common:documents', 'Documenti')}
+                  >
+                    <FileIcon className="h-5 w-5 shrink-0" />
+                    {/*{t('common:documents', 'Documenti')}*/}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Attachments Section */}
-          {(images.length > 0 || documents.length > 0) && (
-            <div className="flex flex-wrap gap-2.5 border-t border-gray-100/60 pt-4 dark:border-gray-800/60">
-              {images.map((img, idx) => (
-                <div
-                  key={img.id}
-                  className="group/img hover:ring-purple-500/10 relative aspect-square h-12 w-12 cursor-pointer overflow-hidden rounded-xl border border-gray-200/80 bg-gray-50 shadow-sm transition-all hover:ring-4 dark:border-gray-800 dark:bg-gray-900"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedImages(images);
-                    setSelectedImageIndex(idx);
-                  }}
-                >
-                  <img
-                    src={getStorageUrl(img.path)}
-                    alt={img.filename}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-110"
-                    loading="lazy"
+          {/* Action buttons (always visible, placed close) */}
+          <div className="flex items-center gap-3">
+            {diagnosis.report && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedDiagnosisForDetails(diagnosis);
+                  setIsDetailsModalOpen(true);
+                }}
+                className="flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors hover:text-purple-600"
+                title={t('common:details', 'Visualizza Dettagli')}
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
-                </div>
-              ))}
-              {documents.map((doc) => (
-                <a
-                  key={doc.id}
-                  href={getStorageUrl(doc.path)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="group/doc hover:border-purple-300 hover:bg-purple-50 dark:hover:border-purple-500/10 flex h-12 items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3 shadow-sm transition-all dark:border-gray-800 dark:bg-gray-900"
-                >
-                  <FileIcon className="h-4 w-4 text-gray-400" />
-                  <p className="max-w-[120px] truncate text-xs font-bold text-gray-700 dark:text-gray-300">
-                    {doc.filename}
-                  </p>
-                </a>
-              ))}
-            </div>
-          )}
+                </svg>
+                {/*<span>{t('common:details', 'Dettagli')}</span>*/}
+              </button>
+            )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onEditDiagnosis) {
+                  onEditDiagnosis(diagnosis);
+                }
+              }}
+              className="hover:text-brand-600 flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors"
+              title={t('common:edit', 'Modifica')}
+            >
+              <PencilIcon className="h-5 w-5" />
+              {/*<span>{t('common:edit', 'Modifica')}</span>*/}
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onDeleteDiagnosis) {
+                  onDeleteDiagnosis(diagnosis);
+                } else {
+                  setDiagnosisToDelete(diagnosis);
+                  setIsDeleteDiagnosisModalOpen(true);
+                }
+              }}
+              className="flex items-center gap-1 text-[11px] font-bold text-gray-400 transition-colors hover:text-red-500"
+              title={t('common:delete', 'Elimina')}
+            >
+              <TrashBinIcon className="h-5 w-5" />
+              {/*<span>{t('common:delete', 'Elimina')}</span>*/}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -975,7 +765,7 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
               filters.diagnoses ? 'bg-purple-500' : 'bg-gray-300 dark:bg-gray-600',
             )}
           ></div>
-          {t('diagnoses', 'Diagnosi')}
+          {t('diagnostics')}
         </button>
       </div>
 
@@ -989,17 +779,20 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
       )}
 
       {/* Timeline Layout */}
-      <div className="space-y-12 pt-4 pl-8 md:pl-12">
-        <div className="relative border-l-2 border-dashed border-gray-200 pl-8 md:pl-12 dark:border-gray-700">
+      <div className="space-y-6 pt-2 pl-8 md:pl-12">
+        <div className="relative pl-8 md:pl-12">
+          {/* Vertical line indicating passing time */}
+          <div className="absolute left-0 top-0 bottom-0 w-0.5 border-l-2 border-dashed border-gray-200 dark:border-gray-800 pointer-events-none" />
+
           {groupedItems.map(([year, items]) => (
-            <div key={year} className="relative mb-12 last:mb-0">
+            <div key={year} className="relative mb-6 last:mb-0">
               {/* Year Marker */}
-              <div className="absolute -top-2 -left-[55px] z-10 rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-sm font-black tracking-widest text-gray-600 shadow-sm md:-left-[71px] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+              <div className="absolute -top-2 -left-8 md:-left-12 -translate-x-1/2 z-10 rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-sm font-black tracking-widest text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
                 {year}
               </div>
 
-              <div className="flex flex-col gap-8 pt-8">
-                 {items.map((item) => {
+              <div className="flex flex-col gap-4 pt-6">
+                {items.map((item) => {
                   const itemId = (item.data as { id: number }).id;
                   return (
                     <div key={`${item.type}-${itemId}`} className="relative w-full">
@@ -1137,7 +930,10 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
             {t('patients:diagnosticActivities.deleteConfirmTitle', 'Elimina Attività Diagnostica')}
           </h3>
           <p className="mb-8 text-center text-sm text-gray-500 dark:text-gray-400">
-            {t('patients:diagnosticActivities.deleteConfirmText', 'Sei sicuro di voler eliminare questa attività diagnostica?')}
+            {t(
+              'patients:diagnosticActivities.deleteConfirmText',
+              'Sei sicuro di voler eliminare questa attività diagnostica?',
+            )}
           </p>
           <div className="flex gap-3">
             <Button
@@ -1171,24 +967,32 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
           setSelectedTreatmentForDetails(null);
           setSelectedDiagnosisForDetails(null);
         }}
-        className="m-4 w-full max-w-[620px] rounded-4xl overflow-hidden shadow-2xl backdrop-blur-md"
+        className="m-4 w-full max-w-[620px] overflow-hidden rounded-4xl shadow-2xl backdrop-blur-md"
       >
-        <div className="flex flex-col max-h-[85vh] md:max-h-[80vh]">
+        <div className="flex max-h-[85vh] flex-col md:max-h-[80vh]">
           {/* Header */}
-          <div className="flex items-center gap-3 border-b border-gray-100 p-6 pb-4 dark:border-gray-800 shrink-0">
+          <div className="flex shrink-0 items-center gap-3 border-b border-gray-100 p-6 pb-4 dark:border-gray-800">
             {selectedDiagnosisForDetails ? (
               <>
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400">
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                    />
                   </svg>
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                    {selectedDiagnosisForDetails?.diagnosticType?.name || selectedDiagnosisForDetails?.diagnosticTypeName || t('common:diagnosis', 'Dettagli Diagnosi')}
+                    {selectedDiagnosisForDetails?.diagnosticType?.name ||
+                      selectedDiagnosisForDetails?.diagnosticTypeName ||
+                      t('common:diagnosticsDetails', 'Dettagli Diagnosi')}
                   </h3>
                   <p className="text-xs text-gray-400 dark:text-gray-500">
-                    {selectedDiagnosisForDetails?.date && new Date(selectedDiagnosisForDetails.date).toLocaleDateString()}
+                    {selectedDiagnosisForDetails?.date &&
+                      new Date(selectedDiagnosisForDetails.date).toLocaleDateString()}
                   </p>
                 </div>
               </>
@@ -1196,15 +1000,22 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
               <>
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 dark:bg-teal-950/40 dark:text-teal-400">
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                    {selectedTreatmentForDetails?.treatmentType?.name || t('common:treatment', 'Dettagli Trattamento')}
+                    {selectedTreatmentForDetails?.treatmentType?.name ||
+                      t('common:treatment', 'Dettagli Trattamento')}
                   </h3>
                   <p className="text-xs text-gray-400 dark:text-gray-500">
-                    {selectedTreatmentForDetails?.date && new Date(selectedTreatmentForDetails.date).toLocaleDateString()}
+                    {selectedTreatmentForDetails?.date &&
+                      new Date(selectedTreatmentForDetails.date).toLocaleDateString()}
                   </p>
                 </div>
               </>
@@ -1212,21 +1023,26 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
           </div>
 
           {/* Scrollable Content Body */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4 max-h-[50vh] scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
+          <div className="scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700 max-h-[50vh] flex-1 space-y-4 overflow-y-auto p-6">
             {selectedDiagnosisForDetails ? (
               selectedDiagnosisForDetails.report ? (
                 <div className="flex flex-col gap-2 rounded-3xl border border-purple-100/60 bg-purple-50/15 p-5 dark:border-purple-950/20 dark:bg-purple-950/5">
                   <div className="flex items-center gap-2">
                     <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-950 dark:text-purple-400">
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
                       </svg>
                     </div>
                     <span className="text-[11px] font-black tracking-wider text-purple-700 uppercase dark:text-purple-400">
                       {t('common:report', 'Referto / Diagnosi')}
                     </span>
                   </div>
-                  <div className="text-sm font-medium text-purple-800 dark:text-purple-300 leading-relaxed wrap-break-word whitespace-pre-wrap">
+                  <div className="text-sm leading-relaxed font-medium wrap-break-word whitespace-pre-wrap text-purple-800 dark:text-purple-300">
                     {selectedDiagnosisForDetails.report}
                   </div>
                 </div>
@@ -1238,14 +1054,19 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
                     <div className="flex items-center gap-2">
                       <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-400">
                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                          />
                         </svg>
                       </div>
                       <span className="text-[11px] font-black tracking-wider text-rose-600 uppercase dark:text-rose-400">
                         {t('common:complications', 'Complicanze')}
                       </span>
                     </div>
-                    <div className="text-sm font-medium text-rose-700 dark:text-rose-300 leading-relaxed wrap-break-word whitespace-pre-wrap">
+                    <div className="text-sm leading-relaxed font-medium wrap-break-word whitespace-pre-wrap text-rose-700 dark:text-rose-300">
                       {selectedTreatmentForDetails.complications}
                     </div>
                   </div>
@@ -1256,14 +1077,19 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
                     <div className="flex items-center gap-2">
                       <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-amber-100/70 text-amber-700 dark:bg-amber-950 dark:text-amber-400">
                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
                         </svg>
                       </div>
                       <span className="text-[11px] font-black tracking-wider text-amber-700 uppercase dark:text-amber-400">
                         {t('common:notes', 'Note')}
                       </span>
                     </div>
-                    <div className="text-sm font-medium text-amber-800 dark:text-amber-300 leading-relaxed wrap-break-word whitespace-pre-wrap">
+                    <div className="text-sm leading-relaxed font-medium wrap-break-word whitespace-pre-wrap text-amber-800 dark:text-amber-300">
                       {selectedTreatmentForDetails.notes}
                     </div>
                   </div>
@@ -1273,7 +1099,7 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
           </div>
 
           {/* Footer */}
-          <div className="border-t border-gray-100 p-6 dark:border-gray-800 flex justify-end shrink-0">
+          <div className="flex shrink-0 justify-end border-t border-gray-100 p-6 dark:border-gray-800">
             <Button
               variant="outline"
               size="sm"
@@ -1288,30 +1114,6 @@ export function PatientTimelineTab({ patientId, onEditTreatment, onEditDiagnosis
           </div>
         </div>
       </Modal>
-
-      {/* Lightbox Modal */}
-      {selectedImageIndex !== null && selectedImages[selectedImageIndex] && (
-        <div
-          className="fixed inset-0 z-100 flex items-center justify-center bg-gray-900/95 p-4 backdrop-blur-md transition-all duration-300"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <button
-            onClick={() => setSelectedImageIndex(null)}
-            className="absolute top-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-white hover:scale-110"
-          >
-            <CloseIcon className="h-6 w-6" />
-          </button>
-          <div className="relative flex max-h-full max-w-6xl flex-col items-center gap-6">
-            <img
-              src={getStorageUrl(selectedImages[selectedImageIndex].path)}
-              alt="Preview"
-              className="max-h-[85vh] w-auto rounded-3xl object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
-        </div>
-      )}
 
       {/* Infinite Scroll Loader */}
       {hasNextPage && (

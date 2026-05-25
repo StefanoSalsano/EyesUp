@@ -4,6 +4,7 @@ import Button from '../../../components/ui/button/Button';
 import PageMeta from '../../../components/common/PageMeta';
 import { PatientTimelineTab } from './Tabs/PatientTimelineTab';
 import { PatientConsentsTab } from './Tabs/PatientConsentsTab';
+import { PatientTherapeuticPlanTab } from './Tabs/PatientTherapeuticPlanTab';
 import { useState } from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
@@ -26,9 +27,9 @@ const ALLOW_MULTIPLE_VISITS_PER_DAY = import.meta.env.VITE_ALLOW_MULTIPLE_VISITS
 export function PatientDetails() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const tabParam = searchParams.get('tab') as 'timeline' | 'consents';
-  const [activeTab, setActiveTab] = useState<'timeline' | 'consents'>(
-    (tabParam === 'timeline' || tabParam === 'consents') ? tabParam : 'timeline'
+  const tabParam = searchParams.get('tab') as 'timeline' | 'consents' | 'plan';
+  const [activeTab, setActiveTab] = useState<'timeline' | 'consents' | 'plan'>(
+    (tabParam === 'timeline' || tabParam === 'consents' || tabParam === 'plan') ? tabParam : 'timeline'
   );
   const [isVisitEditorOpen, setIsVisitEditorOpen] = useState(false);
   const [persistentInitialValues, setPersistentInitialValues] = useState<
@@ -277,12 +278,22 @@ export function PatientDetails() {
 
               <Dropdown isOpen={isDropdownOpen} onClose={() => setIsDropdownOpen(false)} className="w-48">
                 <DropdownItem
+                  className={'capitalize'}
                   onClick={() => {
                     setIsDropdownOpen(false);
                     handleAddVisitClick();
                   }}
                 >
                   {t('patients:page.newVisit')}
+                </DropdownItem>
+                <DropdownItem
+                  className={'capitalize'}
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    navigate(`${ROUTES.CALENDAR_NEW_PLAN}?patientId=${patient.id}`);
+                  }}
+                >
+                  {t('patients:page.newTherapeuticPlan', 'Nuovo Piano Terapeutico')}
                 </DropdownItem>
                 <DropdownItem
                   onClick={() => {
@@ -293,12 +304,13 @@ export function PatientDetails() {
                   {t('patients:page.recordTreatment')}
                 </DropdownItem>
                 <DropdownItem
+                  className={'capitalize'}
                   onClick={() => {
                     setIsDropdownOpen(false);
                     setIsDiagnosticActivityModalOpen(true);
                   }}
                 >
-                  {t('patients:page.newDiagnosticActivity', 'Crea attività diagnostica')}
+                  {t('patients:page.newDiagnosticActivity', 'Crea Attività Diagnostica')}
                 </DropdownItem>
               </Dropdown>
             </div>
@@ -312,36 +324,68 @@ export function PatientDetails() {
           <button
             onClick={() => setActiveTab('timeline')}
             className={classNames(
-              'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold capitalize transition-all',
+              'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
               activeTab === 'timeline'
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
             )}
           >
             <ListIcon className={'text-[20px]'} />
-            {t('timeline', 'Timeline')}
+            {t('common:calendar.patientJourney')}
           </button>
           <button
             onClick={() => setActiveTab('consents')}
             className={classNames(
-              'items-center gap-2 flex border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
+              'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
               activeTab === 'consents'
                 ? 'border-brand-600 text-brand-600 dark:text-brand-400'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
             )}
           >
             <DocsIcon className="text-[20px]" />
-            {t('patients:consents.tabLabel', 'Consensi')}
+            {t('patients:consents.tabLabel')}
+          </button>
+          <button
+            onClick={() => setActiveTab('plan')}
+            className={classNames(
+              'flex items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-bold transition-all',
+              activeTab === 'plan'
+                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
+            )}
+          >
+            <svg className="h-5 w-5 text-[20px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            {t('patients:plan.tabLabel', 'Piano Terapeutico')}
           </button>
         </div>
       </div>
 
       {/* Tab Content */}
       <div className="min-h-[400px]">
-        {activeTab === 'timeline' && <PatientTimelineTab patientId={patient.id} onEditTreatment={handleEditTreatment} onEditDiagnosis={handleEditDiagnosticActivity} />}
+        {activeTab === 'timeline' && (
+          <PatientTimelineTab
+            patientId={patient.id}
+            onEditTreatment={handleEditTreatment}
+            onEditDiagnosis={handleEditDiagnosticActivity}
+          />
+        )}
 
-        {activeTab === 'consents' && (
-          <PatientConsentsTab patientId={Number(patient.id)} />
+        {activeTab === 'consents' && <PatientConsentsTab patientId={Number(patient.id)} />}
+
+        {activeTab === 'plan' && (
+          <PatientTherapeuticPlanTab
+            patientId={Number(patient.id)}
+            patientName={patient.name}
+            patientSurname={patient.surname}
+            fiscalCode={patient.fiscalCode ?? undefined}
+          />
         )}
       </div>
 

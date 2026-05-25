@@ -4,6 +4,7 @@ import {
   AppointmentResponseDto,
   CreateAppointmentDto,
   UpdateAppointmentDto,
+  BulkCreateAppointmentsResponseDto,
 } from '@eyesup/contracts';
 
 const BASE_URL = '/appointments';
@@ -45,6 +46,15 @@ export const appointmentsApi = {
 
   convertAppointment: async (id: number): Promise<AppointmentResponseDto> => {
     const response = await http.post<AppointmentResponseDto>(`${BASE_URL}/${id}/convert`);
+    return response.data;
+  },
+
+  createBulkAppointments: async (
+    appointments: CreateAppointmentDto[],
+  ): Promise<BulkCreateAppointmentsResponseDto> => {
+    const response = await http.post<BulkCreateAppointmentsResponseDto>(`${BASE_URL}/bulk`, {
+      appointments,
+    });
     return response.data;
   },
 };

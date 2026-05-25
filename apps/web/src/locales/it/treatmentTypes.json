@@ -4,7 +4,8 @@
   "requiresDrug": "Richiede Farmaco",
   "deleteTitle": "Elimina Tipo Trattamento",
   "deleteConfirm": "Sei sicuro di voler eliminare il tipo di trattamento <b>{{name}}</b>?",
-  "createTitle": "Nuovo Tipo Trattamento",
-  "addLabel": "Aggiungi Tipo Trattamento",
-  "editTitle": "Modifica Tipo Trattamento"
+  "title": "Tipi di trattamento",
+  "createTitle": "Nuovo tipo di trattamento",
+  "addLabel": "Aggiungi tipo di trattamento",
+  "editTitle": "Modifica tipo di trattamento"
 }

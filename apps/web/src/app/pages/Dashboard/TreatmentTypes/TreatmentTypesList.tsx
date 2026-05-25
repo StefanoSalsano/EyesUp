@@ -104,7 +104,7 @@ export function TreatmentTypesList() {
     if (!selectedType?.id) return;
     try {
       await deleteTreatmentTypeApi(String(selectedType.id));
-      notifyHelper.success(t('sideBar:treatmentTypes'), t('common:deleted'));
+      notifyHelper.success(t('treatmentTypes:title'), t('common:deleted'));
       closeModal();
       setSelectedType(null);
       await queryClient.invalidateQueries({ queryKey: ['treatment-types'], refetchType: 'all' });
@@ -123,8 +123,8 @@ export function TreatmentTypesList() {
 
   return (
     <>
-      <PageMeta title="EyesUP" description={t('sideBar:treatmentTypes')} />
-      <PageBreadcrumb pageTitle={t('sideBar:treatmentTypes')} />
+      <PageMeta title="EyesUP" description={t('treatmentTypes:title')} />
+      <PageBreadcrumb pageTitle={t('treatmentTypes:title')} />
 
       <div className="shadow-theme-xs mb-6 flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
@@ -178,7 +178,9 @@ export function TreatmentTypesList() {
 
           <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
             <div className="hidden border-r border-gray-100 pr-4 text-right lg:block dark:border-gray-800">
-              <p className="text-xs font-bold tracking-widest text-gray-400 uppercase">{t('treatmentTypes:total')}</p>
+              <p className="text-xs font-bold tracking-widest text-gray-400 uppercase">
+                {t('treatmentTypes:total')}
+              </p>
               <p className="text-xl font-bold text-gray-900 dark:text-white">{total}</p>
             </div>
             <Button

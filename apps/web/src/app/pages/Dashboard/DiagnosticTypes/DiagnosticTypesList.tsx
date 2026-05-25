@@ -122,8 +122,8 @@ export function DiagnosticTypesList() {
 
   return (
     <>
-      <PageMeta title="EyesUP" description={t('sideBar:diagnosticTypes', 'Diagnosi')} />
-      <PageBreadcrumb pageTitle={t('sideBar:diagnosticTypes', 'Diagnosi')} />
+      <PageMeta title="EyesUP" description={t('diagnosticTypes:title')} />
+      <PageBreadcrumb pageTitle={t('diagnosticTypes:title')} />
 
       <div className="shadow-theme-xs mb-6 flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
