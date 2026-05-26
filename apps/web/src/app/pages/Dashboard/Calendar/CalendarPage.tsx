@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { CalendarHeader } from './CalendarHeader';
 import { CalendarMonthView } from './CalendarMonthView';
 import { CalendarWeekView } from './CalendarWeekView';
+import { CalendarYearView } from './CalendarYearView';
 import { AppointmentDetailModal } from './AppointmentDetailModal';
 import { TreatmentDetailModal } from './TreatmentDetailModal';
 import { CreateAppointmentWizard } from './CreateAppointmentWizard';
 import { TreatmentEditor, TreatmentEditorProps } from '../Patients/TreatmentEditor';
 import { useCalendarQuery } from '@fe/app/hooks/useCalendar';
+import { useTreatmentTypes } from '@fe/app/hooks/useTreatmentTypes';
 import { appointmentsApi } from '@fe/app/api/appointments.api';
 import { getTreatmentApi } from '@fe/app/api/treatments.api';
 import { getPatientByIdApi } from '@fe/app/api/patients.api';
@@ -25,7 +27,8 @@ export const CalendarPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [viewType, setViewType] = useState<'month' | 'week'>('month');
+  const [viewType, setViewType] = useState<'month' | 'week' | 'year'>('month');
+  const [selectedTreatmentTypeId, setSelectedTreatmentTypeId] = useState<number | 'all'>('all');
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -106,34 +109,55 @@ export const CalendarPage: React.FC = () => {
         });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const createMutation = useCreateAppointmentMutation();
   const updateMutation = useUpdateAppointmentMutation();
   const deleteMutation = useDeleteAppointmentMutation();
 
+  // Load treatment types for filter dropdown
+  const { data: treatmentTypesData } = useTreatmentTypes();
+  const treatmentTypes = useMemo(() => {
+    return treatmentTypesData?.pages.flatMap((p) => p.data) || [];
+  }, [treatmentTypesData]);
+
   // Calcola le date per la query API in base alla vista e alla data corrente
-  // Per semplicità, possiamo caricare i dati del mese corrente più un margine, oppure caricare dinamicamente in base a currentDate e viewType
   const dateRange = useMemo(() => {
-    // Basic logic: get the first and last day of the current month shown
     const year = currentDate.getFullYear();
+    if (viewType === 'year') {
+      const start = new Date(year, 0, 1);
+      const end = new Date(year, 11, 31);
+      return { from: formatDateStr(start), to: formatDateStr(end) };
+    }
     const month = currentDate.getMonth();
     const start = new Date(year, month, 1);
     const end = new Date(year, month + 1, 0);
 
-    // Convert to YYYY-MM-DD strings for API
     const from = formatDateStr(start);
     const to = formatDateStr(end);
     return { from, to };
-  }, [currentDate]);
+  }, [currentDate, viewType]);
 
   const { data: calendarData, isLoading } = useCalendarQuery(dateRange.from, dateRange.to);
 
-  const appointments = calendarData?.appointments || [];
-  const treatments = calendarData?.treatments || [];
+  // Local filtering by treatment type
+  const filteredAppointments = useMemo(() => {
+    const apps = calendarData?.appointments || [];
+    if (selectedTreatmentTypeId === 'all') return apps;
+    return apps.filter((app) => app.typeId === selectedTreatmentTypeId);
+  }, [calendarData?.appointments, selectedTreatmentTypeId]);
+
+  const filteredTreatments = useMemo(() => {
+    const trts = calendarData?.treatments || [];
+    if (selectedTreatmentTypeId === 'all') return trts;
+    return trts.filter((trt) => trt.typeId === selectedTreatmentTypeId);
+  }, [calendarData?.treatments, selectedTreatmentTypeId]);
 
   const handlePrev = () => {
-    if (viewType === 'month') {
+    if (viewType === 'year') {
+      setCurrentDate(prev => addMonths(prev, -12));
+    } else if (viewType === 'month') {
       setCurrentDate(prev => addMonths(prev, -1));
     } else {
       setCurrentDate(prev => addWeeks(prev, -1));
@@ -141,7 +165,9 @@ export const CalendarPage: React.FC = () => {
   };
 
   const handleNext = () => {
-    if (viewType === 'month') {
+    if (viewType === 'year') {
+      setCurrentDate(prev => addMonths(prev, 12));
+    } else if (viewType === 'month') {
       setCurrentDate(prev => addMonths(prev, 1));
     } else {
       setCurrentDate(prev => addWeeks(prev, 1));
@@ -230,24 +256,37 @@ export const CalendarPage: React.FC = () => {
           onNext={handleNext}
           onToday={handleToday}
           onNewAppointment={handleNewAppointment}
+          treatmentTypes={treatmentTypes}
+          selectedTreatmentTypeId={selectedTreatmentTypeId}
+          onTreatmentTypeChange={setSelectedTreatmentTypeId}
         />
 
         {isLoading ? (
           <div className="flex h-64 items-center justify-center">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent"></div>
           </div>
+        ) : viewType === 'year' ? (
+          <CalendarYearView
+            currentDate={currentDate}
+            appointments={filteredAppointments}
+            treatments={filteredTreatments}
+            onDayClick={(date) => {
+              setCurrentDate(date);
+              setViewType('week');
+            }}
+          />
         ) : viewType === 'month' ? (
           <CalendarMonthView
             currentDate={currentDate}
-            appointments={appointments}
-            treatments={treatments}
+            appointments={filteredAppointments}
+            treatments={filteredTreatments}
             onDayClick={handleDayClick}
           />
         ) : (
           <CalendarWeekView
             currentDate={currentDate}
-            appointments={appointments}
-            treatments={treatments}
+            appointments={filteredAppointments}
+            treatments={filteredTreatments}
             onEventClick={handleEventClick}
           />
         )}

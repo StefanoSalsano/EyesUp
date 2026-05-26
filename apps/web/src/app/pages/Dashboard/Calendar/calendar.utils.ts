@@ -48,39 +48,24 @@ export const getStartOfWeek = (date: Date): Date => {
 // Generate an array of weeks (each week is an array of 7 CalendarDay) for a given month
 export const getMonthGrid = (year: number, month: number): CalendarDay[][] => {
   const firstDayOfMonth = new Date(year, month, 1);
-  const lastDayOfMonth = new Date(year, month + 1, 0);
-
   const startDate = getStartOfWeek(firstDayOfMonth);
-  const endDate = new Date(lastDayOfMonth);
-
-  // If the last day is not Sunday, extend to the next Sunday
-  if (endDate.getDay() !== 0) {
-    endDate.setDate(endDate.getDate() + (7 - endDate.getDay()));
-  }
 
   const grid: CalendarDay[][] = [];
-  let currentWeek: CalendarDay[] = [];
   let currentDate = new Date(startDate);
-
   const today = new Date();
 
-  while (currentDate <= endDate) {
-    currentWeek.push({
-      date: new Date(currentDate),
-      isCurrentMonth: currentDate.getMonth() === month,
-      isToday: isSameDay(currentDate, today),
-    });
-
-    if (currentWeek.length === 7) {
-      grid.push(currentWeek);
-      currentWeek = [];
+  // A standard month view grid always displays exactly 6 weeks (42 days)
+  // to avoid layout shifting (stretching/shrinking) when changing months.
+  for (let w = 0; w < 6; w++) {
+    const currentWeek: CalendarDay[] = [];
+    for (let d = 0; d < 7; d++) {
+      currentWeek.push({
+        date: new Date(currentDate),
+        isCurrentMonth: currentDate.getMonth() === month,
+        isToday: isSameDay(currentDate, today),
+      });
+      currentDate.setDate(currentDate.getDate() + 1);
     }
-
-    currentDate.setDate(currentDate.getDate() + 1);
-  }
-
-  // Fallback if the grid didn't finish properly (shouldn't happen with the logic above)
-  if (currentWeek.length > 0) {
     grid.push(currentWeek);
   }
 

@@ -1,15 +1,19 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, CalenderIcon, ListIcon } from '../../../icons';
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, CalenderIcon, ListIcon, GridIcon } from '../../../icons';
+import LiveSearchSelect from '@fe/app/components/form/LiveSearchSelect';
 
 interface CalendarHeaderProps {
   currentDate: Date;
-  viewType: 'month' | 'week';
-  onViewChange: (view: 'month' | 'week') => void;
+  viewType: 'month' | 'week' | 'year';
+  onViewChange: (view: 'month' | 'week' | 'year') => void;
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
   onNewAppointment: () => void;
+  treatmentTypes: { id: number; name: string }[];
+  selectedTreatmentTypeId: number | 'all';
+  onTreatmentTypeChange: (id: number | 'all') => void;
 }
 
 export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
@@ -20,18 +24,28 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
   onNext,
   onToday,
   onNewAppointment,
+  treatmentTypes,
+  selectedTreatmentTypeId,
+  onTreatmentTypeChange,
 }) => {
   const { t } = useTranslation('common');
 
   // Format month/year
-  const title = currentDate.toLocaleDateString('it-IT', {
-    month: 'long',
-    year: 'numeric',
-  });
+  const title = viewType === 'year'
+    ? currentDate.getFullYear().toString()
+    : currentDate.toLocaleDateString('it-IT', {
+        month: 'long',
+        year: 'numeric',
+      });
+
+  const options = [
+    { value: '', label: t('calendar.filter.all', 'Tutti i trattamenti') },
+    ...treatmentTypes.map((tt) => ({ value: String(tt.id), label: tt.name })),
+  ];
 
   return (
-    <div className="mb-6 flex flex-col justify-between space-y-4 sm:flex-row sm:items-center sm:space-y-0">
-      <div className="flex items-center space-x-4">
+    <div className="mb-6 flex flex-col justify-between space-y-4 lg:flex-row lg:items-center lg:space-y-0">
+      <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:space-x-4 sm:space-y-0">
         <h2 className="text-xl font-bold capitalize text-gray-800 dark:text-white/90 sm:text-2xl min-w-[177px]">
           {title}
         </h2>
@@ -55,10 +69,37 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
             <ChevronRightIcon className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Filtro Trattamento con LiveSearchSelect */}
+        <div className="flex items-center space-x-2 w-64 sm:w-72">
+          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest dark:text-gray-500 whitespace-nowrap">
+            {t('calendar.filter.treatmentType', 'Trattamento')}:
+          </label>
+          <div className="w-full">
+            <LiveSearchSelect
+              options={options}
+              onChange={(val) => onTreatmentTypeChange(val === '' ? 'all' : Number(val))}
+              defaultValue={selectedTreatmentTypeId === 'all' ? '' : String(selectedTreatmentTypeId)}
+              placeholder={t('calendar.filter.all', 'Tutti i trattamenti')}
+              className="h-9! py-1.5! text-xs! bg-white! dark:bg-gray-900! border-gray-200 dark:border-gray-800"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center space-x-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+          <button
+            onClick={() => onViewChange('week')}
+            className={`flex items-center space-x-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+              viewType === 'week'
+                ? 'bg-white text-brand-500 shadow-sm dark:bg-gray-700 dark:text-brand-400'
+                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
+            }`}
+          >
+            <ListIcon className="h-4 w-4" />
+            <span>{t('calendar.view.week', 'Settimana')}</span>
+          </button>
           <button
             onClick={() => onViewChange('month')}
             className={`flex items-center space-x-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
@@ -71,15 +112,15 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
             <span>{t('calendar.view.month', 'Mese')}</span>
           </button>
           <button
-            onClick={() => onViewChange('week')}
+            onClick={() => onViewChange('year')}
             className={`flex items-center space-x-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-              viewType === 'week'
+              viewType === 'year'
                 ? 'bg-white text-brand-500 shadow-sm dark:bg-gray-700 dark:text-brand-400'
                 : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
           >
-            <ListIcon className="h-4 w-4" />
-            <span>{t('calendar.view.week', 'Settimana')}</span>
+            <GridIcon className="h-4 w-4" />
+            <span>{t('calendar.view.year', 'Anno')}</span>
           </button>
         </div>
 

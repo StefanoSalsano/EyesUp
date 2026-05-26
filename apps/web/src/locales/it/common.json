@@ -104,13 +104,26 @@
       "thu": "Gio",
       "fri": "Ven",
       "sat": "Sab",
-      "sun": "Dom"
+      "sun": "Dom",
+      "monShort": "L",
+      "tueShort": "M",
+      "wedShort": "M",
+      "thuShort": "G",
+      "friShort": "V",
+      "satShort": "S",
+      "sunShort": "D"
     },
     "today": "Oggi",
     "view": {
       "month": "Mese",
-      "week": "Settimana"
+      "week": "Settimana",
+      "year": "Anno"
     },
+    "filter": {
+      "treatmentType": "Trattamento",
+      "all": "Tutti i trattamenti"
+    },
+    "more": "altri",
     "newAppointment": "Nuovo Appuntamento",
     "editAppointment": "Modifica Appuntamento",
     "appointmentUpdated": "Appuntamento aggiornato con successo",

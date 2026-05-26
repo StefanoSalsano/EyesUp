@@ -197,7 +197,7 @@ export const EyeCalendar: React.FC<EyeCalendarProps> = ({
                     <button
                       disabled={!isSelectable}
                       onClick={() => handleDayClick(dayInfo.date, dayInfo.isCurrentMonth)}
-                      className={`flex w-full flex-col items-center gap-0.5 px-0.5 py-2 transition-all ${
+                      className={`flex w-full h-14 flex-col items-center justify-between py-1.5 transition-all ${
                         !dayInfo.isCurrentMonth
                           ? 'cursor-default opacity-20'
                           : isPast
@@ -209,7 +209,7 @@ export const EyeCalendar: React.FC<EyeCalendarProps> = ({
                     >
                       {/* Day number */}
                       <span
-                        className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium transition-colors ${
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium transition-colors ${
                           dayInfo.isToday
                             ? `${accentBg} text-white shadow-sm`
                             : planned.length > 0
@@ -220,24 +220,27 @@ export const EyeCalendar: React.FC<EyeCalendarProps> = ({
                         {dayInfo.date.getDate()}
                       </span>
 
-                      {/* Planned appointment dots */}
-                      {planned.length > 0 && (
-                        <div className="flex items-center gap-0.5">
-                          {planned.slice(0, 3).map((_, i) => (
-                            <span key={i} className={`h-1.5 w-1.5 rounded-full ${accentBg}`} />
-                          ))}
-                          {planned.length > 3 && (
-                            <span className={`text-[9px] font-bold ${accentColor}`}>+</span>
-                          )}
-                        </div>
-                      )}
+                      {/* Info area (dots / counter) */}
+                      <div className="flex flex-col items-center gap-0.5 h-5 justify-end">
+                        {/* Planned appointment dots */}
+                        {planned.length > 0 && (
+                          <div className="flex items-center gap-0.5 mb-0.5">
+                            {planned.slice(0, 3).map((_, i) => (
+                              <span key={i} className={`h-1 w-1 rounded-full ${accentBg}`} />
+                            ))}
+                            {planned.length > 3 && (
+                              <span className={`text-[8px] leading-none font-bold ${accentColor}`}>+</span>
+                            )}
+                          </div>
+                        )}
 
-                      {/* Existing appointments counter (all patients) */}
-                      {existingCount > 0 && dayInfo.isCurrentMonth && (
-                        <span className="rounded bg-gray-200 px-1 text-[9px] font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-400">
-                          {existingCount}
-                        </span>
-                      )}
+                        {/* Existing appointments counter (all patients) */}
+                        {existingCount > 0 && dayInfo.isCurrentMonth ? (
+                          <span className="rounded bg-gray-100 px-1 text-[8px] leading-none font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                            {existingCount}
+                          </span>
+                        ) : null}
+                      </div>
                     </button>
                   </div>
                 );
@@ -255,12 +258,12 @@ export const EyeCalendar: React.FC<EyeCalendarProps> = ({
       </div>
 
       {/* Day appointment modal — rendered outside the grid to avoid overflow clipping */}
-      {activeDayStr && (
+      {activeDayStr && patientId !== null && (
         <DayAppointmentForm
           isOpen={modalOpen}
           date={activeDayStr}
           eye={eye}
-          patientId={patientId!}
+          patientId={patientId}
           existingForDay={plannedByDay[activeDayStr] || []}
           editingAppt={editingAppt}
           onAdd={handleFormAdd}
