@@ -5,6 +5,7 @@ import { useTreatmentTypes } from '@fe/app/hooks/useTreatmentTypes';
 import { useDrugs } from '@fe/app/hooks/useDrugs';
 import type { PlannedAppointment } from './therapeuticPlanPdf';
 import { Modal } from '@fe/app/components/ui/modal';
+import { generateId } from '@fe/app/helpers/uuid';
 
 interface DayAppointmentFormProps {
   isOpen: boolean;
@@ -53,7 +54,7 @@ export const DayAppointmentForm: React.FC<DayAppointmentFormProps> = ({
 
   const handleSubmit = () => {
     const appt: PlannedAppointment = {
-      localId: editingAppt?.localId ?? crypto.randomUUID(),
+      localId: editingAppt?.localId ?? generateId(),
       patientId,
       eye,
       date,
